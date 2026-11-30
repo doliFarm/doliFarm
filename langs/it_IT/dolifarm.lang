@@ -1471,3 +1471,14 @@ DolifarmViesNothingFilled = Nessun campo compilato: i campi erano già pieni.
 DolifarmViesInvalid = La partita IVA %s non risulta attiva in VIES.
 DolifarmViesUnavailable = Il servizio VIES non risponde, riprovare più tardi.
 DolifarmViesNoEuVat = Indicare una partita IVA di un paese dell'Unione europea (con il codice del paese o scegliendo prima il paese).
+
+# Catasto: ricerca guidata della particella e poligono (30/11/2026)
+CadastralFillWithShape = Compila i dati catastali e il disegno
+CadastralUseShape = Sostituisci il disegno con la particella
+CadastralShapeUnavailable = Dati catastali compilati; il poligono della particella non è disponibile dal servizio dell'Agenzia delle Entrate, disegnarlo a mano.
+CadastralLocating = Ricerca del comune in corso...
+CadastralClickParcel = Clicca sulla particella %s del foglio %s
+CadastralClickParcelComune = Clicca sulla particella dell'appezzamento
+CadastralDifferentParcel = Non è la particella indicata nella scheda (particella %s del foglio %s).
+CadastralComuneUnknown = Comune catastale non trovato nel dizionario: controllare il nome o scrivere il codice (es. F943).
+CadastralComuneNotLocated = Posizione del comune non trovata: spostare la mappa a mano e cliccare la particella.

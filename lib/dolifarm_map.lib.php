@@ -53,6 +53,15 @@ function dolifarm_print_map_script($mode, $lat, $lon, $geojson_content = '', $ta
         'CadastralPointOutsideItaly' => $langs->transnoentitiesnoconv('CadastralPointOutsideItaly'),
         'CadastralServiceUnavailable' => $langs->transnoentitiesnoconv('CadastralServiceUnavailable'),
         'NotEnoughPermissions' => $langs->transnoentitiesnoconv('NotEnoughPermissions'),
+        'fillShape' => $langs->transnoentitiesnoconv('CadastralFillWithShape'),
+        'useShape' => $langs->transnoentitiesnoconv('CadastralUseShape'),
+        'shapeUnavailable' => $langs->transnoentitiesnoconv('CadastralShapeUnavailable'),
+        'locating' => $langs->transnoentitiesnoconv('CadastralLocating'),
+        'clickParcel' => $langs->transnoentitiesnoconv('CadastralClickParcel', '{parcel}', '{sheet}'),
+        'clickParcelComune' => $langs->transnoentitiesnoconv('CadastralClickParcelComune'),
+        'differentParcel' => $langs->transnoentitiesnoconv('CadastralDifferentParcel', '{parcel}', '{sheet}'),
+        'CadastralComuneUnknown' => $langs->transnoentitiesnoconv('CadastralComuneUnknown'),
+        'CadastralComuneNotLocated' => $langs->transnoentitiesnoconv('CadastralComuneNotLocated'),
     ));
 
     $lat_safe = dol_escape_js($lat);
@@ -171,13 +180,61 @@ function dolifarm_print_map_script($mode, $lat, $lon, $geojson_content = '', $ta
                     if (!drawingActive) lookupParcel(e.latlng);
                 });
 
-                // Button next to the cadastral fields: parcel at the centre of the drawn shape, else of the map
+                // Cadastral data written in the form (imported from the dossier or typed)
+                function formParcel() {
+                    var v = function(n) { return String($("input[name='" + n + "']").val() || "").trim(); };
+                    // Sheet and parcel of the AGEA dossier have leading zeros (00110): the cadastre has none
+                    var nozero = function(x) { return x.replace(/^0+(?=[0-9])/, ""); };
+                    return { comune: v("cadastral_comune"), section: v("cadastral_section"), sheet: nozero(v("cadastral_sheet")), parcel: nozero(v("cadastral_parcel")) };
+                }
+
+                // Button next to the cadastral fields: with a drawing, the parcel at its centre; without, the map goes to the
+                // comune of the plot (a drawn plot of the farm there, else the comune) and the user clicks the parcel
                 $(document).on("click", ".dolifarm-cadastral-lookup", function(ev) {
                     ev.preventDefault();
-                    var c = map.getCenter();
+                    var c = null;
                     drawnItems.eachLayer(function(l) { c = (l.getBounds) ? l.getBounds().getCenter() : l.getLatLng(); });
-                    lookupParcel(c);
+                    var fp = formParcel();
+                    if (c || fp.comune === "") {
+                        lookupParcel(c || map.getCenter());
+                        return;
+                    }
+                    var popup = L.popup().setLatLng(map.getCenter()).setContent(cadastralTrans.locating).openOn(map);
+                    var socid = $("select[name='fk_soc'], input[name='fk_soc']").first().val() || "";
+                    $.getJSON(cadastralUrl, { action: "locate", comune: fp.comune, sheet: fp.sheet, socid: socid, id: $("input[name='id']").val() || "" }, function(data) {
+                        if (!data || !data.success) {
+                            popup.setContent(cadastralTrans[(data && data.error) ? data.error : "CadastralServiceUnavailable"] || cadastralTrans.CadastralServiceUnavailable);
+                            return;
+                        }
+                        map.setView([data.lat, data.lon], data.zoom);
+                        if (!map.hasLayer(catastoLayer)) { map.addLayer(catastoLayer); }
+                        var hint = (fp.sheet && fp.parcel) ? cadastralTrans.clickParcel.replace("{parcel}", fp.parcel).replace("{sheet}", fp.sheet) : cadastralTrans.clickParcelComune;
+                        L.popup().setLatLng(map.getCenter()).setContent($("<span>").text(hint + " - " + data.comune).html()).openOn(map);
+                    }).fail(function() {
+                        popup.setContent(cadastralTrans.CadastralServiceUnavailable);
+                    });
                 });
+
+                // Area in hectares of a polygon of Leaflet, also with holes or in more parts
+                function polygonAreaHa(layer) {
+                    var ll = layer.getLatLngs();
+                    var ringArea = function(r) { return L.GeometryUtil.geodesicArea(r); };
+                    var polyArea = function(rings) { var a = ringArea(rings[0]); for (var i = 1; i < rings.length; i++) { a -= ringArea(rings[i]); } return a; };
+                    var area = 0;
+                    if (ll.length && ll[0] instanceof L.LatLng) { area = ringArea(ll); }
+                    else if (ll.length && ll[0].length && ll[0][0] instanceof L.LatLng) { area = polyArea(ll); }
+                    else { for (var j = 0; j < ll.length; j++) { area += polyArea(ll[j]); } }
+                    return area / 10000;
+                }
+
+                // Polygon of the parcel from the cadastre as the drawing of the plot
+                function useParcelShape(geometry) {
+                    drawnItems.clearLayers();
+                    L.geoJson({ type: "Feature", properties: {}, geometry: geometry }, {
+                        style: { color: "#e67e22", weight: 3 },
+                        onEachFeature: function (f, l) { drawnItems.addLayer(l); updateFormFromMap(l); if (l.getBounds) { map.fitBounds(l.getBounds()); } }
+                    });
+                }
 
                 // Ask the cadastral parcel at a point and show it in a popup
                 function lookupParcel(latlng) {
@@ -197,20 +254,39 @@ function dolifarm_print_map_script($mode, $lat, $lon, $geojson_content = '', $ta
                                 + "<br>" + cadastralTrans.sheet + ": " + $("<span>").text(data.sheet).html()
                                 + " - " + cadastralTrans.parcel + ": " + $("<span>").text(data.parcel).html();
                         }
+                        // Another parcel than the one written in the form (the dossier): said, the user chooses
+                        var fp = formParcel();
+                        if (isEditable && data.sheet && fp.sheet && fp.parcel && (fp.sheet !== data.sheet || fp.parcel !== data.parcel)) {
+                            html += "<br><span class=\"warning\">" + $("<span>").text(cadastralTrans.differentParcel.replace("{parcel}", fp.parcel).replace("{sheet}", fp.sheet)).html() + "</span>";
+                        }
+                        var hasShape = (drawnItems.getLayers().length > 0);
                         if (isEditable) {
-                            html += "<br><br><a href=\"#\" class=\"button small dolifarm-fill-cadastral\">" + cadastralTrans.fill + "</a>";
+                            html += "<br><br><a href=\"#\" class=\"button small dolifarm-fill-cadastral\" data-shape=\"" + (hasShape ? 0 : 1) + "\">" + (hasShape ? cadastralTrans.fill : cadastralTrans.fillShape) + "</a>";
+                            if (hasShape) {
+                                html += " <a href=\"#\" class=\"button small dolifarm-fill-cadastral\" data-shape=\"1\">" + cadastralTrans.useShape + "</a>";
+                            }
+                            html += "<div class=\"dolifarm-cadastral-msg small\"></div>";
                         }
                         popup.setContent(html);
                         $(".dolifarm-fill-cadastral").off("click").on("click", function(ev) {
                             ev.preventDefault();
-                            $("input[name='cadastral_reference']").val(data.reference);
-                            if (data.sheet) {
-                                $("input[name='cadastral_comune']").val(comune);
-                                $("input[name='cadastral_section']").val(data.section);
-                                $("input[name='cadastral_sheet']").val(data.sheet);
-                                $("input[name='cadastral_parcel']").val(data.parcel);
-                            }
-                            map.closePopup();
+                            var withShape = ($(this).attr("data-shape") === "1");
+                            var fill = function() {
+                                $("input[name='cadastral_reference']").val(data.reference);
+                                if (data.sheet) {
+                                    $("input[name='cadastral_comune']").val(comune);
+                                    $("input[name='cadastral_section']").val(data.section);
+                                    $("input[name='cadastral_sheet']").val(data.sheet);
+                                    $("input[name='cadastral_parcel']").val(data.parcel);
+                                }
+                            };
+                            if (!withShape) { fill(); map.closePopup(); return; }
+                            $(".dolifarm-cadastral-msg").text(cadastralTrans.searching);
+                            $.getJSON(cadastralUrl, { lat: latlng.lat.toFixed(7), lon: latlng.lng.toFixed(7), geometry: 1 }, function(g) {
+                                fill();
+                                if (g && g.success && g.geometry) { map.closePopup(); useParcelShape(g.geometry); }
+                                else { $(".dolifarm-cadastral-msg").text(cadastralTrans.shapeUnavailable); }
+                            }).fail(function() { fill(); $(".dolifarm-cadastral-msg").text(cadastralTrans.shapeUnavailable); });
                         });
                     }).fail(function() {
                         popup.setContent(cadastralTrans.CadastralServiceUnavailable);
@@ -230,7 +306,7 @@ function dolifarm_print_map_script($mode, $lat, $lon, $geojson_content = '', $ta
                     }
 
                     if (layer instanceof L.Polygon || layer instanceof L.Rectangle) {
-                        var areaHa = (L.GeometryUtil.geodesicArea(layer.getLatLngs()[0]) / 10000).toFixed(4);
+                        var areaHa = polygonAreaHa(layer).toFixed(4);
                         var areaField = $("input[name='size_total']");
                         if(areaField.length === 0) areaField = $("input[name='surface']");
                         

@@ -1421,3 +1421,14 @@ DolifarmViesNothingFilled = No field filled: the fields were not empty.
 DolifarmViesInvalid = The VAT number %s is not active in VIES.
 DolifarmViesUnavailable = The VIES service does not answer, try again later.
 DolifarmViesNoEuVat = Enter a VAT number of a country of the European Union (with the code of the country or choosing the country first).
+
+# Cadastre: guided search of the parcel and polygon (30/11/2026)
+CadastralFillWithShape = Fill the cadastral data and the drawing
+CadastralUseShape = Replace the drawing with the parcel
+CadastralShapeUnavailable = Cadastral data filled; the polygon of the parcel is not available from the service of the Agenzia delle Entrate, draw it by hand.
+CadastralLocating = Looking for the comune...
+CadastralClickParcel = Click the parcel %s of the sheet %s
+CadastralClickParcelComune = Click the parcel of the plot
+CadastralDifferentParcel = Not the parcel written in the card (parcel %s of the sheet %s).
+CadastralComuneUnknown = Cadastral comune not found in the dictionary: check the name or write the code (e.g. F943).
+CadastralComuneNotLocated = Position of the comune not found: move the map by hand and click the parcel.

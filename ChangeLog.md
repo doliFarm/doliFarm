@@ -1,5 +1,15 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.7.3 (2026-11-30)
+
+Catasto e mappa, dai test del 28/11/2026 (fase 7, decisioni del 30/11/2026). Dopo l'aggiornamento **riattivare doliFarm** (posizione dei comuni nel dizionario).
+
+- **Cerca la particella sulla mappa**: su un appezzamento senza disegno (per esempio importato dal fascicolo) il pulsante porta la mappa al comune dei dati catastali, con il catasto acceso, e chiede di cliccare la particella indicata. Il punto di partenza è un appezzamento disegnato della stessa azienda nel comune (zoom maggiore se è dello stesso foglio); se non c'è, il centro del comune, chiesto una volta a OpenStreetMap Nominatim (solo il nome del comune) e poi tenuto nel dizionario. Con un disegno il pulsante legge, come prima, la particella al suo centro.
+- **Poligono dal catasto**: nel riquadro della particella cliccata, "Compila i dati catastali e il disegno" scarica dal WFS dell'Agenzia delle Entrate il poligono della particella e lo usa come disegno dell'appezzamento (coordinate e superficie grafica comprese). Con un disegno già presente i pulsanti sono due: solo i dati catastali, oppure sostituire il disegno con la particella. Se la particella cliccata non è quella della scheda (foglio e particella del fascicolo, anche con gli zeri iniziali) il riquadro lo segnala.
+- Superficie grafica calcolata anche per poligoni con buchi o in più parti.
+- Comuni omonimi: con la provincia tra parentesi (es. "CASTRO (LE)") si sceglie quello giusto.
+- Il WFS dell'Agenzia non accetta ricerche per comune, foglio e particella (solo riquadri piccoli): per questo la ricerca resta guidata dal clic. Servono gli accessi HTTPS a `wms.cartografia.agenziaentrate.gov.it`, `wfs.cartografia.agenziaentrate.gov.it` e `nominatim.openstreetmap.org`.
+
 ## 1.7.2 (2026-11-30)
 
 Terzi, dai test del 28/11/2026 (fase 6). Dopo l'aggiornamento **riattivare doliFarm** (nuovi campi extra e nuovo contesto degli hook).
