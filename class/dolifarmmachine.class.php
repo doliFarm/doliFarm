@@ -132,7 +132,7 @@ class DoliFarmMachine extends CommonObject
         "rowid" => array("type" => "int", "label" => "TechnicalID", "enabled" => "1", 'position' => 10, 'notnull' => 1, "visible" => "0",),
         "ref" => array("type" => "varchar(128)", "label" => "Ref", "enabled" => "1", 'position' => 15, 'notnull' => 0, "visible" => "4", "noteditable" => "1", "csslist" => "tdoverflowmax150", "showoncombobox" => "1",),
         "entity" => array("type" => "integer", "label" => "Entity", "enabled" => "1", 'position' => 16, 'notnull' => 1, "visible" => 0, 'default' => 1),
-        "label" => array("type" => "varchar(255)", "label" => "Label", "enabled" => "1", 'position' => 20, 'notnull' => 1, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
+        "label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "Label", "enabled" => "1", 'position' => 20, 'notnull' => 1, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
         
         "fk_soc" => array("type" => "integer:Societe:societe/class/societe.class.php", "label" => "ThirdParty", "picto" => "company", "enabled" => "1", 'position' => 25, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
         "fk_dossier" => array("type" => "integer:DoliFarmFarmDossier:custom/dolifarm/class/dolifarmfarmdossier.class.php", "label" => "FkDossier", "enabled" => "1", 'position' => 30, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
@@ -152,7 +152,7 @@ class DoliFarmMachine extends CommonObject
         "date_sprayer_check" => array("type" => "date", "label" => "MachineSprayerCheckDate", "enabled" => "1", 'position' => 54, 'notnull' => 0, "visible" => "-1", "help" => "MachineSprayerCheckDateHelp",),
         "date_sprayer_check_end" => array("type" => "date", "label" => "MachineSprayerCheckEnd", "enabled" => "1", 'position' => 55, 'notnull' => 0, "visible" => "-1", "help" => "MachineSprayerCheckEndHelp",),
         
-        "status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 52, 'notnull' => 0, "visible" => "-1",),
+        "status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 52, 'notnull' => 0, "visible" => "2", "noteditable" => "1", "arrayofkeyval" => array("0" => "Draft", "1" => "Enabled", "9" => "Disabled"),),
         
         "datec" => array("type" => "datetime", "label" => "DateCreation", "enabled" => "1", 'position' => 56, 'notnull' => 0, "visible" => "-5",),
         "date_valid" => array("type" => "datetime", "label" => "DateValidation", "enabled" => "1", 'position' => 57, 'notnull' => 0, "visible" => "-5",),
@@ -956,6 +956,10 @@ class DoliFarmMachine extends CommonObject
         }
 
         $result .= $linkend;
+		// Link shown in the cards (showOutputField() uses 3): the label after the reference
+		if ($withpicto == 3 && !empty($this->label) && $this->label != $this->ref) {
+			$result .= ' - '.dol_escape_htmltag((string) $this->label);
+		}
         //if ($withpicto != 2) $result.=(($addlabel && $this->label) ? $sep . dol_trunc($this->label, ($addlabel > 1 ? $addlabel : 0)) : '');
 
         global $action, $hookmanager;

@@ -281,6 +281,10 @@ trait DoliFarmObjectTrait
 			$result .= dol_escape_htmltag((string) $this->ref);
 		}
 		$result .= $linkend;
+		// Link shown in the cards (showOutputField() uses 3): the label after the reference
+		if ($withpicto == 3 && !empty($this->label) && $this->label != $this->ref) {
+			$result .= ' - '.dol_escape_htmltag((string) $this->label);
+		}
 
 		if (is_object($hookmanager)) {
 			$hookmanager->initHooks(array($this->element.'dao'));

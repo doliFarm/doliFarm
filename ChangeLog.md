@@ -1,5 +1,13 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.7.1 (2026-11-30)
+
+Correzioni dai test del 28/11/2026 (fase 1). Dopo l'aggiornamento **riattivare doliFarm** (nuovo JavaScript).
+
+- Il "+" accanto ai campi collegati (appezzamento, prodotto, operatore, terzo...) non fa più perdere i dati già scritti nella scheda: dopo la creazione si torna alla scheda con i valori inseriti e il nuovo elemento già scelto nel campo (`js/dolifarm_newlink.js`). Il nuovo elemento riceve l'azienda della scheda.
+- Nelle schede i riferimenti agli altri elementi mostrano anche l'etichetta (per esempio "APPEZ2610-0001 - Campo Nord"), e le liste a tendina di appezzamenti, macchine, colture, agrofarmaci mostrano codice ed etichetta.
+- Stato di agrofarmaci, colture e macchine non più modificabile nella scheda e tradotto nelle liste.
+
 ## 1.7.0 (2026-11-24)
 
 Dashboard dell'area doliFarm. Dopo l'aggiornamento **riattivare doliFarm** (nuovi widget).
