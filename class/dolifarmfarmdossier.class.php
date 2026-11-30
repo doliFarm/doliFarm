@@ -973,6 +973,10 @@ class DoliFarmFarmDossier extends CommonObject
         }
 
         $result .= $linkend;
+		// Link shown in the cards (showOutputField() uses 3): the label after the reference
+		if ($withpicto == 3 && !empty($this->label) && $this->label != $this->ref) {
+			$result .= ' - '.dol_escape_htmltag((string) $this->label);
+		}
         //if ($withpicto != 2) $result.=(($addlabel && $this->label) ? $sep . dol_trunc($this->label, ($addlabel > 1 ? $addlabel : 0)) : '');
 
         global $action, $hookmanager;

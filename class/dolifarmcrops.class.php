@@ -131,7 +131,7 @@ class DoliFarmCrops extends CommonObject
 	public $fields = array(
 		"rowid" => array("type" => "int", "label" => "TechnicalID", "enabled" => "1", 'position' => 10, 'notnull' => 1, "visible" => "0",),
 		"ref" => array("type" => "varchar(128)", "label" => "Ref", "enabled" => "1", 'position' => 15, 'notnull' => 0, "visible" => "1", "searchall" => "1", "help" => "RefAutoHelp", "csslist" => "tdoverflowmax150", "showoncombobox" => "1",),
-		"label" => array("type" => "varchar(255)", "label" => "CropCommonName", "enabled" => "1", 'position' => 20, 'notnull' => 1, "visible" => "1", "searchall" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150", "help" => "CropCommonNameHelp",),
+		"label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "CropCommonName", "enabled" => "1", 'position' => 20, 'notnull' => 1, "visible" => "1", "searchall" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150", "help" => "CropCommonNameHelp",),
 		"local_name" => array("type" => "varchar(255)", "label" => "CropLocalName", "enabled" => "1", 'position' => 22, 'notnull' => 0, "visible" => "1", "searchall" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150", "help" => "CropLocalNameHelp",),
 		"eppo_code" => array("type" => "varchar(10)", "label" => "EppoCode", "enabled" => "1", 'position' => 28, 'notnull' => 0, "visible" => "1", "searchall" => "1", "css" => "maxwidth100", "help" => "EppoCodeCropHelp", "copytoclipboard" => "1",),
 		"scientific_name" => array("type" => "varchar(255)", "label" => "Scientificname", "enabled" => "1", 'position' => 30, 'notnull' => 0, "visible" => "-1",),
@@ -143,7 +143,7 @@ class DoliFarmCrops extends CommonObject
 		"planting_unit" => array("type" => "select", "label" => "Plantingunit", "enabled" => "1", 'position' => 50, 'notnull' => 0, "visible" => "-1", "help" => "PlantingUnitHelp",
 			"arrayofkeyval" => array('kg/ha' => 'PlantingUnitKgHa', 'q/ha' => 'PlantingUnitQHa', 'seeds/ha' => 'PlantingUnitSeedsHa', 'seeds/m2' => 'PlantingUnitSeedsM2', 'plants/ha' => 'PlantingUnitPlantsHa', 'plants/m2' => 'PlantingUnitPlantsM2'),),
 		"estimated_yield_std" => array("type" => "double(24,8)", "label" => "Estimatedyieldstd", "enabled" => "1", 'position' => 55, 'notnull' => 0, "visible" => "-1",),
-		"status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "-1",),
+		"status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "2", "noteditable" => "1", "arrayofkeyval" => array("0" => "Draft", "1" => "Enabled", "9" => "Disabled"),),
 		"note_private" => array("type" => "text", "label" => "NotePrivate", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
 		"note_public" => array("type" => "text", "label" => "NotePublic", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
 		"date_creation" => array("type" => "datetime", "label" => "DateCreation", "enabled" => "1", 'position' => 75, 'notnull' => 0, "visible" => "-1",),
@@ -986,6 +986,10 @@ class DoliFarmCrops extends CommonObject
 		}
 
 		$result .= $linkend;
+		// Link shown in the cards (showOutputField() uses 3): the label after the reference
+		if ($withpicto == 3 && !empty($this->label) && $this->label != $this->ref) {
+			$result .= ' - '.dol_escape_htmltag((string) $this->label);
+		}
 		//if ($withpicto != 2) $result.=(($addlabel && $this->label) ? $sep . dol_trunc($this->label, ($addlabel > 1 ? $addlabel : 0)) : '');
 
 		global $action, $hookmanager;
