@@ -166,6 +166,10 @@ class DoliFarmPlot extends CommonObject
         "geo_lat" => array("type" => "double(24,8)", "label" => "Geolat", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "-1",),
         "geo_lon" => array("type" => "double(24,8)", "label" => "Geolon", "enabled" => "1", 'position' => 75, 'notnull' => 0, "visible" => "-1",),
         "shape_json" => array("type" => "text", "label" => "ShapeJson", "enabled" => "1", 'position' => 77, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
+        // Automatic search of the polygon in the cadastre (class DoliFarmCadastreGeo, scheduled job)
+        "cadastre_geo_status" => array("type" => "integer", "label" => "CadastreGeoStatus", "enabled" => "1", 'position' => 82, 'notnull' => 0, "visible" => "5", "default" => "0", "arrayofkeyval" => array("0" => "", "1" => "CadastreGeoQueued", "2" => "CadastreGeoFound", "3" => "CadastreGeoNotFound", "4" => "CadastreGeoAmbiguous", "5" => "CadastreGeoError"), "help" => "CadastreGeoStatusHelp",),
+        "cadastre_geo_note" => array("type" => "varchar(255)", "label" => "CadastreGeoNote", "enabled" => "1", 'position' => 83, 'notnull' => 0, "visible" => "-5", "cssview" => "wordbreak",),
+        "cadastre_geo_date" => array("type" => "datetime", "label" => "CadastreGeoDate", "enabled" => "1", 'position' => 84, 'notnull' => 0, "visible" => "0",),
         "iacs_parcel" => array("type" => "varchar(64)", "label" => "IacsParcel", "enabled" => "1", 'position' => 53, 'notnull' => 0, "visible" => "-1", "searchall" => "1", "css" => "maxwidth200", "help" => "IacsParcelHelp", "copytoclipboard" => "1",),
         "cultivation_type" => array("type" => "integer", "label" => "CultivationType", "enabled" => "1", 'position' => 54, 'notnull' => 0, "visible" => "-1", "default" => "1", "arrayofkeyval" => array("1" => "CultivationOpenField", "2" => "CultivationGreenhouseTemporary"), "help" => "CultivationTypeHelp",),
         "map_reference" => array("type" => "varchar(128)", "label" => "Mapreference", "enabled" => "1", 'position' => 78, 'notnull' => 0, "visible" => "-1",),
@@ -222,6 +226,12 @@ class DoliFarmPlot extends CommonObject
     public $shape_json;
     public $cadastral_sub;
     public $iacs_parcel;
+    /** @var int State of the automatic search of the polygon in the cadastre (DoliFarmCadastreGeo::STATUS_*) */
+    public $cadastre_geo_status;
+    /** @var string Result of the search */
+    public $cadastre_geo_note;
+    /** @var int|string Date of the search */
+    public $cadastre_geo_date;
     public $cultivation_type;
     public $map_reference;
     public $size_total;

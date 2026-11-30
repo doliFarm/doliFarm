@@ -62,6 +62,20 @@ if (!$permissiontoread) accessforbidden();
 dol_include_once('/dolifarm/lib/dolifarm_access.lib.php');
 dolifarmCheckSocAccess($user, $object);
 
+// Search of the polygons of the plots in the cadastre: the plots go in the queue of the scheduled job
+dol_include_once('/dolifarm/class/dolifarmcadastregeo.class.php');
+$cadastregeo = new DoliFarmCadastreGeo($db);
+if ($action == 'cadastregeo' && $object->id > 0 && $user->hasRight('dolifarm', 'dolifarmplot', 'write')) {
+	$nb = $cadastregeo->queuePlots($cadastregeo->plotsToQueue($object->id));
+	if ($nb < 0) {
+		setEventMessages($cadastregeo->error, null, 'errors');
+	} else {
+		setEventMessages($langs->trans('CadastreGeoQueuedMsg', $nb), null, 'mesgs');
+	}
+	header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id);
+	exit;
+}
+
 
 /*
  * View
@@ -85,7 +99,8 @@ if ($id > 0) {
     
     // 2. QUERY PER LISTA TERRENI COLLEGATI
     // Recuperiamo i plot dove fk_dossier = ID corrente
-    $sql = "SELECT t.rowid, t.ref, t.label, t.size_sau, t.fk_owner, t.cadastral_comune, t.status";
+    $sql = "SELECT t.rowid, t.ref, t.label, t.size_sau, t.fk_owner, t.cadastral_comune, t.status, t.cadastre_geo_status, t.cadastre_geo_note";
+    $sql .= ", CASE WHEN t.shape_json IS NULL OR t.shape_json = '' THEN 0 ELSE 1 END as has_shape";
     $sql .= " FROM " . MAIN_DB_PREFIX . "dolifarm_plot as t";
     $sql .= " WHERE t.fk_dossier = " . ((int)$object->id);
     $sql .= " ORDER BY t.ref ASC";
@@ -101,7 +116,18 @@ if ($id > 0) {
             print '<a class="butAction" href="'.dol_buildpath('/dolifarm/dolifarmplot_card.php', 1).'?action=create&fk_dossier='.$object->id.'&fk_soc='.$object->fk_soc.'">';
             print $langs->trans("AddPlot");
             print '</a>';
+            // Polygons from the cadastre for the plots without a drawing
+            $toqueue = count($cadastregeo->plotsToQueue($object->id));
+            print dolGetButtonAction($langs->trans($toqueue ? 'CadastreGeoButtonHelp' : 'CadastreGeoNothingToQueue'), $langs->trans('CadastreGeoButton').($toqueue ? ' ('.$toqueue.')' : ''), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=cadastregeo&token='.newToken(), '', ($toqueue > 0));
             print '</div>';
+        }
+
+        // Plots in the queue: when the scheduled job is off, nothing happens
+        $sqlq = "SELECT COUNT(*) as nb FROM ".MAIN_DB_PREFIX."dolifarm_plot WHERE fk_dossier = ".((int) $object->id)." AND cadastre_geo_status = ".DoliFarmCadastreGeo::STATUS_QUEUED;
+        $resq = $db->query($sqlq);
+        $nbqueued = ($resq ? (int) $db->fetch_object($resq)->nb : 0);
+        if ($nbqueued) {
+            print info_admin($langs->trans($cadastregeo->isJobEnabled() ? 'CadastreGeoInQueue' : 'CadastreGeoJobDisabled', $nbqueued), 0, 0, ($cadastregeo->isJobEnabled() ? '0' : '1'), '');
         }
 
         print '<table class="noborder centpercent">';
@@ -111,6 +137,7 @@ if ($id > 0) {
         print '<td>' . $langs->trans("Town") . '</td>';
         print '<td>' . $langs->trans("Owner") . '</td>'; // Label corretta (Proprietario)
         print '<td class="right">' . $langs->trans("DossierPdfColSau") . '</td>';
+        print '<td>' . $langs->trans("CadastreGeoColumn") . '</td>';
         print '<td class="right">' . $langs->trans("Status") . '</td>';
         print '</tr>';
 
@@ -146,11 +173,22 @@ if ($id > 0) {
                 print '</td>';
 
                 print '<td class="right">' . $obj->size_sau . '</td>';
+                // Drawing of the plot and result of the search in the cadastre
+                print '<td class="tdoverflowmax200"'.($obj->cadastre_geo_note ? ' title="'.dol_escape_htmltag($obj->cadastre_geo_note).'"' : '').'>';
+                $geostatus = (int) $obj->cadastre_geo_status;
+                if ($obj->has_shape && $geostatus != DoliFarmCadastreGeo::STATUS_FOUND) {
+                    print '<span class="opacitymedium">'.$langs->trans('CadastreGeoDrawn').'</span>';
+                } elseif ($geostatus > 0 && isset($child->fields['cadastre_geo_status']['arrayofkeyval'][$geostatus])) {
+                    print dolGetBadge('', $langs->trans($child->fields['cadastre_geo_status']['arrayofkeyval'][$geostatus]), DoliFarmCadastreGeo::badgeType($geostatus));
+                } else {
+                    print '<span class="opacitymedium">'.$langs->trans('CadastreGeoNoDrawing').'</span>';
+                }
+                print '</td>';
                 print '<td class="right">' . $child->getLibStatut(5) . '</td>';
                 print '</tr>';
             }
         } else {
-            print '<tr><td colspan="6" class="opacitymedium">' . $langs->trans("None") . '</td></tr>';
+            print '<tr><td colspan="7" class="opacitymedium">' . $langs->trans("None") . '</td></tr>';
         }
         print '</table>';
         

@@ -630,6 +630,10 @@ class DoliFarmImporter
 			$plot->zone_zvn = $zvn ? 1 : 0;
 			$plot->zone_natura2000 = $natura ? dol_trunc(implode(', ', array_unique($natura)), 64, 'right', 'UTF-8', 1) : null;
 			$plot->import_key = $this->importKey;
+			// Without a drawing: the polygon is searched in the cadastre by the scheduled job (not again after a result)
+			if (empty($plot->shape_json) && empty($plot->cadastre_geo_status) && (string) $plot->cadastral_sheet !== '' && (string) $plot->cadastral_parcel !== '') {
+				$plot->cadastre_geo_status = 1;
+			}
 
 			$res = $new ? $plot->create($this->user) : $plot->update($this->user);
 			if ($res < 0) {
@@ -639,6 +643,13 @@ class DoliFarmImporter
 			$ids[$key] = (int) $plot->id;
 		}
 		$this->log($langs->transnoentitiesnoconv('DossierImportPlotsDone', count($ids), $this->stats['plot']['created'] ?? 0, $this->stats['plot']['updated'] ?? 0));
+		if (count($ids)) {
+			$resql = $this->db->query("SELECT COUNT(*) as nb FROM ".$this->db->prefix()."dolifarm_plot WHERE cadastre_geo_status = 1 AND rowid IN (".$this->db->sanitize(implode(',', $ids)).")");
+			$nbqueued = ($resql ? (int) $this->db->fetch_object($resql)->nb : 0);
+			if ($nbqueued) {
+				$this->log($langs->transnoentitiesnoconv('DossierImportCadastreQueued', $nbqueued));
+			}
+		}
 
 		// Plots of the farm missing from the dossier: never deleted, only reported
 		$sql = "SELECT t.rowid, t.ref, t.label, t.cadastral_comune, t.cadastral_section, t.cadastral_sheet, t.cadastral_parcel, t.cadastral_sub";

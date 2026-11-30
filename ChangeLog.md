@@ -1,5 +1,15 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.8.0 (2026-12-01)
+
+Ricerca automatica del poligono degli appezzamenti nel catasto (richiesta del 30/11/2026). Dopo l'aggiornamento **riattivare doliFarm** (nuova tabella dei fogli, nuove colonne, nuovo lavoro pianificato).
+
+- **Recupera geometrie dal catasto**: pulsante nella tab Terreni del fascicolo (tutti gli appezzamenti senza disegno con comune, foglio e particella) e nella scheda dell'appezzamento. Gli appezzamenti vanno in coda; il lavoro pianificato "doliFarm - Poligoni dal catasto" (ogni 5 minuti, attivo) li elabora in background, con una pausa di 1 secondo tra le richieste al servizio pubblico dell'Agenzia delle Entrate.
+- **Come funziona**: il servizio non cerca per comune, foglio e particella, solo per riquadri. I fogli di un comune si leggono una volta sola, a riquadri dal centro del comune finché i riquadri vicini hanno fogli del comune, e restano nella nuova tabella `llx_dolifarm_cadastral_sheet`; poi si leggono le particelle del foglio a riquadri, fermandosi quando sono trovate quelle cercate. Prove: Caltagirone 64 richieste (3 minuti), Noto 83 richieste (3 minuti e mezzo); con i fogli già letti bastano poche richieste.
+- **Esito sull'appezzamento**: nuovi campi "Poligono dal catasto" (In coda, Trovato, Non trovato, Da scegliere, Errore) ed "Esito della ricerca nel catasto"; colonna Disegno nella tab Terreni. Il disegno è scritto solo se l'appezzamento non ne ha uno; si compilano anche posizione e riferimento catastale nazionale (se vuoto); le superfici del fascicolo non cambiano. Avvisi: superficie catastale del fascicolo diversa di oltre il 20% da quella del poligono (particella sbagliata?), conduzione parziale (il poligono è l'intera particella). Particella in più allegati dello stesso foglio: "Da scegliere".
+- **Importazione del fascicolo**: le particelle senza disegno vanno in coda da sole.
+- Richieste al WFS: le virgole del riquadro non sono più codificate e, quando il servizio rifiuta un riquadro ("Richiesta non valida", dipende dal testo delle coordinate), si riprova con il riquadro allargato di pochi milionesimi di grado.
+
 ## 1.7.4 (2026-11-30)
 
 Dai test del 28/11/2026 (fase 8). Dopo l'aggiornamento **riattivare doliFarm** (nuova colonna delle macchine).

@@ -21,7 +21,8 @@
  *  \brief      Italian cadastre (public INSPIRE services of the Agenzia delle Entrate): parcel at a point (WMS), polygon of the
  *              parcel (WFS), position of a comune (plots of the farm, then OpenStreetMap Nominatim)
  *
- *  The WFS answers only to small boxes (about 0.01 degrees for the parcels): no search by comune, sheet and parcel.
+ *  The WFS answers only to small boxes (about 0.01 degrees for the parcels, 0.06 for the sheets) and to no attribute filter:
+ *  the automatic search (class DoliFarmCadastreGeo) reads the sheets of a comune box by box, then the parcels of a sheet.
  */
 
 require_once DOL_DOCUMENT_ROOT.'/core/lib/geturl.lib.php';
@@ -85,21 +86,77 @@ function dolifarmCadastreParcelGeometry($lat, $lon, $reference)
 {
 	// Boxes from small to larger: a large parcel may have its parts outside the smallest box, but its polygon is whole anyway
 	foreach (array(0.0003, 0.0015) as $delta) {
-		// WFS 2.0 with the CRS of the service (EPSG:6706, RDN2008: axis order lat,lon)
-		$bbox = sprintf('%.6F,%.6F,%.6F,%.6F', $lat - $delta, $lon - $delta, $lat + $delta, $lon + $delta).',urn:ogc:def:crs:EPSG::6706';
-		$url = 'https://wfs.cartografia.agenziaentrate.gov.it/inspire/wfs/owfs01.php?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature'
-			.'&TYPENAMES=CP:CadastralParcel&BBOX='.urlencode($bbox);
-		$result = getURLContent($url, 'GET', '', 1, array(), array('https'), 0, -1, 10, 40);
-		if (empty($result['http_code']) || $result['http_code'] != 200) {
-			dol_syslog('dolifarmCadastreParcelGeometry: WFS error '.($result['curl_error_msg'] ?? '').' '.($result['http_code'] ?? ''), LOG_ERR);
+		$result = dolifarmCadastreWfsGet('CP:CadastralParcel', $lat - $delta, $lon - $delta, $lat + $delta, $lon + $delta, 0);
+		if ($result['error'] !== '') {
 			return null;
 		}
-		$geometry = dolifarmCadastreParseGml((string) $result['content'], $reference);
+		$geometry = dolifarmCadastreParseGml($result['content'], $reference);
 		if ($geometry !== null) {
 			return $geometry;
 		}
 	}
 	return null;
+}
+
+/**
+ * GetFeature of the WFS on a box, asked again once when the service answers with an exception (it happens now and then)
+ *
+ * @param	string	$typename	CP:CadastralParcel or CP:CadastralZoning
+ * @param	float	$latmin		South
+ * @param	float	$lonmin		West
+ * @param	float	$latmax		North
+ * @param	float	$lonmax		East
+ * @param	int		$retrypause	Seconds to wait before asking again, 0 = no second request
+ * @return	array{error:string,content:string}	Error: '' or the lang key CadastralServiceUnavailable
+ */
+function dolifarmCadastreWfsGet($typename, $latmin, $lonmin, $latmax, $lonmax, $retrypause = 3)
+{
+	$message = '';
+	$bbox = '';
+	// The service refuses some boxes ("Richiesta non valida") because of the text of the coordinates: the same box a few
+	// millionths of a degree larger passes. So the next attempts use slightly larger boxes, harmless for the result
+	$enlarge = array(0, 0.000001, 0.000002, 0.000007);
+	$tries = ($retrypause > 0 ? count($enlarge) : 2);
+	$refused = false;
+	for ($try = 0; $try < $tries; $try++) {
+		if ($try > 0 && $retrypause > 0) {
+			// Short pause after a refusal of the text, longer after an error of the service
+			sleep($refused ? 1 : $retrypause);
+		}
+		// WFS 2.0 with the CRS of the service (EPSG:6706, RDN2008: axis order lat,lon)
+		$e = $enlarge[$try];
+		$bbox = sprintf('%.6F,%.6F,%.6F,%.6F', $latmin - $e, $lonmin - $e, $latmax + $e, $lonmax + $e).',urn:ogc:def:crs:EPSG::6706';
+		$url = 'https://wfs.cartografia.agenziaentrate.gov.it/inspire/wfs/owfs01.php?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature'
+			.'&TYPENAMES='.urlencode($typename).'&BBOX='.$bbox;	// Commas not encoded: the service refuses more boxes written with %2C
+		$result = getURLContent($url, 'GET', '', 1, array(), array('https'), 0, -1, 10, 90);
+		$content = (string) ($result['content'] ?? '');
+		if (!empty($result['http_code']) && $result['http_code'] == 200 && $content !== '' && strpos(substr($content, 0, 500), 'ExceptionReport') === false) {
+			return array('error' => '', 'content' => $content);
+		}
+		$refused = (!empty($result['http_code']) && $result['http_code'] == 200 && strpos($content, 'InvalidFormat') !== false);
+		$message = ($result['curl_error_msg'] ?? '').' '.($result['http_code'] ?? '').' '.dol_trunc(strip_tags(substr($content, 0, 400)), 200);
+	}
+	dol_syslog('dolifarmCadastreWfsGet: WFS error '.$typename.' '.$bbox.' '.$message, LOG_ERR);
+	return array('error' => 'CadastralServiceUnavailable', 'content' => '');
+}
+
+/**
+ * DOM of an answer of the WFS
+ *
+ * @param	string	$gml	Answer of GetFeature
+ * @return	DOMDocument|null	Null when it is not XML
+ */
+function dolifarmCadastreLoadGml($gml)
+{
+	if ($gml === '') {
+		return null;
+	}
+	$dom = new DOMDocument();
+	$previous = libxml_use_internal_errors(true);
+	$loaded = $dom->loadXML($gml, LIBXML_NONET | LIBXML_PARSEHUGE);
+	libxml_clear_errors();
+	libxml_use_internal_errors($previous);
+	return ($loaded ? $dom : null);
 }
 
 /**
@@ -111,55 +168,173 @@ function dolifarmCadastreParcelGeometry($lat, $lon, $reference)
  */
 function dolifarmCadastreParseGml($gml, $reference)
 {
-	if ($gml === '') {
-		return null;
+	$parcels = dolifarmCadastreParseParcels($gml, array($reference));
+	return $parcels[$reference] ?? null;
+}
+
+/**
+ * Parcels in the GML of the WFS
+ *
+ * @param	string			$gml		Answer of GetFeature
+ * @param	string[]|null	$references	References wanted, null for all
+ * @return	array<string,array<string,mixed>>	GeoJSON geometry (Polygon or MultiPolygon, lon/lat) by national reference
+ */
+function dolifarmCadastreParseParcels($gml, $references = null)
+{
+	$out = array();
+	$dom = dolifarmCadastreLoadGml($gml);
+	if ($dom === null) {
+		return $out;
 	}
-	$dom = new DOMDocument();
-	$previous = libxml_use_internal_errors(true);
-	$loaded = $dom->loadXML($gml, LIBXML_NONET);
-	libxml_clear_errors();
-	libxml_use_internal_errors($previous);
-	if (!$loaded) {
-		return null;
-	}
-	$gmlns = 'http://www.opengis.net/gml/3.2';
+	$wanted = ($references === null ? null : array_flip($references));
 	foreach ($dom->getElementsByTagNameNS('*', 'CadastralParcel') as $feature) {
 		$ref = '';
 		foreach ($feature->getElementsByTagNameNS('*', 'NATIONALCADASTRALREFERENCE') as $node) {
 			$ref = trim($node->textContent);
 		}
-		if ($ref !== $reference) {
+		if ($ref === '' || ($wanted !== null && !isset($wanted[$ref]))) {
 			continue;
 		}
-		$polygons = array();
-		foreach ($feature->getElementsByTagNameNS($gmlns, 'Polygon') as $polygon) {
-			$rings = array();
-			foreach (array('exterior', 'interior') as $kind) {
-				foreach ($polygon->getElementsByTagNameNS($gmlns, $kind) as $ringnode) {
-					foreach ($ringnode->getElementsByTagNameNS($gmlns, 'posList') as $poslist) {
-						$values = preg_split('/\s+/', trim($poslist->textContent));
-						$ring = array();
-						for ($i = 0; $i + 1 < count($values); $i += 2) {
-							$ring[] = array(round((float) $values[$i + 1], 8), round((float) $values[$i], 8));
-						}
-						if (count($ring) >= 4) {
-							$rings[] = $ring;
-						}
+		$geometry = dolifarmCadastreFeatureGeometry($feature);
+		if ($geometry !== null) {
+			$out[$ref] = $geometry;
+		}
+	}
+	return $out;
+}
+
+/**
+ * GeoJSON geometry of a feature of the WFS
+ *
+ * @param	DOMElement	$feature	Feature
+ * @return	array<string,mixed>|null	Polygon or MultiPolygon in lon/lat
+ */
+function dolifarmCadastreFeatureGeometry($feature)
+{
+	$gmlns = 'http://www.opengis.net/gml/3.2';
+	$polygons = array();
+	foreach ($feature->getElementsByTagNameNS($gmlns, 'Polygon') as $polygon) {
+		$rings = array();
+		foreach (array('exterior', 'interior') as $kind) {
+			foreach ($polygon->getElementsByTagNameNS($gmlns, $kind) as $ringnode) {
+				foreach ($ringnode->getElementsByTagNameNS($gmlns, 'posList') as $poslist) {
+					$values = preg_split('/\s+/', trim($poslist->textContent));
+					$ring = array();
+					for ($i = 0; $i + 1 < count($values); $i += 2) {
+						$ring[] = array(round((float) $values[$i + 1], 8), round((float) $values[$i], 8));
+					}
+					if (count($ring) >= 4) {
+						$rings[] = $ring;
 					}
 				}
 			}
-			if (count($rings)) {
-				$polygons[] = $rings;
-			}
 		}
-		if (count($polygons) == 1) {
-			return array('type' => 'Polygon', 'coordinates' => $polygons[0]);
-		}
-		if (count($polygons) > 1) {
-			return array('type' => 'MultiPolygon', 'coordinates' => $polygons);
+		if (count($rings)) {
+			$polygons[] = $rings;
 		}
 	}
+	if (count($polygons) == 1) {
+		return array('type' => 'Polygon', 'coordinates' => $polygons[0]);
+	}
+	if (count($polygons) > 1) {
+		return array('type' => 'MultiPolygon', 'coordinates' => $polygons);
+	}
 	return null;
+}
+
+/**
+ * Sheets (CadastralZoning) in the GML of the WFS
+ *
+ * @param	string	$gml	Answer of GetFeature
+ * @return	array<int,array{zoning_ref:string,comune_code:string,section:string,sheet:string,annex:string,label:string,lat_min:float,lon_min:float,lat_max:float,lon_max:float}>
+ */
+function dolifarmCadastreParseZoning($gml)
+{
+	$out = array();
+	$dom = dolifarmCadastreLoadGml($gml);
+	if ($dom === null) {
+		return $out;
+	}
+	foreach ($dom->getElementsByTagNameNS('*', 'CadastralZoning') as $feature) {
+		$values = array();
+		foreach (array('NATIONALCADASTRALZONINGREFERENCE', 'LABEL') as $tag) {
+			$values[$tag] = '';
+			foreach ($feature->getElementsByTagNameNS('*', $tag) as $node) {
+				$values[$tag] = trim($node->textContent);
+			}
+		}
+		$parts = dolifarmCadastreSplitZoning($values['NATIONALCADASTRALZONINGREFERENCE']);
+		if ($parts === null) {
+			continue;
+		}
+		$corners = array();
+		foreach (array('lowerCorner', 'upperCorner') as $tag) {
+			foreach ($feature->getElementsByTagNameNS('http://www.opengis.net/gml/3.2', $tag) as $node) {
+				$corners[$tag] = array_map('floatval', preg_split('/\s+/', trim($node->textContent)));
+				break;
+			}
+		}
+		if (count($corners) < 2 || count($corners['lowerCorner']) < 2 || count($corners['upperCorner']) < 2) {
+			continue;
+		}
+		$out[] = array_merge($parts, array(
+			'label' => $values['LABEL'],
+			'lat_min' => $corners['lowerCorner'][0], 'lon_min' => $corners['lowerCorner'][1],
+			'lat_max' => $corners['upperCorner'][0], 'lon_max' => $corners['upperCorner'][1],
+		));
+	}
+	return $out;
+}
+
+/**
+ * Parts of the reference of a sheet: comune code (4) + section (1, "_" when none) + sheet (4) + annex (1, "0" when none)
+ * + development (1). Example: F943_0427C0 = Noto, sheet 427, annex C
+ *
+ * @param	string	$reference	National cadastral zoning reference
+ * @return	array{zoning_ref:string,comune_code:string,section:string,sheet:string,annex:string}|null	Null for another form
+ */
+function dolifarmCadastreSplitZoning($reference)
+{
+	$parts = array();
+	if (!preg_match('/^([A-Z]\d{3})([A-Z0-9_])([0-9A-Z]{4})([0-9A-Z])([0-9A-Z])$/', (string) $reference, $parts)) {
+		return null;
+	}
+	return array(
+		'zoning_ref' => $parts[0],
+		'comune_code' => $parts[1],
+		'section' => ($parts[2] == '_' ? '' : $parts[2]),
+		'sheet' => (ltrim($parts[3], '0') === '' ? '0' : ltrim($parts[3], '0')),
+		'annex' => ($parts[4] == '0' ? '' : $parts[4]),
+	);
+}
+
+/**
+ * Area of a GeoJSON polygon in hectares, with the same spherical formula of Leaflet (L.GeometryUtil.geodesicArea)
+ *
+ * @param	array<string,mixed>	$geometry	Polygon or MultiPolygon in lon/lat
+ * @return	float	Hectares
+ */
+function dolifarmCadastreAreaHa($geometry)
+{
+	$ringarea = static function ($ring) {
+		$area = 0.0;
+		$n = count($ring);
+		$d2r = M_PI / 180;
+		for ($i = 0; $i < $n; $i++) {
+			$p1 = $ring[$i];
+			$p2 = $ring[($i + 1) % $n];
+			$area += ($p2[0] - $p1[0]) * $d2r * (2 + sin($p1[1] * $d2r) + sin($p2[1] * $d2r));
+		}
+		return abs($area * 6378137.0 * 6378137.0 / 2.0);
+	};
+	$polygons = (($geometry['type'] ?? '') == 'Polygon' ? array($geometry['coordinates']) : (($geometry['type'] ?? '') == 'MultiPolygon' ? $geometry['coordinates'] : array()));
+	$total = 0.0;
+	foreach ($polygons as $rings) {
+		foreach ($rings as $i => $ring) {
+			$total += ($i == 0 ? 1 : -1) * $ringarea($ring);
+		}
+	}
+	return $total / 10000;
 }
 
 /**
@@ -167,7 +342,7 @@ function dolifarmCadastreParseGml($gml, $reference)
  *
  * @param	DoliDB	$db		Database handler
  * @param	string	$text	Code (F943) or name (NOTO, Noto (SR))
- * @return	object|null		Row with rowid, code, label, province, geo_lat, geo_lon
+ * @return	object|null		Row with rowid, code, label, province, geo_lat, geo_lon, sheets_date
  */
 function dolifarmCadastreComune($db, $text)
 {
@@ -182,7 +357,7 @@ function dolifarmCadastreComune($db, $text)
 		$province = strtoupper($reg[1]);
 	}
 	$name = trim(preg_replace('/\s*\([A-Za-z]{2}\)\s*$/', '', $text));
-	$sql = "SELECT rowid, code, label, province, geo_lat, geo_lon FROM ".$db->prefix()."dolifarm_c_cadastral_comune WHERE active = 1 AND (";
+	$sql = "SELECT rowid, code, label, province, geo_lat, geo_lon, sheets_date FROM ".$db->prefix()."dolifarm_c_cadastral_comune WHERE active = 1 AND (";
 	$sql .= (preg_match('/^[A-Za-z]\d{3}$/', $text) ? "code = '".$db->escape(strtoupper($text))."' OR " : "");
 	$sql .= "UPPER(label) = '".$db->escape(dol_strtoupper($name))."')";
 	$sql .= " ORDER BY ".($province !== '' ? "CASE WHEN province = '".$db->escape($province)."' THEN 0 ELSE 1 END, " : "")."rowid";

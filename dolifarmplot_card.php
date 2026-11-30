@@ -183,6 +183,20 @@ if (empty($reshook)) {
         }
     }
 
+    // Search of the polygon in the cadastre: the plot goes in the queue of the scheduled job
+    if ($action == 'cadastregeo' && $object->id > 0 && $permissiontoadd) {
+        dol_include_once('/dolifarm/class/dolifarmcadastregeo.class.php');
+        $cadastregeo = new DoliFarmCadastreGeo($db);
+        $nb = $cadastregeo->queuePlots(array($object->id));
+        if ($nb < 0) {
+            setEventMessages($cadastregeo->error, null, 'errors');
+        } else {
+            setEventMessages($langs->trans($nb ? ($cadastregeo->isJobEnabled() ? 'CadastreGeoPlotQueued' : 'CadastreGeoJobDisabled') : 'CadastreGeoNothingToQueue', 1), null, ($nb && $cadastregeo->isJobEnabled() ? 'mesgs' : 'warnings'));
+        }
+        header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id);
+        exit;
+    }
+
     // The polygon drawn on the map is not a field of the form: save it here (only valid GeoJSON)
     if (($action == 'add' || $action == 'update') && !$cancel && GETPOSTISSET('shape_json')) {
         $shape_json_post = GETPOST('shape_json', 'none'); // Validated and re-encoded below
@@ -578,6 +592,11 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
                     $langs->load("errors");
                     print dolGetButtonAction($langs->trans("ErrorAddAtLeastOneLineFirst"), $langs->trans("Validate"), 'default', '#', '', 0);
                 }
+            }
+
+            // Polygon from the cadastre, when the plot has no drawing
+            if (empty($object->shape_json) && (string) $object->cadastral_comune !== '' && (string) $object->cadastral_sheet !== '' && (string) $object->cadastral_parcel !== '' && (int) $object->cadastre_geo_status != 1) {
+                print dolGetButtonAction($langs->trans('CadastreGeoButtonHelp'), $langs->trans('CadastreGeoPlotButton'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=cadastregeo&token='.newToken(), '', $permissiontoadd);
             }
 
             // QR sign to put in the field
