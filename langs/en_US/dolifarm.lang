@@ -1432,3 +1432,7 @@ CadastralClickParcelComune = Click the parcel of the plot
 CadastralDifferentParcel = Not the parcel written in the card (parcel %s of the sheet %s).
 CadastralComuneUnknown = Cadastral comune not found in the dictionary: check the name or write the code (e.g. F943).
 CadastralComuneNotLocated = Position of the comune not found: move the map by hand and click the parcel.
+
+# Machines in the dossier (30/11/2026)
+MachineInDossier = In the farm dossier
+MachineInDossierHelp = The machine is registered in the farm dossier (AGEA). Set by the import of the dossier; it can be changed by hand for machines added or removed.

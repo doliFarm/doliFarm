@@ -1482,3 +1482,7 @@ CadastralClickParcelComune = Clicca sulla particella dell'appezzamento
 CadastralDifferentParcel = Non è la particella indicata nella scheda (particella %s del foglio %s).
 CadastralComuneUnknown = Comune catastale non trovato nel dizionario: controllare il nome o scrivere il codice (es. F943).
 CadastralComuneNotLocated = Posizione del comune non trovata: spostare la mappa a mano e cliccare la particella.
+
+# Macchine nel fascicolo (30/11/2026)
+MachineInDossier = Nel fascicolo aziendale
+MachineInDossierHelp = Il mezzo è registrato nel fascicolo aziendale (AGEA). Impostato dall'importazione del fascicolo; si può cambiare a mano per i mezzi aggiunti o tolti.

@@ -88,7 +88,7 @@ if ($id > 0) {
     // Fallback: usiamo MAIN_DB_PREFIX . "dolifarm_machine" come da tuo schema ultimo.
     
     // Labels of the type and of the fuel from their dictionaries
-    $sql = "SELECT t.rowid, t.ref, t.label, t.fk_type, t.power_kw, t.fuel_type, t.status, mt.label as type_label, ft.label as fuel_label";
+    $sql = "SELECT t.rowid, t.ref, t.label, t.fk_type, t.power_kw, t.fuel_type, t.status, t.in_dossier, mt.label as type_label, ft.label as fuel_label";
     $sql .= " FROM " . MAIN_DB_PREFIX . "dolifarm_machine as t";
     $sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "dolifarm_c_machinetype as mt ON mt.code = t.fk_type";
     $sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "dolifarm_c_fueltype as ft ON ft.code = t.fuel_type";
@@ -117,6 +117,7 @@ if ($id > 0) {
         print '<td>' . $langs->trans("MachType") . '</td>';
         print '<td>' . $langs->trans("FuelType") . '</td>';
         print '<td class="right">' . $langs->trans("PowerKW") . '</td>';
+        print '<td class="center">' . $langs->trans("MachineInDossier") . '</td>';
         print '<td class="right">' . $langs->trans("Status") . '</td>';
         print '</tr>';
 
@@ -141,11 +142,12 @@ if ($id > 0) {
                 print '<td>' . dol_escape_htmltag((string) ($obj->fuel_label !== null ? $obj->fuel_label : $obj->fuel_type)) . '</td>';
 
                 print '<td class="right">' . ($obj->power_kw !== null ? price($obj->power_kw, 0, $langs, 0, -1, -1) : '') . '</td>';
+                print '<td class="center">' . yn((int) $obj->in_dossier) . '</td>';
                 print '<td class="right">' . $child->getLibStatut(5) . '</td>';
                 print '</tr>';
             }
         } else {
-            print '<tr><td colspan="6" class="opacitymedium">' . $langs->trans("None") . '</td></tr>';
+            print '<tr><td colspan="7" class="opacitymedium">' . $langs->trans("None") . '</td></tr>';
         }
         print '</table>';
         

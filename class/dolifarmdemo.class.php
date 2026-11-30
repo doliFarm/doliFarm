@@ -652,7 +652,7 @@ class DoliFarmDemo
 			array('belice', $db2, 'MAC-BEL-06', 'Barra irroratrice 12 m', 'TOOL_SPRAYER', 0, 'NONE', 2016, 'DEMO-CF-TP-2024-0412', '2024-05-06'),
 		);
 		foreach ($machines as $m) {
-			$data = array('ref' => $m[2], 'label' => $m[3], 'fk_soc' => $this->ids[$m[0]], 'fk_dossier' => $m[1], 'fk_type' => $m[4], 'fuel_type' => $m[6],
+			$data = array('ref' => $m[2], 'label' => $m[3], 'fk_soc' => $this->ids[$m[0]], 'fk_dossier' => $m[1], 'in_dossier' => 1, 'fk_type' => $m[4], 'fuel_type' => $m[6],
 				'year_registration' => $m[7], 'status' => 0, 'date_revision_next' => $this->ts('2027-05-31'), 'date_insurance_end' => $this->ts('2027-01-31'));
 			if ($m[5] > 0) {
 				$data['power_kw'] = $m[5];
