@@ -1,5 +1,12 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.7.2 (2026-11-30)
+
+Terzi, dai test del 28/11/2026 (fase 6). Dopo l'aggiornamento **riattivare doliFarm** (nuovi campi extra e nuovo contesto degli hook).
+
+- **PEC e codice destinatario SDI**: nuovi campi extra del terzo, perché Dolibarr 24 non ha campi propri per la fattura elettronica italiana. Il codice SDI si salva in maiuscolo senza spazi e deve avere 7 caratteri, lettere e cifre (6 per la pubblica amministrazione); la PEC deve essere un indirizzo valido. Un valore errato annulla il salvataggio, anche da API e importazioni.
+- **Compila dalla P.IVA**: nella creazione e nella modifica del terzo, accanto alla partita IVA, un pulsante chiede al servizio VIES della Commissione europea nome e indirizzo registrati e compila i campi vuoti: ragione sociale, indirizzo, CAP, città e provincia. Si accetta la P.IVA con il codice del paese o, senza, quello del paese scelto. Se VIES non restituisce i dati (succede per alcune P.IVA, e per tutte quelle tedesche) lo dice. Serve l'accesso HTTPS del server a `ec.europa.eu`.
+
 ## 1.7.1 (2026-11-30)
 
 Correzioni dai test del 28/11/2026 (fase 1). Dopo l'aggiornamento **riattivare doliFarm** (nuovo JavaScript).
