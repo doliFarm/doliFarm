@@ -56,6 +56,18 @@ class InterfaceDolifarmTriggers extends DolibarrTriggers
 	 */
 	public function runTrigger($action, $object, User $user, Translate $langs, Conf $conf)
 	{
+		// PEC and SDI recipient code of the third party: a wrong value cancels the save (card, API, import)
+		if (($action == 'COMPANY_CREATE' || $action == 'COMPANY_MODIFY') && isModEnabled('dolifarm')) {
+			dol_include_once('/dolifarm/lib/dolifarm_vies.lib.php');
+			$langs->load('dolifarm@dolifarm');
+			$error = dolifarmCheckPecSdi($object, $langs);
+			if ($error !== '') {
+				$this->error = $error;
+				$this->errors[] = $error;
+				return -1;
+			}
+		}
+
 		// Affiliated farms (multi-farm mode): dossier and warehouses follow the flag of the third party
 		if (($action == 'COMPANY_CREATE' || $action == 'COMPANY_MODIFY') && isModEnabled('dolifarm') && getDolGlobalInt('DOLIFARM_MULTIFARM')) {
 			dol_include_once('/dolifarm/lib/dolifarm_affiliated.lib.php');

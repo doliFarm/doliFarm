@@ -77,7 +77,7 @@ class modDolifarm extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolifarm'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.7.1';
+		$this->version = '1.7.2';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -128,6 +128,7 @@ class modDolifarm extends DolibarrModules
 				       'main',	// First page after the login: open the page "Getting started"
 				       'index',	// Home page: farm group of the dashboard of open elements
 				       'leftblock',	// Left menu: only the section of the current page is open (menuLeftMenuItems)
+				       'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals
 				   ),
 				   'entity' => '0',
 			),
@@ -1245,6 +1246,9 @@ class modDolifarm extends DolibarrModules
 			array('dolifarm_bio_body', 'DolifarmBioBody', 'varchar', 1002, '128', 'DolifarmBioBodyHelp'),
 			array('dolifarm_bio_cert_end', 'DolifarmBioCertEnd', 'date', 1003, '', 'DolifarmBioCertEndHelp'),
 		);
+		// Italian e-invoicing: PEC address and SDI recipient code of the third party (Dolibarr has no field for them)
+		$bioextrafields[] = array('dolifarm_pec', 'DolifarmPec', 'mail', 990, '255', 'DolifarmPecHelp');
+		$bioextrafields[] = array('dolifarm_sdi', 'DolifarmSdi', 'varchar', 991, '7', 'DolifarmSdiHelp');
 		foreach ($bioextrafields as $def) {
 			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', '1', $def[5], '', '', 'dolifarm@dolifarm', 'isModEnabled("dolifarm")');
 			if ($result < 0) {

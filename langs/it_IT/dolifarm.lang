@@ -1453,3 +1453,21 @@ DOLIFARM_LOGIN_PAGEHelp = Per gli utenti interni che vedono i fascicoli. Ogni ut
 LoginPageStart = Aiutami
 LoginPageArea = Area doliFarm (riquadri Fascicolo, Quaderno di campagna, Dati di campo)
 LoginPageAuto = Aiutami finché la configurazione non è completa, poi Area doliFarm
+
+# Terzi: PEC, codice SDI, dati dalla partita IVA (30/11/2026)
+DolifarmPec = PEC
+DolifarmPecHelp = Indirizzo di posta elettronica certificata, per la fattura elettronica e le comunicazioni ufficiali.
+DolifarmSdi = Codice destinatario SDI
+DolifarmSdiHelp = Codice di 7 caratteri (6 per la pubblica amministrazione) per ricevere le fatture elettroniche. "0000000" se il cliente riceve in PEC o non ha un codice.
+ErrorDolifarmSdiFormat = Codice destinatario SDI "%s" non valido: 7 caratteri, lettere e cifre (6 per la pubblica amministrazione).
+ErrorDolifarmPecFormat = Indirizzo PEC "%s" non valido.
+DolifarmViesFill = Compila dalla P.IVA
+DolifarmViesFillHelp = Chiede al servizio VIES della Commissione europea nome e indirizzo registrati per la partita IVA e compila i campi vuoti. Per alcune P.IVA italiane VIES non restituisce l'indirizzo.
+DolifarmViesWait = Richiesta a VIES in corso...
+DolifarmViesFound = Partita IVA valida
+DolifarmViesValidNoData = Partita IVA valida, ma VIES non restituisce nome e indirizzo
+DolifarmViesFilled = Compilati:
+DolifarmViesNothingFilled = Nessun campo compilato: i campi erano già pieni.
+DolifarmViesInvalid = La partita IVA %s non risulta attiva in VIES.
+DolifarmViesUnavailable = Il servizio VIES non risponde, riprovare più tardi.
+DolifarmViesNoEuVat = Indicare una partita IVA di un paese dell'Unione europea (con il codice del paese o scegliendo prima il paese).
