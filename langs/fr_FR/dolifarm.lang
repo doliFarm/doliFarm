@@ -1397,3 +1397,14 @@ DolifarmViesNothingFilled = Aucun champ rempli : les champs n'étaient pas vides
 DolifarmViesInvalid = Le numéro de TVA %s n'est pas actif dans VIES.
 DolifarmViesUnavailable = Le service VIES ne répond pas, réessayer plus tard.
 DolifarmViesNoEuVat = Indiquer un numéro de TVA d'un pays de l'Union européenne (avec le code du pays ou en choisissant d'abord le pays).
+
+# Cadastre : recherche guidée de la parcelle et polygone (30/11/2026)
+CadastralFillWithShape = Remplir les données cadastrales et le dessin
+CadastralUseShape = Remplacer le dessin par la parcelle
+CadastralShapeUnavailable = Données cadastrales remplies ; le polygone de la parcelle n'est pas disponible auprès du service de l'Agenzia delle Entrate, le dessiner à la main.
+CadastralLocating = Recherche de la commune en cours...
+CadastralClickParcel = Cliquez sur la parcelle %s de la feuille %s
+CadastralClickParcelComune = Cliquez sur la parcelle cadastrale
+CadastralDifferentParcel = Ce n'est pas la parcelle indiquée dans la fiche (parcelle %s de la feuille %s).
+CadastralComuneUnknown = Commune cadastrale introuvable dans le dictionnaire : vérifier le nom ou saisir le code (ex. F943).
+CadastralComuneNotLocated = Position de la commune introuvable : déplacer la carte à la main et cliquer sur la parcelle.

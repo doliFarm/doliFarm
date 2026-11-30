@@ -206,6 +206,8 @@ CREATE TABLE IF NOT EXISTS llx_dolifarm_c_cadastral_comune (
     label       VARCHAR(128) NOT NULL,
     province    VARCHAR(2) DEFAULT NULL,
     istat_code  VARCHAR(6) DEFAULT NULL,
+    geo_lat     DOUBLE(24,8) DEFAULT NULL,
+    geo_lon     DOUBLE(24,8) DEFAULT NULL,
     active      TINYINT DEFAULT 1,
     UNIQUE INDEX uk_dolifarm_c_cadastral_comune_code (code)
 ) ENGINE=InnoDB;
