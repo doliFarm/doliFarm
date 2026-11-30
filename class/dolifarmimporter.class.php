@@ -809,6 +809,7 @@ class DoliFarmImporter
 			}
 			$mach->fk_soc = $this->socid;
 			$mach->fk_dossier = $dossierid;
+			$mach->in_dossier = 1;	// In the machines of the dossier
 			if ($m['power_kw'] !== null) {
 				$mach->power_kw = $m['power_kw'];
 			}

@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS llx_dolifarm_machine(
 	fk_soc integer NOT NULL, 
 	fk_type varchar(32), 
 	fk_dossier int NOT NULL, 
+	in_dossier smallint DEFAULT 0,
 	power_kw double(10,2), 
 	fuel_type varchar(32), 
 	year_registration int, 

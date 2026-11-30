@@ -1408,3 +1408,7 @@ CadastralClickParcelComune = Cliquez sur la parcelle cadastrale
 CadastralDifferentParcel = Ce n'est pas la parcelle indiquée dans la fiche (parcelle %s de la feuille %s).
 CadastralComuneUnknown = Commune cadastrale introuvable dans le dictionnaire : vérifier le nom ou saisir le code (ex. F943).
 CadastralComuneNotLocated = Position de la commune introuvable : déplacer la carte à la main et cliquer sur la parcelle.
+
+# Machines dans le dossier (30/11/2026)
+MachineInDossier = Dans le dossier d'exploitation
+MachineInDossierHelp = La machine est enregistrée dans le dossier d'exploitation (AGEA). Défini par l'import du dossier ; modifiable à la main pour les machines ajoutées ou retirées.

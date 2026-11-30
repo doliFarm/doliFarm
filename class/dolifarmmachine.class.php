@@ -136,6 +136,7 @@ class DoliFarmMachine extends CommonObject
         
         "fk_soc" => array("type" => "integer:Societe:societe/class/societe.class.php", "label" => "ThirdParty", "picto" => "company", "enabled" => "1", 'position' => 25, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
         "fk_dossier" => array("type" => "integer:DoliFarmFarmDossier:custom/dolifarm/class/dolifarmfarmdossier.class.php", "label" => "FkDossier", "enabled" => "1", 'position' => 30, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
+        "in_dossier" => array("type" => "boolean", "label" => "MachineInDossier", "enabled" => "1", 'position' => 31, 'notnull' => 0, "visible" => "1", "default" => "0", "help" => "MachineInDossierHelp", "csslist" => "center",),
         
         // Linked to Dictionary: llx_dolifarm_c_machinetype. Storing CODE.
         "fk_type" => array("type" => "sellist:dolifarm_c_machinetype:label:code::active=1", "label" => "MachineTypeLabel", "enabled" => "1", 'position' => 35, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),

@@ -1,5 +1,11 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.7.4 (2026-11-30)
+
+Dai test del 28/11/2026 (fase 8). Dopo l'aggiornamento **riattivare doliFarm** (nuova colonna delle macchine).
+
+- **Macchina nel fascicolo**: nuovo campo "Nel fascicolo aziendale" (sì/no) della macchina, con l'aiuto; l'importazione del fascicolo lo imposta a sì per i mezzi del fascicolo, si può cambiare a mano. Colonna e filtro nella lista delle macchine, colonna nella tab Macchine del fascicolo. Le macchine già presenti restano a no fino alla prossima importazione del fascicolo; quelle dei dati demo sono nel fascicolo.
+
 ## 1.7.3 (2026-11-30)
 
 Catasto e mappa, dai test del 28/11/2026 (fase 7, decisioni del 30/11/2026). Dopo l'aggiornamento **riattivare doliFarm** (posizione dei comuni nel dizionario).
