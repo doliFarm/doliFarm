@@ -1,5 +1,15 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.9.2 (2026-12-01)
+
+Nuova grafica della dashboard, fase G0 (`docs/piano_dashboard_grafica.md`): base grafica e larghezze. Nessuna riattivazione.
+
+- **Niente più scorrimento orizzontale**: la dashboard restava più larga dello schermo (a 1366 px chiedeva 1065 px su 1005 disponibili, per la tabella delle banche dati esterne con le celle senza a capo e per "Richiede attenzione"). Ora sta nella larghezza della pagina a 1366, 1024 e 390 px, nella vista dell'azienda e nel portafoglio; una tabella più larga scorre dentro il suo riquadro.
+- **Richiede attenzione**: colonne fisse, testo lungo accorciato con il testo intero nel suggerimento; da telefono il testo va a capo.
+- **Banche dati esterne**: una riga chiusa in fondo con il riepilogo ("tutte aggiornate", "N da controllare", "N non configurate"), aperta da sola quando qualcosa va controllato; i testi della tabella vanno a capo.
+- **Testata**: farm, filtri, profilo e Personalizza vanno a capo invece di allargare la pagina; da telefono stanno sotto il titolo. Titoli dei riquadri interi (prima "Stato generale" era tagliato).
+- **Stili**: tolti i blocchi di stile dalle librerie e dalla pagina, tutto in `css/dolifarm.css`; nuovi componenti (schede, etichette di stato, pallini, griglie) e colori di stato anche per il tema scuro di Dolibarr.
+
 ## 1.9.1 (2026-12-01)
 
 - Widget della Home "Situazione", "Da fare e avvisi" e "Banche dati esterne": aggiunto il testo del collegamento alla dashboard; prima il core di Dolibarr scriveva nel log "Undefined array key subtext" (modules_boxes.php) a ogni apertura della Home. Nessuna riattivazione.

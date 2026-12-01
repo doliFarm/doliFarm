@@ -160,3 +160,325 @@ ul.dolifarm-area-list li {
 		border-top: 1px solid var(--colortopbordertitle1, rgba(128, 128, 128, 0.3));
 	}
 }
+
+/*
+ * Dashboard of doliFarm (dolifarmindex.php). Status colours are variables: light values here, dark values printed by
+ * dolifarmDashboardThemeCss() when the dark mode of Dolibarr is enabled. Surfaces and texts use the variables of the theme.
+ */
+.dolifarm-dash {
+	--dfd-ok: #1e6b2a;
+	--dfd-ok-bg: #e7f4ea;
+	--dfd-warn: #8a4b00;
+	--dfd-warn-bg: #fff4e5;
+	--dfd-err: #a1241a;
+	--dfd-err-bg: #fdecea;
+	--dfd-info: #174d8a;
+	--dfd-info-bg: #e8f0fb;
+	--dfd-na: #4a5562;
+	--dfd-na-bg: #eef1f5;
+	--dfd-dot-ok: #2e7d32;
+	--dfd-dot-warn: #c2680c;
+	--dfd-dot-err: #b42318;
+	--dfd-dot-info: #1d5fa8;
+	--dfd-dot-na: #9aa5b1;
+	--dfd-border: var(--colortopbordertitle1, #e1e6ed);
+	--dfd-card: var(--colorbacklineimpair1, #fff);
+	/* The column of the content of Dolibarr is a table cell: without this the cell grows to the widest content and the page scrolls sideways */
+	contain: inline-size;
+	min-width: 0;
+	max-width: 100%;
+}
+.dolifarm-dash *,
+.dolifarm-dash *::before,
+.dolifarm-dash *::after {
+	box-sizing: border-box;
+}
+/* Boxes of the page: not movable nor closable, a wide table scrolls inside its box */
+.dolifarm-dash .boxhandle,
+.dolifarm-dash .boxclose {
+	display: none !important;
+}
+.dolifarm-dash .box {
+	cursor: default !important;
+	max-width: 100%;
+	overflow-x: auto;
+}
+/* Titles of the boxes: whole, on more lines when needed (the theme shortens them to 400px) */
+.dolifarm-dash .box_titre .tdoverflowmax400 {
+	max-width: none;
+	white-space: normal;
+	overflow: visible;
+}
+.dolifarm-dash .dolifarm-dash-section {
+	margin-top: 16px;
+}
+.dolifarm-dash .fichehalfleft,
+.dolifarm-dash .fichehalfright {
+	min-width: 0;
+}
+
+/* Title of the page: the right part (farm, filters, profile, personalization) wraps instead of widening the page */
+.dolifarm-dash .table-fiche-title td.col-title {
+	white-space: normal;
+}
+.dolifarm-dash-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 6px 8px;
+}
+.dolifarm-dash-head form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+}
+.dolifarm-dash-head .divsearchfield {
+	margin: 0;
+	max-width: 100%;
+}
+.dolifarm-dash-head select {
+	max-width: 100%;
+}
+
+/* Components */
+.dolifarm-dash-card {
+	background: var(--dfd-card);
+	border: 1px solid var(--dfd-border);
+	border-radius: 8px;
+	min-width: 0;
+}
+.dolifarm-dash-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+	gap: 12px;
+}
+.dolifarm-dash-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.85em;
+	font-weight: 600;
+	line-height: 1;
+	padding: 4px 9px;
+	border-radius: 999px;
+	white-space: nowrap;
+	color: var(--dfd-na);
+	background: var(--dfd-na-bg);
+}
+.dolifarm-dash-chip.ok { color: var(--dfd-ok); background: var(--dfd-ok-bg); }
+.dolifarm-dash-chip.warn { color: var(--dfd-warn); background: var(--dfd-warn-bg); }
+.dolifarm-dash-chip.err { color: var(--dfd-err); background: var(--dfd-err-bg); }
+.dolifarm-dash-chip.info { color: var(--dfd-info); background: var(--dfd-info-bg); }
+.dolifarm-dash-dot {
+	display: inline-block;
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--dfd-dot-na);
+	vertical-align: middle;
+}
+.dolifarm-dash-dot.ok { background: var(--dfd-dot-ok); }
+.dolifarm-dash-dot.warn { background: var(--dfd-dot-warn); }
+.dolifarm-dash-dot.err { background: var(--dfd-dot-err); }
+.dolifarm-dash-dot.info { background: var(--dfd-dot-info); }
+.dolifarm-dash-ell {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+.dolifarm-dash-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+/* Needs attention: fixed columns, the text is shortened with the full text in the tooltip */
+.dolifarm-dash table.dolifarm-att {
+	table-layout: fixed;
+}
+.dolifarm-dash table.dolifarm-att td {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Personalization of the sections */
+.dolifarm-dash-checks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	margin: 8px 0;
+}
+
+/* Quick actions */
+.dolifarm-quick {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 10px 0;
+}
+.dolifarm-quick .dolifarm-quick-action {
+	margin: 0 !important;
+}
+
+/* Situation of the farm (or of the portfolio) */
+.dolifarm-area-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.dolifarm-area-grid > .dolifarm-area-cell {
+	flex: 1 1 170px;
+	min-width: 0;
+	padding: 6px 8px;
+	border-left: 4px solid #bbb;
+}
+.dolifarm-area-grid > .dolifarm-area-done { border-left-color: #2e7d32; }
+.dolifarm-area-grid > .dolifarm-area-warn { border-left-color: #ef6c00; }
+.dolifarm-area-grid > .dolifarm-area-todo { border-left-color: #c62828; }
+.dolifarm-area-badge {
+	margin: 2px 0 4px 0;
+}
+.dolifarm-area-overall {
+	font-weight: normal;
+	margin-left: 10px;
+}
+
+/* Supply chain */
+.dolifarm-chain {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+.dolifarm-chain-phase {
+	flex: 1 1 140px;
+	min-width: 130px;
+	border: 1px solid var(--colortopbordertitle1, #ddd);
+	border-top: 4px solid #8bc34a;
+	border-radius: 4px;
+	padding: 6px 8px;
+	background: var(--colorbacklineimpair1, #fff);
+}
+.dolifarm-chain-todo { border-top-color: #2196f3; }
+.dolifarm-chain-warning { border-top-color: #ff9800; }
+.dolifarm-chain-off { border-top-color: #9e9e9e; opacity: .8; }
+.dolifarm-chain-arrow { display: flex; align-items: center; }
+.dolifarm-chain-title { font-weight: bold; }
+.dolifarm-chain-value { font-size: 1.6em; margin: 2px 0; }
+@media (max-width: 767px) {
+	.dolifarm-chain-arrow { display: none; }
+	.dolifarm-chain-phase { flex-basis: 40%; }
+}
+
+/* Portfolio of the PROFESSIONAL dashboard */
+.dolifarm-port-tiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 6px 0 10px 0;
+}
+.dolifarm-port-tile {
+	flex: 1 1 140px;
+	display: flex;
+	flex-direction: column;
+	padding: 8px 12px;
+	border: 1px solid #ddd;
+	border-top: 4px solid;
+	border-radius: 4px;
+	text-decoration: none !important;
+}
+.dolifarm-port-selected { background: rgba(0, 0, 0, 0.04); box-shadow: inset 0 0 0 1px #999; }
+.dolifarm-port-nb { font-size: 1.6em; font-weight: bold; }
+.dolifarm-port-label { color: inherit; }
+.dolifarm-port-filters {
+	margin: 4px 0 8px 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+}
+
+/* External databases: one line closed at the bottom, open when something must be checked */
+details.dolifarm-ext {
+	margin-top: 16px;
+	padding: 0 12px;
+}
+details.dolifarm-ext > summary {
+	cursor: pointer;
+	padding: 10px 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	list-style: none;
+}
+details.dolifarm-ext > summary::-webkit-details-marker {
+	display: none;
+}
+details.dolifarm-ext > summary::before {
+	content: "\f054";
+	font-family: "Font Awesome 5 Free";
+	font-weight: 900;
+	font-size: 0.8em;
+	opacity: 0.6;
+	transition: transform 0.15s;
+}
+details.dolifarm-ext[open] > summary::before {
+	transform: rotate(90deg);
+}
+details.dolifarm-ext > summary .dolifarm-ext-title {
+	font-weight: bold;
+}
+details.dolifarm-ext .dolifarm-dash-scroll {
+	padding-bottom: 10px;
+}
+@media (max-width: 600px) {
+	/* On a phone the columns of "Needs attention" follow the text, which wraps */
+	.dolifarm-dash table.dolifarm-att {
+		table-layout: auto;
+	}
+	.dolifarm-dash table.dolifarm-att td {
+		white-space: normal;
+	}
+	.dolifarm-dash table.dolifarm-att col {
+		width: auto !important;
+	}
+}
+@media (max-width: 767px) {
+	/* Title of the page: the right part goes under the title */
+	.dolifarm-dash table.table-fiche-title,
+	.dolifarm-dash table.table-fiche-title > tbody {
+		display: block;
+		width: 100%;
+	}
+	.dolifarm-dash table.table-fiche-title,
+	.dolifarm-dash .table-fiche-title tr.toptitle {
+		height: auto;
+	}
+	.dolifarm-dash .table-fiche-title tr.toptitle {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+	.dolifarm-dash .table-fiche-title td.col-title {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.dolifarm-dash .table-fiche-title td.col-right {
+		flex: 1 1 100%;
+		min-width: 0;
+	}
+	.dolifarm-dash-head {
+		justify-content: flex-start;
+	}
+	.dolifarm-dash-head .divsearchfield,
+	.dolifarm-dash-head select {
+		width: 100%;
+	}
+}

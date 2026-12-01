@@ -135,6 +135,24 @@ function dolifarmDashboardSection($title, $picto, $more = '')
 }
 
 /**
+ * Colours of the states of the dashboard for the dark mode of Dolibarr (THEME_DARKMODEENABLED: 1 follows the browser,
+ * 2 always dark), as the theme does for its own colours. The light colours are in css/dolifarm.css.
+ *
+ * @return	string	HTML (empty without the dark mode)
+ */
+function dolifarmDashboardThemeCss()
+{
+	$mode = getDolGlobalInt('THEME_DARKMODEENABLED');
+	if (!$mode) {
+		return '';
+	}
+	$vars = '.dolifarm-dash { --dfd-ok: #8fd19e; --dfd-ok-bg: rgba(46, 125, 50, 0.25); --dfd-warn: #f5b971; --dfd-warn-bg: rgba(194, 104, 12, 0.25);'
+		.' --dfd-err: #f19a92; --dfd-err-bg: rgba(180, 35, 24, 0.25); --dfd-info: #93bdf0; --dfd-info-bg: rgba(29, 95, 168, 0.25);'
+		.' --dfd-na: #c3cad3; --dfd-na-bg: rgba(154, 165, 177, 0.2); --dfd-dot-ok: #4caf50; --dfd-dot-warn: #f0912c; --dfd-dot-err: #e5534b; --dfd-dot-info: #4390dc; }';
+	return '<style>'.($mode == 2 ? $vars : '@media (prefers-color-scheme: dark) { '.$vars.' }').'</style>';
+}
+
+/**
  * Remember the view of the portfolio (filters), to come back to it from a farm
  *
  * @param	array<string,mixed>	$params	Parameters of the url of the portfolio
@@ -286,7 +304,8 @@ function dolifarmDashboardAttentionHtml($rows, $farms, $langs, $visible = 8)
 		$nberror += ($row['level'] == 'error' ? 1 : 0);
 	}
 	$title = $langs->trans('DashSectionAttention').' ('.count($rows).')'.($nberror ? ' '.dolGetBadge($langs->trans('AreaAlertNbErrors', $nberror), '', 'danger') : '');
-	$out = dolifarmAreaBoxStart($title, 'fa-exclamation-triangle', $withfarm ? 5 : 4);
+	$cols = array('32px', '', ($withfarm ? '18%' : null), '7.5em', '9em');
+	$out = dolifarmAreaBoxStart($title, 'fa-exclamation-triangle', $withfarm ? 5 : 4, '', 'dolifarm-att', array_values(array_filter($cols, 'is_string')));
 	if (empty($rows)) {
 		$out .= '<tr class="oddeven"><td colspan="'.($withfarm ? 5 : 4).'" class="center">'.img_picto('', 'fa-check-circle', 'class="pictofixedwidth" style="color: #2e7d32"').$langs->trans('DashAttentionNone').'</td></tr>';
 		return $out.dolifarmAreaBoxEnd();
@@ -301,13 +320,14 @@ function dolifarmDashboardAttentionHtml($rows, $farms, $langs, $visible = 8)
 	foreach ($rows as $row) {
 		$icon = $icons[$row['level']] ?? $icons['todo'];
 		$out .= '<tr class="oddeven'.($i >= $visible ? ' dolifarm-att-more hideobject' : '').'">';
-		$out .= '<td class="width20">'.img_picto($langs->trans($icon[2]), $icon[0], 'class="pictofixedwidth" style="color: '.$icon[1].'"').'</td>';
-		$out .= '<td class="tdoverflowmax500">'.dol_escape_htmltag($row['text']).($row['link'] !== '' ? ': '.$row['link'] : '').'</td>';
+		$out .= '<td>'.img_picto($langs->trans($icon[2]), $icon[0], 'class="pictofixedwidth" style="color: '.$icon[1].'"').'</td>';
+		$full = $row['text'].($row['link'] !== '' ? ': '.dol_string_nohtmltag($row['link']) : '');
+		$out .= '<td title="'.dol_escape_htmltag($full).'">'.dol_escape_htmltag($row['text']).($row['link'] !== '' ? ': '.$row['link'] : '').'</td>';
 		if ($withfarm) {
-			$out .= '<td class="tdoverflowmax150 opacitymedium">'.($row['fk_soc'] > 0 && isset($farms[$row['fk_soc']]) ? dol_escape_htmltag($farms[$row['fk_soc']]) : '').'</td>';
+			$out .= '<td class="opacitymedium">'.($row['fk_soc'] > 0 && isset($farms[$row['fk_soc']]) ? dol_escape_htmltag($farms[$row['fk_soc']]) : '').'</td>';
 		}
-		$out .= '<td class="nowraponall center">'.($row['date'] ? dol_print_date($row['date'], 'day') : '').'</td>';
-		$out .= '<td class="right nowraponall">'.($row['url'] !== '' ? '<a href="'.dol_escape_htmltag($row['url']).'">'.dol_escape_htmltag($row['action']).'</a>' : '').'</td>';
+		$out .= '<td class="center">'.($row['date'] ? dol_print_date($row['date'], 'day') : '').'</td>';
+		$out .= '<td class="right">'.($row['url'] !== '' ? '<a href="'.dol_escape_htmltag($row['url']).'">'.dol_escape_htmltag($row['action']).'</a>' : '').'</td>';
 		$out .= '</tr>';
 		$i++;
 	}
@@ -373,7 +393,6 @@ function dolifarmDashboardQuickActionsHtml($actions)
 		$out .= '<a class="button small dolifarm-quick-action" href="'.dol_escape_htmltag($action[1]).'">'.img_picto('', $action[2], 'class="pictofixedwidth"').dol_escape_htmltag($action[0]).'</a>';
 	}
 	$out .= '</div>';
-	$out .= '<style>.dolifarm-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px 0; } .dolifarm-quick .dolifarm-quick-action { margin: 0 !important; }</style>';
 	return $out;
 }
 
@@ -602,6 +621,5 @@ function dolifarmDashboardCustomizeHtml(array $hidden, $url, $langs)
 	$form .= '</div><div class="center"><input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Save')).'"> ';
 	$form .= '<input type="submit" class="button small button-cancel" name="resetdash" value="'.dol_escape_htmltag($langs->trans('DashCustomizeReset')).'"></div></td></tr>';
 	$form .= dolifarmAreaBoxEnd().'</form></div>';
-	$form .= '<style>.dolifarm-dash-checks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; }</style>';
 	return array($link, $form);
 }

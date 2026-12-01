@@ -650,11 +650,20 @@ function dolifarmAreaBadge($state, $langs)
  * @param	string	$picto		Picto of the title
  * @param	int		$colspan	Number of columns
  * @param	string	$url		Link of the title, '' for none
+ * @param	string	$morecss	More classes of the table
+ * @param	string[]	$cols		Widths of the columns ('' for the free ones), for the tables with fixed columns
  * @return	string
  */
-function dolifarmAreaBoxStart($title, $picto, $colspan, $url = '')
+function dolifarmAreaBoxStart($title, $picto, $colspan, $url = '', $morecss = '', array $cols = array())
 {
-	$out = '<div class="box divboxtable dolifarm-area"><table class="noborder boxtable centpercent">';
+	$out = '<div class="box divboxtable dolifarm-area"><table class="noborder boxtable centpercent'.($morecss ? ' '.$morecss : '').'">';
+	if ($cols) {
+		$out .= '<colgroup>';
+		foreach ($cols as $width) {
+			$out .= '<col'.($width !== '' ? ' style="width: '.dol_escape_htmltag($width).'"' : '').'>';
+		}
+		$out .= '</colgroup>';
+	}
 	$out .= '<tr class="liste_titre box_titre"><th colspan="'.((int) $colspan).'">';
 	$out .= '<div class="tdoverflowmax400 maxwidth250onsmartphone float">'.img_picto('', $picto, 'class="pictofixedwidth"').$title.'</div>';
 	if ($url) {
@@ -711,9 +720,6 @@ function dolifarmAreaSituationHtml($areas, $title, $langs)
 		$out .= '</div>';
 	}
 	$out .= '</div></td></tr>'.dolifarmAreaBoxEnd();
-	$out .= '<style>.dolifarm-area-grid { display: flex; flex-wrap: wrap; gap: 8px; } .dolifarm-area-cell { flex: 1 1 170px; padding: 6px 8px; border-left: 4px solid #bbb; }';
-	$out .= ' .dolifarm-area-done { border-left-color: #2e7d32; } .dolifarm-area-warn { border-left-color: #ef6c00; } .dolifarm-area-todo { border-left-color: #c62828; }';
-	$out .= ' .dolifarm-area-title { font-weight: bold; } .dolifarm-area-badge { margin: 2px 0 4px 0; } .dolifarm-area-overall { font-weight: normal; margin-left: 10px; }</style>';
 	return $out;
 }
 
@@ -824,20 +830,42 @@ function dolifarmAreaActivityHtml($activity, $work, $langs)
  */
 function dolifarmAreaExternalHtml($rows, $user, $langs)
 {
+	if (empty($rows)) {
+		return '';
+	}
 	$url = (!empty($user->admin) ? DOL_URL_ROOT.'/cron/list.php?search_module_name=dolifarm' : '');
-	$out = dolifarmAreaBoxStart($langs->trans('AreaBoxExternal'), 'fa-sync-alt', 6, $url);
+	// Summary: the sources to check (error, late), else all up to date; the sources not configured apart
+	$nb = array('ok' => 0, 'late' => 0, 'error' => 0, 'off' => 0);
+	foreach ($rows as $row) {
+		$nb[$row['state']] = ($nb[$row['state']] ?? 0) + 1;
+	}
+	$tocheck = $nb['error'] + $nb['late'];
+	$summary = '<span class="dolifarm-ext-title">'.img_picto('', 'fa-sync-alt', 'class="pictofixedwidth"').$langs->trans('AreaBoxExternal').'</span>';
+	if ($tocheck) {
+		$summary .= '<span class="dolifarm-dash-chip '.($nb['error'] ? 'err' : 'warn').'">'.$langs->trans('AreaExtToCheck', $tocheck).'</span>';
+	} elseif ($nb['ok']) {
+		$summary .= '<span class="dolifarm-dash-chip ok">'.$langs->trans('AreaExtAllOk').'</span>';
+	}
+	if ($nb['off']) {
+		$summary .= '<span class="dolifarm-dash-chip">'.$langs->trans('AreaExtOffNb', $nb['off']).'</span>';
+	}
+	if ($url) {
+		$summary .= '<a href="'.dol_escape_htmltag($url).'" title="'.dol_escape_htmltag($langs->trans('AreaExtJobs')).'">'.img_picto('', 'fa-external-link-alt', 'class="opacitymedium"').'</a>';
+	}
+	$out = '<details class="dolifarm-ext dolifarm-dash-card"'.($tocheck ? ' open' : '').'><summary>'.$summary.'</summary>';
+	$out .= '<div class="dolifarm-dash-scroll"><table class="noborder centpercent">';
 	$out .= '<tr class="liste_titre"><td>'.$langs->trans('AreaExtSource').'</td><td>'.$langs->trans('AreaExtData').'</td><td class="center">'.$langs->trans('AreaExtLastRun').'</td>';
 	$out .= '<td class="center">'.$langs->trans('AreaExtNextRun').'</td><td></td><td class="right">'.$langs->trans('Status').'</td></tr>';
 	foreach ($rows as $row) {
 		$source = dol_escape_htmltag($row['source']).' <span class="opacitymedium small">'.dol_escape_htmltag($row['module']).'</span>';
-		$out .= '<tr class="oddeven"><td class="tdoverflowmax250">'.($row['url'] ? '<a href="'.dol_escape_htmltag($row['url']).'">'.$source.'</a>' : $source).'</td>';
-		$out .= '<td class="tdoverflowmax200" title="'.dol_escape_htmltag($row['data']).'">'.dol_escape_htmltag($row['data']).'</td>';
+		$out .= '<tr class="oddeven"><td>'.($row['url'] ? '<a href="'.dol_escape_htmltag($row['url']).'">'.$source.'</a>' : $source).'</td>';
+		$out .= '<td class="wordbreak">'.dol_escape_htmltag($row['data']).'</td>';
 		$out .= '<td class="center nowraponall">'.($row['lastrun'] ? dol_print_date($row['lastrun'], 'dayhour') : '<span class="opacitymedium">'.$langs->trans('AreaExtNever').'</span>').'</td>';
 		$out .= '<td class="center nowraponall">'.($row['nextrun'] ? dol_print_date($row['nextrun'], 'dayhour') : '').'</td>';
-		$out .= '<td class="tdoverflowmax200 opacitymedium small">'.dol_escape_htmltag($row['message']).'</td>';
+		$out .= '<td class="opacitymedium small">'.dol_escape_htmltag($row['message']).'</td>';
 		$out .= '<td class="right nowraponall">'.dolifarmAreaBadge($row['state'], $langs).'</td></tr>';
 	}
-	return $out.dolifarmAreaBoxEnd();
+	return $out.'</table></div></details>';
 }
 
 /**
