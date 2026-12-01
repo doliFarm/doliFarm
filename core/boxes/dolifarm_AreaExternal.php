@@ -65,7 +65,7 @@ class dolifarm_AreaExternal extends ModeleBoxes
 		$this->max = $max;
 		$this->info_box_contents = array();
 		$url = dol_buildpath('/dolifarm/dolifarmindex.php', 1).'?mainmenu=dolifarm';
-		$this->info_box_head = array('text' => $langs->trans('AreaBoxExternal'), 'sublink' => $url, 'subpicto' => 'fa-external-link-alt', 'limit' => 0, 'graph' => 0);
+		$this->info_box_head = array('text' => $langs->trans('AreaBoxExternal'), 'sublink' => $url, 'subtext' => $langs->trans('DoliFarmArea'), 'subpicto' => 'fa-external-link-alt', 'limit' => 0, 'graph' => 0);
 		$i = 0;
 		foreach (dolifarmAreaExternal($this->db, $user, $langs) as $row) {
 			$this->info_box_contents[$i][] = array('td' => 'class="tdoverflowmax200"', 'text' => $row['source'], 'tooltip' => $row['message']);

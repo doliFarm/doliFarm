@@ -66,7 +66,7 @@ class dolifarm_AreaAlerts extends ModeleBoxes
 		$this->info_box_contents = array();
 		$url = dol_buildpath('/dolifarm/dolifarmindex.php', 1).'?mainmenu=dolifarm';
 		$alerts = dolifarmAreaAlerts($this->db, $user, $langs, array_keys(dolifarmAreaFarms($this->db, $user)));
-		$this->info_box_head = array('text' => $langs->trans('AreaBoxAlerts').' ('.count($alerts).')', 'sublink' => $url, 'subpicto' => 'fa-external-link-alt', 'limit' => 0, 'graph' => 0);
+		$this->info_box_head = array('text' => $langs->trans('AreaBoxAlerts').' ('.count($alerts).')', 'sublink' => $url, 'subtext' => $langs->trans('DoliFarmArea'), 'subpicto' => 'fa-external-link-alt', 'limit' => 0, 'graph' => 0);
 		if (empty($alerts)) {
 			$this->info_box_contents[0][] = array('td' => 'class="center"', 'text' => '<span class="opacitymedium">'.$langs->trans('AreaAlertNone').'</span>', 'asis' => 1);
 			return;
