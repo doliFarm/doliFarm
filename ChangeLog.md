@@ -1,5 +1,55 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.9.0 (2026-12-01)
+
+Dashboard dell'audit 01 (29/11/2026): profili FARM e PROFESSIONAL, "Richiede attenzione", situazione dell'azienda, filiera con la trasformazione, azioni rapide, portafoglio, Home agricola, personalizzazione, correzioni dell'italiano. Dopo l'aggiornamento **riattivare doliFarm** (correzioni dei testi di Dolibarr). Da installare con doliTrace 1.6.0 e doliField 0.3.6.
+
+Audit 01 della dashboard, fase 1: lingua e formati (DASH-06). Dopo l'aggiornamento **riattivare doliFarm** (correzioni dei testi di Dolibarr).
+
+- **Date e ore di Dolibarr in italiano**: formato a 24 ore con i due punti e giorno/mese/anno ovunque (prima `11.01`, `11:01` e `10/30/2026 10:55:16 AM` sulla stessa pagina). Correzioni di 18 testi italiani di Dolibarr nella Home ("Imbuto di piombo" diventa "Lista delle opportunità", "Nessun comprare ordine registrato", "which I'm linked to"...). Sono scritte all'attivazione nella funzione standard Impostazioni > Traduzione, modificabili dall'amministratore; le chiavi già sostituite dall'amministratore non vengono toccate. Elenco in `lib/dolifarm_i18n.lib.php`.
+- **Testi di doliFarm**: maiuscole all'italiana in titoli, menu, permessi e colture ("Nuovo fascicolo aziendale", "Grano duro"); "Produzione prevista per prodotto"; "Banche dati esterne"; "processo pianificato" come nel menu di Dolibarr (prima "lavoro pianificato").
+- **Riquadro Banche dati esterne**: date dei codici EPPO in formato italiano; numeri con il separatore delle migliaia (17 710 prodotti).
+
+Audit 01 della dashboard, fase 2: profilo e struttura (DASH-01).
+
+- **Dashboard per profilo**: la pagina doliFarm è la dashboard dell'azienda (FARM) o del portafoglio (PROFESSIONAL), con le sezioni nell'ordine dell'audit: "Richiede attenzione", "Situazione dell'azienda" (o "del portafoglio"), "Informazioni di supporto". Il profilo è automatico (FARM per chi vede una sola azienda, PROFESSIONAL per chi ne vede più di una in modalità multi-azienda) e l'amministratore può sceglierlo per ogni utente in Configurazione > doliFarm, "Profilo della dashboard per utente".
+- **Portafoglio**: in PROFESSIONAL le aziende da controllare, le più gravi per prime, sono in cima; aprendo un'azienda si vede la sua dashboard con "Torna al portafoglio", che ritrova i filtri.
+- **Pagina dopo l'accesso**: il valore predefinito diventa "Aiutami finché la configurazione non è completa, poi Area doliFarm" (prima "Aiutami"); un valore vuoto o non valido vale come predefinito. Una scelta salvata dall'amministratore non cambia.
+
+Audit 01 della dashboard, fase 3: "Richiede attenzione" e situazione in prima schermata (DASH-02, DASH-03).
+
+- **Richiede attenzione**: un unico elenco in cima, le cose più gravi per prime: scadenze superate o vicine (con il link all'oggetto), anomalie (prodotti revocati in magazzino, scarichi da regolarizzare, bozze del registro oltre i 30 giorni, stazioni meteo), trattamenti convalidati negli ultimi 60 giorni con avvisi (dose, intervallo di sicurezza, patentino...; solo nella vista di un'azienda), bozze di operazioni, trattamenti, raccolte e piani, ispezioni bio da chiudere o con non conformità, configurazione da completare. Si vedono le prime 8 righe (10 nel portafoglio), le altre con "Mostra tutte". Senza nulla: "Niente da fare oggi".
+- **Situazione dell'azienda**: cinque voci come nell'audit (Fascicolo aziendale, Quaderno di campagna, Dati di campo, Registri BIO, Piani di produzione) con il semaforo di ciascuna e lo **stato generale**; i riquadri vanno a capo sul telefono. Nuova voce Registri BIO: appezzamenti biologici o in conversione, certificato e scadenza, ultima ispezione e suo esito. Il quaderno conta operazioni, trattamenti e raccolte dell'anno e le loro bozze.
+Audit 01 della dashboard, fase 8: chiusura.
+
+- **Ordine delle sezioni** della dashboard dell'azienda come nel documento d'audit: Richiede attenzione (5 righe, le altre con "Mostra tutte"), Situazione dell'azienda, Filiera, Azioni rapide, Informazioni di supporto. Stesso ordine in "Personalizza".
+- **Trasformazione nel portafoglio PROFESSIONAL**: per le aziende con ordini di produzione (dell'azienda o nei magazzini del suo fascicolo) i motivi "ordini in corso", "convalidati da più di 30 giorni senza consumi" (da attenzionare) e "senza prodotto finito" (da attenzionare); queste aziende rientrano nel filtro della tipologia "Trasformatore".
+
+Audit 01 della dashboard, fase 5: trasformazione e filiera (DASH-04).
+
+- **Filiera** nella dashboard dell'azienda: Campo → Raccolta → Trasformazione → Magazzino → Ordini → Fatture, una casella per fase con numeri e link (piani in corso, raccolte dell'anno e lotti di raccolta a magazzino, ordini di produzione da avviare, in corso e prodotti nell'anno, prodotti finiti a magazzino e sotto scorta, ordini da evadere, fatture da incassare e scadute). Senza il modulo MRP la casella Trasformazione invita ad attivarlo (link alla pagina dei moduli solo per l'amministratore). Ordini e fatture solo in modalità azienda singola. Si può nascondere con "Personalizza".
+- **Segnalazioni della trasformazione** in "Richiede attenzione": ordini di produzione convalidati da più di 30 giorni senza consumi, ordini in corso con materia prima consumata ma senza prodotto finito, lotti di raccolta di prodotti usati in una distinta base a magazzino da più di 30 giorni. I giorni si impostano in Configurazione > doliFarm (`DOLIFARM_DASH_PROCESS_DAYS`).
+
+Audit 01 della dashboard, fase 7: Home di Dolibarr e personalizzazione (DASH-07, DASH-11).
+
+- **Home agricola di Dolibarr** (Configurazione > doliFarm): con un pulsante e una conferma l'amministratore mette nella Home predefinita i widget dell'azienda (situazione, scadenze, piani di produzione in corso, avvisi, meteo) e pochi widget di gestione (eventi da fare, scorte, fatture non pagate, ordini clienti). Gli altri widget restano disponibili in Impostazioni > Widget; gli utenti con una Home personale non vengono toccati. La Home precedente viene salvata e si ripristina con "Ripristina la Home precedente". Non si applica mai da sola.
+- I widget Fascicoli attivi, Appezzamenti, Macchine e Piani di produzione in corso, quando non hanno dati, mostrano una riga breve invece di una tabella vuota.
+- **Personalizza** nella dashboard: ogni utente può nascondere le sezioni che non usa (azioni rapide, attenzione, situazione, meteo, attività, magazzino e vendite, piani, banche dati esterne); "Dashboard standard" le rimostra tutte.
+
+Audit 01 della dashboard, fase 4: azioni rapide e informazioni di supporto (DASH-08, DASH-09).
+
+- **Azioni rapide** sotto il titolo della dashboard dell'azienda: operazione di campo, trattamento (con l'azienda già scelta), raccolta, trasformazione (ordine di produzione, se il modulo MRP è attivo), carico/scarico di magazzino, ordine cliente, fattura, app di campo. Si vedono solo quelle permesse all'utente e con il modulo attivo.
+- **Informazioni di supporto**: meteo delle prossime 48 ore sugli appezzamenti dell'azienda (doliField), riquadro "Magazzino e vendite" con i prodotti sotto la scorta minima nei magazzini del fascicolo e, solo in modalità azienda singola, ordini da evadere, fatture da incassare e scadute; il riquadro non compare quando non c'è nulla.
+
+Audit 01 della dashboard, fase 6: portafoglio PROFESSIONAL (DASH-05, DASH-10).
+
+- **Sintesi del portafoglio**: aziende gestite, regolari, da attenzionare, critiche; un clic filtra l'elenco.
+- **Aziende da controllare**: le critiche per prime, con motivo (gli altri nel suggerimento "+n"), tecnico (commerciale del terzo), provincia, scadenze e la prossima data, anomalie, bozze, ultima attività; 25 per pagina. Un clic apre la dashboard dell'azienda, "Torna al portafoglio" ritrova filtri e pagina.
+- **Regole**: critica con qualcosa di scaduto (fascicolo, certificato bio, patentino, controlli delle macchine...), scarichi da regolarizzare, prodotti revocati in magazzino, trattamenti in bozza da più di 30 giorni; da attenzionare con scadenze entro 30 giorni, bozze più vecchie di 7 giorni, piani in corso senza registrazioni da 30 giorni, nessun fascicolo, azienda biologica senza certificato, ispezioni bio da chiudere o con non conformità. Le soglie si cambiano in Configurazione > doliFarm. Il calcolo usa una query per regola raggruppata per azienda: il tempo non cresce con il numero delle aziende.
+- **Bozze vecchie**: contano dalla data di creazione; per operazioni e raccolte registrate prima di questa versione, che non l'hanno, dall'ultima modifica.
+- **Filtri**: azienda, tecnico (commerciale), provincia, stato, tipo (aziende agricole, biologiche, trasformatori), con scadenze entro la soglia.
+- Nel portafoglio non c'è più l'elenco unico "Richiede attenzione" né la tabella per azienda della fase 3, che faceva molte query per ogni azienda: le aziende da controllare ne prendono il posto.
+
 ## 1.8.0 (2026-12-01)
 
 Ricerca automatica del poligono degli appezzamenti nel catasto (richiesta del 30/11/2026). Dopo l'aggiornamento **riattivare doliFarm** (nuova tabella dei fogli, nuove colonne, nuovo lavoro pianificato).

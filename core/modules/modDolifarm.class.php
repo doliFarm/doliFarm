@@ -77,7 +77,7 @@ class modDolifarm extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolifarm'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.8.0';
+		$this->version = '1.9.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -1385,6 +1385,15 @@ class modDolifarm extends DolibarrModules
 			$this->db->query("UPDATE ".$this->db->prefix()."cronjob SET status = 1 WHERE label = 'DolifarmPppSyncJob' AND module_name = 'dolifarm' AND entity = ".((int) $conf->entity));
 			require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 			dolibarr_set_const($this->db, 'DOLIFARM_PPP_CRON_ENABLED', 1, 'chaine', 0, '', $conf->entity);
+		}
+
+		// Corrections of the Italian texts and formats of Dolibarr, in Setup > Translation (keys already replaced are kept)
+		if ($result > 0) {
+			require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+			dol_include_once('/dolifarm/lib/dolifarm_i18n.lib.php');
+			if (dolifarmApplyTranslationFixes($this->db) < 0) {
+				dol_syslog(__METHOD__.' translation fixes: '.$this->db->lasterror(), LOG_ERR);
+			}
 		}
 
 		return $result;

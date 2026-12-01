@@ -18,9 +18,11 @@
 /**
  *  \file       dolifarmindex.php
  *  \ingroup    dolifarm
- *  \brief      Area of doliFarm (top menu): dashboard of one farm or of all the farms the user can see. Situation of
- *              the three areas of the work, setup to complete, alerts, expiry dates, activity of the campaign, farms,
- *              external databases (docs/dashboard_progetto.md).
+ *  \brief      Dashboard of doliFarm (top menu, page after the login), by profile (audit 01, DASH-01):
+ *              - FARM, one farm: what needs attention today, situation of the farm, supporting information;
+ *              - PROFESSIONAL, all the farms the user can see: summary of the portfolio (regular, needs attention,
+ *                critical), farms to check with their reasons, filters and pages, situation of the portfolio, supporting
+ *                information; a farm opens its FARM view with "Back to the portfolio", which keeps the filters.
  */
 
 // Load Dolibarr environment
@@ -43,6 +45,9 @@ if (!$res) {
 
 require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
 dol_include_once('/dolifarm/lib/dolifarm_area.lib.php');
+dol_include_once('/dolifarm/lib/dolifarm_dashboard.lib.php');
+dol_include_once('/dolifarm/lib/dolifarm_portfolio.lib.php');
+dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
 
 $langs->loadLangs(array("dolifarm@dolifarm", "boxes", "errors", "companies"));
 
@@ -50,21 +55,44 @@ if (!isModEnabled('dolifarm')) {
 	accessforbidden('Module not enabled');
 }
 
-// Scope: one farm (single-farm mode, or chosen) or all the farms the user can see
+// Farms the user can see, profile of the dashboard
 $multifarm = (bool) getDolGlobalInt('DOLIFARM_MULTIFARM');
 $sale = ($multifarm ? dolifarmSaleFilterValue() : 0);
 $farms = dolifarmAreaFarms($db, $user, $sale);
+$profile = dolifarmDashboardProfile($user, $farms);
+
+// Scope: one farm (FARM view) or all the farms (PROFESSIONAL view of the portfolio)
 $socid = GETPOSTINT('socid');
 if ($socid > 0 && !isset($farms[$socid])) {
 	$socid = 0;
 }
-if (!$multifarm || count($farms) == 1) {
+if (!$multifarm || count($farms) == 1 || ($profile == 'farm' && $socid <= 0)) {
 	$socid = (int) array_key_first($farms);
 }
+$portfolio = ($profile == 'professional' && $socid <= 0);
 $scope = ($socid > 0 ? array($socid) : array_keys($farms));
-$baseurl = $_SERVER['PHP_SELF'].($sale ? '?search_sale='.$sale : '');
+if ($portfolio) {
+	$portfoliofilters = dolifarmPortfolioFilters();
+	dolifarmDashboardRememberPortfolio(array_merge($portfoliofilters, array('search_sale' => $sale)));
+}
 
 $canread = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'read');
+
+// Sections hidden by the user (advanced personalization), saved in a parameter of the user
+$selfurl = $_SERVER['PHP_SELF'].'?socid='.((int) $socid).($sale ? '&search_sale='.((int) $sale) : '');
+if (GETPOST('action', 'aZ09') == 'savedashsections') {
+	$show = (GETPOSTISSET('resetdash') ? array_keys(dolifarmDashboardSections($langs)) : GETPOST('dashshow', 'array:aZ09'));
+	$hiddennew = array_diff(array_keys(dolifarmDashboardSections($langs)), is_array($show) ? $show : array());
+	if (dolifarmDashboardSaveHidden($db, $user, $hiddennew) > 0) {
+		setEventMessages($langs->trans(GETPOSTISSET('resetdash') ? 'DashCustomizeResetDone' : 'DashCustomizeSaved'), null, 'mesgs');
+	}
+	header('Location: '.$selfurl);
+	exit;
+}
+$hidden = dolifarmDashboardHidden($user);
+$show = function ($code) use ($hidden) {
+	return !in_array($code, $hidden, true);
+};
 
 /*
  * View
@@ -73,14 +101,20 @@ $canread = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'read');
 $title = $langs->trans("DoliFarmArea");
 llxHeader("", $title, '', '', 0, 0, '', '', '', 'mod-dolifarm page-index');
 
-// Choice of the scope and filter on the sales representative (multi-farm mode)
 $morehtmlright = '';
+// Back to the portfolio, with its filters
+if ($profile == 'professional' && !$portfolio && count($farms) > 1) {
+	$morehtmlright .= '<a class="button small" href="'.dol_escape_htmltag(dolifarmDashboardPortfolioUrl()).'">'.img_picto('', 'fa-arrow-left', 'class="pictofixedwidth"').$langs->trans('DashBackToPortfolio').'</a> ';
+}
+// Choice of the farm (and of the portfolio for PROFESSIONAL), filter on the sales representative (multi-farm mode)
 if ($multifarm && count($farms) + ($sale ? 1 : 0) > 1) {
 	$morehtmlright .= '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" class="inline-block">';
 	$morehtmlright .= dolifarmSaleFilterHtml($sale);
 	$morehtmlright .= '<div class="divsearchfield">'.img_picto('', 'company', 'class="pictofixedwidth"');
 	$morehtmlright .= '<select name="socid" id="socid" class="flat maxwidth250" onchange="this.form.submit()">';
-	$morehtmlright .= '<option value="0">'.$langs->trans('AreaAllFarms').' ('.count($farms).')</option>';
+	if ($profile == 'professional') {
+		$morehtmlright .= '<option value="0">'.$langs->trans('DashPortfolioOption', count($farms)).'</option>';
+	}
 	foreach ($farms as $id => $name) {
 		$morehtmlright .= '<option value="'.$id.'"'.($id == $socid ? ' selected' : '').'>'.dol_escape_htmltag($name).'</option>';
 	}
@@ -88,70 +122,96 @@ if ($multifarm && count($farms) + ($sale ? 1 : 0) > 1) {
 	$morehtmlright .= '<input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Refresh')).'">';
 	$morehtmlright .= '</form>';
 }
-print load_fiche_titre($title, $morehtmlright, dolifarm_get_fa_icon('dolifarm'));
+// Profile: automatic or chosen by the administrator
+$profilelabel = dolifarmDashboardProfiles($langs)[$profile];
+$profilehelp = $langs->trans(dolifarmDashboardForcedProfile($user) ? 'DashProfileForcedHelp' : 'DashProfileAutoHelp');
+$morehtmlright .= ' <span class="classfortooltip badge badge-secondary" title="'.dol_escape_htmltag($profilehelp).'">'.dol_escape_htmltag($profilelabel).'</span>';
+list($customizelink, $customizeform) = dolifarmDashboardCustomizeHtml($hidden, $selfurl, $langs);
+$morehtmlright .= ' '.$customizelink;
+
+$subtitle = ($socid > 0 ? $farms[$socid] : ($portfolio ? $langs->trans('DashPortfolio') : ''));
+print load_fiche_titre(dol_escape_htmltag($title.($subtitle !== '' ? ' - '.$subtitle : '')), $morehtmlright, dolifarm_get_fa_icon('dolifarm'));
+
+print $customizeform;
 
 if (empty($farms) && !$sale) {
 	print dolifarmNoManagedFarmWarning();
 }
 
-if ($canread) {
+if ($canread && !empty($farms)) {
 	$areas = dolifarmAreaSituation($db, $user, $langs, $scope);
-	if ($socid > 0) {
-		$soc = new Societe($db);
-		$soc->fetch($socid);
-		$situationtitle = $langs->trans('AreaBoxTitleFarm').': '.$soc->name;
-	} else {
-		$situationtitle = $langs->trans('AreaBoxTitleFarms').' ('.count($farms).')';
+	$scopefarms = ($socid > 0 ? array($socid => $farms[$socid]) : $farms);
+
+	if ($portfolio) {
+		// 1. Portfolio: summary, farms to check with their reasons, filters
+		print dolifarmPortfolioHtml(dolifarmPortfolioRows($db, $user, $langs, $farms), $portfoliofilters, $sale, $langs);
+	} elseif ($show('attention')) {
+		// 1. What needs attention today: expiry dates, anomalies, drafts, things to do (5 rows, the others behind "Show all")
+		print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs, 5);
 	}
 
-	// Situation of the three areas, full width
-	print dolifarmAreaSituationHtml($areas, $situationtitle, $langs);
-
-	print '<div class="fichecenter"><div class="fichehalfleft">';
-	// Setup to complete (only when something is left), expiry dates
-	print dolifarmAreaConfigHtml($areas, $langs);
-	include_once dol_buildpath('/dolifarm/core/boxes/dolifarm_Expiry.php', 0);
-	$box = new dolifarm_Expiry($db, '');
-	if ($socid > 0) {
-		$box->filters = array('fk_soc' => $socid);
+	// 2. Situation of the farm, or of the portfolio, with the overall state
+	if ($show('situation')) {
+		print dolifarmAreaSituationHtml($areas, $langs->trans($portfolio ? 'DashSectionPortfolio' : 'DashSectionFarm').($socid > 0 ? ': '.$farms[$socid] : ' ('.count($farms).')'), $langs);
 	}
-	$box->loadBox(10);
-	$box->showBox();
-	print '</div><div class="fichehalfright">';
-	// Alerts, activity of the campaign
-	print dolifarmAreaAlertsHtml(dolifarmAreaAlerts($db, $user, $langs, $scope), $langs);
-	print dolifarmAreaActivityHtml(dolifarmAreaActivity($db, $user, $langs, $scope), $areas['notebook']['work'], $langs);
-	print '</div></div>';
-	print '<div class="clearboth"></div>';
 
-	// Farms, only for the scope "all the farms"
-	if ($socid <= 0 && count($farms) > 1) {
-		print dolifarmAreaFarmsHtml(dolifarmAreaFarmRows($db, $user, $langs, $farms), $baseurl, $langs);
-	}
-}
-
-// External databases: for everybody, the links to the setup only for the administrators
-print dolifarmAreaExternalHtml(dolifarmAreaExternal($db, $user, $langs), $user, $langs);
-
-// Widgets of the module still useful here: monitoring of the production plans, top planned products (doliTrace)
-if (isModEnabled('dolitrace')) {
-	print '<div class="fichecenter"><div class="fichehalfleft">';
-	foreach (array('dolifarm_CropPlansMonitoring', 'dolifarmwidgettopplannedproducts') as $i => $class) {
-		if ($i == 1) {
-			print '</div><div class="fichehalfright">';
+	if (!$portfolio) {
+		// 3. Supply chain: field, harvest, processing, stock, orders, invoices
+		if ($show('chain')) {
+			dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
+			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, $socid, !$multifarm), $langs);
 		}
-		include_once dol_buildpath('/dolifarm/core/boxes/'.$class.'.php', 0);
-		if (class_exists($class)) {
-			$box = new $class($db, '');
+		// 4. Quick actions: the most frequent records, from the field to the sale
+		if ($show('quick')) {
+			print dolifarmDashboardQuickActionsHtml(dolifarmDashboardQuickActions($user, $langs, $socid));
+		}
+	}
+
+	// 5. Supporting information: weather, stock and sales, activity of the campaign, production plans
+	print dolifarmDashboardSection($langs->trans('DashSectionSupport'), 'fa-info-circle');
+	print '<div class="fichecenter"><div class="fichehalfleft">';
+	// Weather of the next 48 hours on the plots of the farm (doliField)
+	if ($show('weather') && isModEnabled('dolifield') && $user->hasRight('dolifield', 'read')) {
+		include_once dol_buildpath('/dolifield/core/boxes/box_dolifield_weather.php', 0);
+		if (class_exists('box_dolifield_weather')) {
+			$box = new box_dolifield_weather($db, '');
+			if ($socid > 0) {
+				$box->filters = array('fk_soc' => $socid);
+			}
 			$box->loadBox(5);
 			$box->showBox();
 		}
 	}
+	if ($show('activity')) {
+		print dolifarmAreaActivityHtml(dolifarmAreaActivity($db, $user, $langs, $scope), array(), $langs);
+	}
+	print '</div><div class="fichehalfright">';
+	// Stock under the alert, orders to ship, invoices to collect (only when the modules are enabled)
+	if ($show('stock')) {
+		print dolifarmDashboardStockBusinessHtml(dolifarmDashboardStockAlerts($db, $user, $scope), (($portfolio || $show('chain')) ? array() : dolifarmDashboardBusiness($db, $user, $langs)), $langs);
+	}
+	if ($show('plans') && isModEnabled('dolitrace')) {
+		foreach (array('dolifarm_CropPlansMonitoring', 'dolifarmwidgettopplannedproducts') as $class) {
+			include_once dol_buildpath('/dolifarm/core/boxes/'.$class.'.php', 0);
+			if (class_exists($class)) {
+				$box = new $class($db, '');
+				$box->loadBox(5);
+				$box->showBox();
+			}
+		}
+	}
 	print '</div></div>';
+	print '<div class="clearboth"></div>';
+}
+
+// External databases: for everybody, the links to the setup only for the administrators
+if ($show('external')) {
+	print dolifarmAreaExternalHtml(dolifarmAreaExternal($db, $user, $langs), $user, $langs);
 }
 
 // The boxes of this page are not movable nor closable
-print '<style>.page-index .boxhandle, .page-index .boxclose { display: none !important; } .page-index .box { cursor: default !important; }</style>';
+print '<style>.page-index .boxhandle, .page-index .boxclose { display: none !important; } .page-index .box { cursor: default !important; }';
+print ' .dolifarm-dash-section { margin-top: 16px; }</style>';
 
 llxFooter();
 $db->close();

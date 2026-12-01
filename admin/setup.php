@@ -126,8 +126,17 @@ $item = $formSetup->newItem('DOLIFARM_LOGIN_PAGE')->setAsSelect(array(
 	'area' => $langs->transnoentities('LoginPageArea'),
 	'auto' => $langs->transnoentities('LoginPageAuto'),
 ));
-$item->defaultFieldValue = 'start';
+$item->defaultFieldValue = 'auto';
 $item->helpText = $langs->transnoentities('DOLIFARM_LOGIN_PAGEHelp');
+
+// Rules of the state of the farms in the portfolio of the PROFESSIONAL dashboard (lib/dolifarm_portfolio.lib.php)
+$formSetup->newItem('DashPortfolioRules')->setAsTitle();
+foreach (array('DOLIFARM_DASH_EXPIRY_DAYS' => '30', 'DOLIFARM_DASH_DRAFT_DAYS' => '7', 'DOLIFARM_DASH_IDLE_DAYS' => '30', 'DOLIFARM_DASH_PROCESS_DAYS' => '30') as $dashconst => $dashdefault) {
+	$item = $formSetup->newItem($dashconst);
+	$item->defaultFieldValue = $dashdefault;
+	$item->cssClass = 'maxwidth75';
+	$item->helpText = $langs->transnoentities($dashconst.'Help');
+}
 
 // Managed farms: the farm of the setup (single-farm mode) or the affiliated farms (multi-farm mode)
 $formSetup->newItem('FarmMode')->setAsTitle();
@@ -331,6 +340,35 @@ if (getDolGlobalInt('DOLIFARM_MULTIFARM') && !empty($managedids)) {
 }
 $managedfarmsitem->fieldOverride = $managedhtml;
 
+// Agricultural Home of Dolibarr: applied or restored only with this button, after a confirmation
+dol_include_once('/dolifarm/lib/dolifarm_home.lib.php');
+if ($action == 'confirm_applyfarmhome' && GETPOST('confirm', 'alpha') == 'yes') {
+	$nbhome = dolifarmHomeApply($db);
+	if ($nbhome > 0) {
+		setEventMessages($langs->trans('FarmHomeApplied', $nbhome), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans($nbhome == -2 ? 'FarmHomeNoWidget' : 'Error'), null, 'errors');
+	}
+}
+if ($action == 'confirm_restorehome' && GETPOST('confirm', 'alpha') == 'yes') {
+	$nbhome = dolifarmHomeRestore($db);
+	if ($nbhome >= 0) {
+		setEventMessages($langs->trans('FarmHomeRestored', $nbhome), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans('Error'), null, 'errors');
+	}
+}
+
+// Profile of the dashboard chosen for a user (FARM or PROFESSIONAL; empty = automatic)
+dol_include_once('/dolifarm/lib/dolifarm_dashboard.lib.php');
+if ($action == 'setdashprofile' && GETPOSTINT('dashuserid') > 0) {
+	if (dolifarmDashboardSetProfile($db, GETPOSTINT('dashuserid'), GETPOST('dashprofile', 'aZ09')) > 0) {
+		setEventMessages($langs->trans('DashProfileSaved'), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans('Error'), null, 'errors');
+	}
+}
+
 // Put the agenda events of the expiry dates in step with the data (data saved before, imports)
 if ($action == 'syncexpiry') {
 	dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
@@ -439,6 +477,7 @@ if ($action == 'updateMask') {
 	}
 }
 
+$actionbeforeedit = $action;	// For the confirmations shown below (agricultural Home)
 $action = 'edit';
 
 
@@ -487,6 +526,71 @@ if (isModEnabled('agenda') && getDolGlobalInt('DOLIFARM_EXPIRY_AGENDA', 1)) {
 	print '<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=syncexpiry&token='.newToken().'">'.$langs->trans("ExpirySync").'</a>';
 	print '</div>';
 }
+
+// Agricultural Home of Dolibarr
+if (!isset($form) || !is_object($form)) {
+	$form = new Form($db);
+}
+print load_fiche_titre($langs->trans('FarmHomeTitle'), '', 'home');
+$homewidgets = dolifarmHomeAvailable($db);
+$homecurrent = dolifarmHomeCurrent($db);
+$homekeep = array_column($homewidgets, 'box_id');
+$homeoff = count(array_filter($homecurrent, function ($row) use ($homekeep) {
+	return !in_array($row['box_id'], $homekeep);
+}));
+$homelabels = array();
+foreach ($homewidgets as $homewidget) {
+	$homelabels[] = dol_escape_htmltag(($homewidget['box_order'][0] == 'A' ? $langs->trans('FarmHomeLeft') : $langs->trans('FarmHomeRight')).': '.dolifarmHomeBoxLabel($db, $homewidget['file'], $langs));
+}
+$homebackup = json_decode(getDolGlobalString(DOLIFARM_HOME_BACKUP), true);
+print '<div class="opacitymedium marginbottomonly">'.$langs->trans('FarmHomeHelp').'</div>';
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+print '<tr class="oddeven"><td class="titlefield">'.$langs->trans('FarmHomeWidgets').'</td><td>'.implode('<br>', $homelabels).'</td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('FarmHomeNow').'</td><td>'.$langs->trans('FarmHomeNowCount', count($homecurrent), $homeoff).'</td></tr>';
+$homeown = dolifarmHomeOwnUsers($db);
+if ($homeown > 0) {
+	print '<tr class="oddeven"><td>'.$langs->trans('FarmHomeOwnUsers').'</td><td>'.$langs->trans('FarmHomeOwnUsersCount', $homeown).'</td></tr>';
+}
+if (is_array($homebackup)) {
+	print '<tr class="oddeven"><td>'.$langs->trans('FarmHomeSaved').'</td><td>'.$langs->trans('FarmHomeSavedOn', dol_print_date((int) ($homebackup['date'] ?? 0), 'dayhour'), count($homebackup['rows'] ?? array())).'</td></tr>';
+}
+print '</table></div>';
+if ($actionbeforeedit == 'applyfarmhome') {
+	print $form->formconfirm($_SERVER['PHP_SELF'], $langs->trans('FarmHomeApply'), $langs->trans('FarmHomeApplyConfirm', count($homewidgets), $homeoff), 'confirm_applyfarmhome', '', 0, 1);
+}
+if ($actionbeforeedit == 'restorehome') {
+	print $form->formconfirm($_SERVER['PHP_SELF'], $langs->trans('FarmHomeRestore'), $langs->trans('FarmHomeRestoreConfirm'), 'confirm_restorehome', '', 0, 1);
+}
+print '<div class="tabsAction">';
+if (is_array($homebackup)) {
+	print '<a class="butAction" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=restorehome&token='.newToken()).'">'.$langs->trans('FarmHomeRestore').'</a>';
+}
+print '<a class="butAction" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=applyfarmhome&token='.newToken()).'">'.$langs->trans('FarmHomeApply').'</a>';
+print '</div>';
+
+// Profile of the dashboard for each user: automatic, or chosen here
+print load_fiche_titre($langs->trans('DashProfileUsers'), '', 'user');
+print '<div class="opacitymedium marginbottomonly">'.$langs->trans('DashProfileUsersHelp').'</div>';
+$dashprofiles = dolifarmDashboardProfiles($langs);
+print '<form method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'">';
+print '<input type="hidden" name="token" value="'.newToken().'">';
+print '<input type="hidden" name="action" value="setdashprofile">';
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+print '<tr class="liste_titre"><td>'.$langs->trans('User').'</td><td>'.$langs->trans('DashProfile').'</td><td></td></tr>';
+foreach (dolifarmDashboardForcedUsers($db) as $dashrow) {
+	print '<tr class="oddeven"><td>'.img_picto('', 'user', 'class="pictofixedwidth"').dol_escape_htmltag($dashrow['name'] !== '' ? $dashrow['name'].' ('.$dashrow['login'].')' : $dashrow['login']).'</td>';
+	print '<td>'.dol_escape_htmltag($dashprofiles[$dashrow['profile']] ?? $dashrow['profile']).'</td>';
+	print '<td class="right"><a class="reposition" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=setdashprofile&dashprofile=&dashuserid='.$dashrow['id'].'&token='.newToken()).'">'.$langs->trans('DashProfileBackToAuto').'</a></td></tr>';
+}
+print '<tr class="oddeven"><td>'.$form->select_dolusers('', 'dashuserid', 1, null, 0, '', '', (string) $conf->entity, 0, 0, '((u.statut:=:1) AND (u.fk_soc:IS:NULL))', 0, '', 'maxwidth300').'</td>';
+print '<td><select name="dashprofile" class="flat"><option value="">'.$langs->trans('DashProfileAuto').'</option>';
+foreach ($dashprofiles as $code => $label) {
+	print '<option value="'.$code.'">'.dol_escape_htmltag($label).'</option>';
+}
+print '</select></td>';
+print '<td class="right"><input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Save')).'"></td></tr>';
+print '</table></div></form><br>';
+
 
 
 foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
