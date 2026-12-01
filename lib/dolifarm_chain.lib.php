@@ -103,11 +103,8 @@ function dolifarmChainPhases($db, $user, $langs, $socid, $sales)
 		$phase('harvest', $langs->trans('ChainHarvest'), 'fa-tractor', (int) ($obj->nb ?? 0), $lines, dol_buildpath('/dolitrace/dolitraceharvest_list.php', 1).'?search_status=1');
 	}
 
-	// 3. Processing: manufacturing orders (module MRP), or the invitation to enable it
-	if (!isModEnabled('mrp')) {
-		$url = ($user->admin ? DOL_URL_ROOT.'/admin/modules.php?search_keyword=mrp' : '');
-		$phase('processing', $langs->trans('ChainProcessing'), 'fa-industry', '-', array(array($langs->trans($user->admin ? 'ChainMrpOffAdmin' : 'ChainMrpOff'), $url)), $url, 'off');
-	} elseif ($user->hasRight('mrp', 'read')) {
+	// 3. Processing: manufacturing orders, only with the module MRP
+	if (isModEnabled('mrp') && $user->hasRight('mrp', 'read')) {
 		$filter = dolifarmChainMoFilter($db, array($socid), $warehouses);
 		$sql = "SELECT SUM(CASE WHEN m.status = 1 THEN 1 ELSE 0 END) as toproduce, SUM(CASE WHEN m.status = 2 THEN 1 ELSE 0 END) as inprogress,";
 		$sql .= " SUM(CASE WHEN m.status = 3 AND m.tms >= ".$yearstart." THEN 1 ELSE 0 END) as produced";
@@ -157,34 +154,45 @@ function dolifarmChainPhases($db, $user, $langs, $socid, $sales)
 }
 
 /**
- * Html of the supply chain: one tile per phase, linked by arrows
+ * Html of the supply chain: one band with the numbered phases and the search of the traceability (phase G3)
  *
  * @param	array<int,array<string,mixed>>	$phases		Result of dolifarmChainPhases()
  * @param	Translate						$langs		Languages
+ * @param	?User							$user		User (search of the traceability when allowed)
  * @return	string
  */
-function dolifarmChainHtml(array $phases, $langs)
+function dolifarmChainHtml(array $phases, $langs, $user = null)
 {
 	if (count($phases) < 2) {
 		return '';
 	}
-	$out = dolifarmDashboardSection($langs->trans('ChainTitle'), 'fa-stream');
-	$out .= '<div class="dolifarm-chain">';
-	foreach ($phases as $i => $ph) {
-		if ($i > 0) {
-			$out .= '<div class="dolifarm-chain-arrow">'.img_picto('', 'fa-chevron-right', 'class="opacitymedium"').'</div>';
-		}
-		$out .= '<div class="dolifarm-chain-phase dolifarm-chain-'.dol_escape_htmltag($ph['state']).'">';
-		$title = img_picto('', $ph['picto'], 'class="pictofixedwidth"').dol_escape_htmltag($ph['label']);
-		$out .= '<div class="dolifarm-chain-title">'.($ph['url'] ? '<a href="'.dol_escape_htmltag($ph['url']).'">'.$title.'</a>' : $title).'</div>';
-		$out .= '<div class="dolifarm-chain-value">'.dol_escape_htmltag($ph['value']).'</div>';
-		foreach ($ph['lines'] as $line) {
-			$text = dol_escape_htmltag($line[0]);
-			$out .= '<div class="dolifarm-chain-line small">'.($line[1] ? '<a href="'.dol_escape_htmltag($line[1]).'">'.$text.'</a>' : $text).'</div>';
-		}
-		$out .= '</div>';
+	$out = '<div class="dolifarm-dash-section dolifarm-chain-band dolifarm-dash-card">';
+	$out .= '<div class="dolifarm-chain-head"><span class="dolifarm-chain-heading">'.img_picto('', 'fa-stream', 'class="pictofixedwidth"').$langs->trans('ChainTitle').'</span>';
+	// Search of the traceability (doliTrace): lot, code or reference, on the page of the traceability
+	if ($user && isModEnabled('dolitrace') && $user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
+		$out .= '<form class="dolifarm-chain-trace" method="GET" action="'.dol_escape_htmltag(dol_buildpath('/dolitrace/dolitrace_trace.php', 1)).'" role="search">';
+		$out .= '<label for="dolifarm-trace-search">'.$langs->trans('DashTraceLabel').'</label>';
+		$out .= '<input type="search" id="dolifarm-trace-search" name="search" class="maxwidth200" placeholder="'.dol_escape_htmltag($langs->trans('DashTracePlaceholder')).'">';
+		$out .= '<input type="submit" class="button smallpaddingimp" value="'.dol_escape_htmltag($langs->trans('Search')).'">';
+		$out .= '</form>';
 	}
 	$out .= '</div>';
+	// One step for each phase: number and name, big value, the lines of detail; the title link covers the whole step
+	$out .= '<div class="dolifarm-chain-steps">';
+	foreach (array_values($phases) as $i => $ph) {
+		$out .= '<div class="dolifarm-chain-step dolifarm-chain-'.dol_escape_htmltag($ph['state']).'">';
+		$name = img_picto('', $ph['picto'], 'class="pictofixedwidth opacitymedium"').($i + 1).' · '.dol_escape_htmltag($ph['label']);
+		$out .= '<span class="dolifarm-chain-name" title="'.dol_escape_htmltag($ph['label']).'">'.($ph['url'] ? '<a class="dolifarm-chain-link" href="'.dol_escape_htmltag($ph['url']).'">'.$name.'</a>' : $name).'</span>';
+		$out .= '<span class="dolifarm-chain-value">'.dol_escape_htmltag($ph['value']).'</span>';
+		$lines = array();
+		foreach ($ph['lines'] as $line) {
+			$text = dol_escape_htmltag($line[0]);
+			$lines[] = ($line[1] ? '<a class="dolifarm-chain-sublink" href="'.dol_escape_htmltag($line[1]).'">'.$text.'</a>' : $text);
+		}
+		$out .= '<span class="dolifarm-chain-lines">'.implode(' · ', $lines).'</span>';
+		$out .= '</div>';
+	}
+	$out .= '</div></div>';
 	return $out;
 }
 
