@@ -1,5 +1,9 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.9.1 (2026-12-01)
+
+- Widget della Home "Situazione", "Da fare e avvisi" e "Banche dati esterne": aggiunto il testo del collegamento alla dashboard; prima il core di Dolibarr scriveva nel log "Undefined array key subtext" (modules_boxes.php) a ogni apertura della Home. Nessuna riattivazione.
+
 ## 1.9.0 (2026-12-01)
 
 Dashboard dell'audit 01 (29/11/2026): profili FARM e PROFESSIONAL, "Richiede attenzione", situazione dell'azienda, filiera con la trasformazione, azioni rapide, portafoglio, Home agricola, personalizzazione, correzioni dell'italiano. Dopo l'aggiornamento **riattivare doliFarm** (correzioni dei testi di Dolibarr). Da installare con doliTrace 1.6.0 e doliField 0.3.6.

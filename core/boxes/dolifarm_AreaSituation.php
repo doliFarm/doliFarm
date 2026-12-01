@@ -66,7 +66,7 @@ class dolifarm_AreaSituation extends ModeleBoxes
 		$this->info_box_contents = array();
 		$url = dol_buildpath('/dolifarm/dolifarmindex.php', 1).'?mainmenu=dolifarm';
 		$farms = dolifarmAreaFarms($this->db, $user);
-		$this->info_box_head = array('text' => $langs->trans(count($farms) > 1 ? 'AreaBoxTitleFarms' : 'AreaBoxTitleFarm').(count($farms) > 1 ? ' ('.count($farms).')' : ''), 'sublink' => $url, 'subpicto' => 'fa-external-link-alt', 'limit' => 0, 'graph' => 0);
+		$this->info_box_head = array('text' => $langs->trans(count($farms) > 1 ? 'AreaBoxTitleFarms' : 'AreaBoxTitleFarm').(count($farms) > 1 ? ' ('.count($farms).')' : ''), 'sublink' => $url, 'subtext' => $langs->trans('DoliFarmArea'), 'subpicto' => 'fa-external-link-alt', 'limit' => 0, 'graph' => 0);
 		$i = 0;
 		foreach (dolifarmAreaSituation($this->db, $user, $langs, array_keys($farms)) as $area) {
 			$name = img_picto('', $area['icon'], 'class="pictofixedwidth"').dol_escape_htmltag($area['title']);
