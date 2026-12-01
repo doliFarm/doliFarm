@@ -1,5 +1,13 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.12.0 (2026-12-01)
+
+Panoramica PROFESSIONAL: due motivi che prima erano solo nella dashboard di un'azienda. Nessuna riattivazione di doliFarm; per i trattamenti con avvisi serve doliTrace 1.7.0 riattivato.
+
+- **Trattamenti convalidati con avvisi** negli ultimi 60 giorni (patentino scaduto o mancante, controllo funzionale dell'irroratrice scaduto, dosi, intervalli...): azienda **critica**, area QdC (decisione 4 dell'audit 01). Si legge il numero di avvisi salvato alla convalida da doliTrace 1.6.1, senza ricalcolare ogni registrazione; con un doliTrace precedente il motivo non compare.
+- **Lotti di raccolta in attesa di trasformazione**: lotti a magazzino nei magazzini del fascicolo da più dei giorni impostati (predefinito 30), di prodotti consumati da una distinta base attiva: azienda da attenzionare, area Filiera. Come nella dashboard dell'azienda; servono MRP, Distinte base e lotti.
+- Entrambi compaiono in "Problemi più frequenti" (con il filtro), nella mappa di controllo e nel CSV.
+
 ## 1.11.0 (2026-12-01)
 
 Nuova grafica della dashboard, fasi G5–G7 (PROFESSIONAL).

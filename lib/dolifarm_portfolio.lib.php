@@ -253,6 +253,16 @@ function dolifarmPortfolioRows($db, $user, $langs, array $farms, ?array &$expiri
 			}
 		}
 
+		// Treatments validated in the last 60 days with warnings: number saved at the validation (doliTrace 1.6.1), critical as decided (decision 4 of the audit 01)
+		if ($readtreat && dolifarmPortfolioHasColumn($db, 'dolitrace_treatment', 'warnings_count')) {
+			$sql = "SELECT t.fk_soc, COUNT(t.rowid) as nb FROM ".$p."dolitrace_treatment as t";
+			$sql .= " WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracetreatment').") AND t.status = 1 AND t.warnings_count > 0";
+			$sql .= " AND t.date_start >= '".$db->idate(dol_time_plus_duree($now, -60, 'd'))."' GROUP BY t.fk_soc";
+			foreach (dolifarmAreaRows($db, $sql) as $obj) {
+				$reason((int) $obj->fk_soc, 2, $langs->transnoentities('PortReasonTreatWarnings', 60, (int) $obj->nb), 'notebook', 'treatwarnings');
+			}
+		}
+
 		// Organic inspections to close, or with non-conformities in the last 12 months
 		if ($user->hasRight('dolitrace', 'dolitracebioinspection', 'read')) {
 			$sql = "SELECT i.fk_soc, COUNT(i.rowid) as nb FROM ".$p."dolitrace_bioinspection as i";
@@ -296,6 +306,23 @@ function dolifarmPortfolioRows($db, $user, $langs, array $farms, ?array &$expiri
 			$mos[$socid]['open']++;
 			$mos[$socid]['stopped'] += (int) $obj->stopped;
 			$mos[$socid]['noproduct'] += (int) $obj->noproduct;
+		}
+		// Lots of harvest in the warehouses of the farm for more than the days, of products consumed by a bill of
+		// materials: waiting for the processing (as in "Needs attention" of the dashboard of a farm)
+		if (isModEnabled('dolitrace') && isModEnabled('bom') && isModEnabled('productbatch') && isModEnabled('stock') && $user->hasRight('stock', 'lire')) {
+			$sql = "SELECT c.fk_soc, COUNT(DISTINCT pb.rowid) as nb FROM ".$p."product_batch as pb";
+			$sql .= " INNER JOIN ".$p."product_stock as ps ON ps.rowid = pb.fk_product_stock";
+			$sql .= " INNER JOIN ".$p."dolitrace_harvest as h ON h.fk_product_out = ps.fk_product AND (pb.batch = h.batch_number OR pb.batch LIKE CONCAT(h.batch_number, '-%'))";
+			$sql .= " INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = h.fk_cropplan";
+			$sql .= " INNER JOIN ".$p."dolifarm_farmdossier as d ON d.fk_soc = c.fk_soc AND d.entity IN (".getEntity('dolifarmfarmdossier').") AND d.status IN (0, 1) AND (ps.fk_entrepot = d.fk_warehouse_inputs OR ps.fk_entrepot = d.fk_warehouse_products)";
+			$sql .= " WHERE c.fk_soc IN (".$in.") AND h.status = 1 AND h.batch_number <> '' AND pb.qty > 0";
+			$sql .= " AND h.date_harvest < '".$db->idate(dol_time_plus_duree($now, -$processdays, 'd'))."'";
+			$sql .= " AND EXISTS (SELECT 1 FROM ".$p."bom_bomline as bl INNER JOIN ".$p."bom_bom as b ON b.rowid = bl.fk_bom WHERE bl.fk_product = ps.fk_product AND b.status = 1)";
+			$sql .= " GROUP BY c.fk_soc";
+			foreach (dolifarmAreaRows($db, $sql) as $obj) {
+				$reason((int) $obj->fk_soc, 1, $langs->transnoentities('PortReasonLotsWaiting', $processdays, (int) $obj->nb), 'chain', 'lotswaiting');
+				$rows[(int) $obj->fk_soc]['processor'] = true;
+			}
 		}
 		foreach ($mos as $socid => $nb) {
 			if ($nb['stopped']) {
@@ -399,7 +426,27 @@ function dolifarmPortfolioReasonCodes()
 		'revoked' => 'PortProblemRevoked', 'stock' => 'PortProblemStock', 'legaldrafts' => 'PortProblemLegalDrafts', 'drafts' => 'PortProblemDrafts',
 		'idleplans' => 'PortProblemIdlePlans', 'inspections' => 'PortProblemInspections', 'stations' => 'PortProblemStations',
 		'mostopped' => 'PortProblemMoStopped', 'monoproduct' => 'PortProblemMoNoProduct', 'moopen' => 'PortProblemMoOpen',
+		'treatwarnings' => 'PortProblemTreatWarnings', 'lotswaiting' => 'PortProblemLotsWaiting',
 	);
+}
+
+/**
+ * Whether a column exists (a column added by a newer version of another module of the suite)
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	string	$table	Table without prefix
+ * @param	string	$column	Column
+ * @return	bool
+ */
+function dolifarmPortfolioHasColumn($db, $table, $column)
+{
+	static $cache = array();
+	$key = $table.'.'.$column;
+	if (!isset($cache[$key])) {
+		$resql = $db->DDLDescTable($db->prefix().$table, $column);
+		$cache[$key] = ($resql && $db->num_rows($resql) > 0);
+	}
+	return $cache[$key];
 }
 
 /**
