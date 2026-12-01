@@ -795,7 +795,7 @@ function dolifarmAreaNumber($number, $langs)
 /**
  * Page to open after the login (setup DOLIFARM_LOGIN_PAGE)
  *
- * 'start' (default): Help me; 'area': the area of doliFarm; 'auto': Help me until the required steps of the setup
+ * 'start': Help me; 'area': the area of doliFarm; 'auto' (default): Help me until the required steps of the setup
  * are done, then the area.
  *
  * @param	DoliDB	$db		Database handler
@@ -804,7 +804,10 @@ function dolifarmAreaNumber($number, $langs)
  */
 function dolifarmLoginPageUrl($db, $user)
 {
-	$mode = getDolGlobalString('DOLIFARM_LOGIN_PAGE', 'start');
+	$mode = getDolGlobalString('DOLIFARM_LOGIN_PAGE', 'auto');
+	if (!in_array($mode, array('start', 'area', 'auto'), true)) {
+		$mode = 'auto';	// Empty or unknown value: the default
+	}
 	$area = dol_buildpath('/dolifarm/dolifarmindex.php', 1);
 	if ($mode == 'area') {
 		return $area;

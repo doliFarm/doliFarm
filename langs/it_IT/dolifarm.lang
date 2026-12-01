@@ -1523,3 +1523,22 @@ CadastreGeoPartial = Il poligono è l'intera particella, ma l'azienda ne conduce
 CadastreGeoAreaMismatch = Attenzione: la superficie catastale nel fascicolo è di %s ha, diversa da quella del poligono. Verificare foglio, allegato e particella.
 DossierImportCadastreQueued = %s particelle senza disegno messe in coda per la ricerca del poligono nel catasto.
 DolifarmCadastreGeoJob = doliFarm - Poligoni dal catasto
+
+# Dashboard by profile (audit 01, DASH-01)
+DashProfile = Profilo della dashboard
+DashProfileFarm = Azienda (FARM)
+DashProfileProfessional = Professionista (PROFESSIONAL)
+DashProfileAuto = Automatico
+DashProfileAutoHelp = Profilo automatico: Azienda per chi vede una sola azienda, Professionista per chi vede più aziende in modalità multi-azienda. L'amministratore può sceglierlo per ogni utente nella configurazione di doliFarm.
+DashProfileForcedHelp = Profilo scelto dall'amministratore nella configurazione di doliFarm.
+DashProfileUsers = Profilo della dashboard per utente
+DashProfileUsersHelp = La pagina doliFarm si presenta come dashboard dell'azienda (FARM: cosa richiede attenzione oggi nella singola azienda) o del portafoglio (PROFESSIONAL: quali aziende richiedono attenzione). Il profilo è automatico: Azienda per chi vede una sola azienda, Professionista per chi ne vede più di una in modalità multi-azienda. Qui si può sceglierlo per un utente.
+DashProfileBackToAuto = Torna al profilo automatico
+DashProfileSaved = Profilo della dashboard salvato
+DashPortfolio = Portafoglio
+DashPortfolioOption = Portafoglio: tutte le aziende (%s)
+DashBackToPortfolio = Torna al portafoglio
+DashSectionAttention = Richiede attenzione
+DashSectionFarm = Situazione dell'azienda
+DashSectionPortfolio = Situazione del portafoglio
+DashSectionSupport = Informazioni di supporto

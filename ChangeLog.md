@@ -8,6 +8,12 @@ Audit 01 della dashboard, fase 1: lingua e formati (DASH-06). Dopo l'aggiornamen
 - **Testi di doliFarm**: maiuscole all'italiana in titoli, menu, permessi e colture ("Nuovo fascicolo aziendale", "Grano duro"); "Produzione prevista per prodotto"; "Banche dati esterne"; "processo pianificato" come nel menu di Dolibarr (prima "lavoro pianificato").
 - **Riquadro Banche dati esterne**: date dei codici EPPO in formato italiano; numeri con il separatore delle migliaia (17 710 prodotti).
 
+Audit 01 della dashboard, fase 2: profilo e struttura (DASH-01).
+
+- **Dashboard per profilo**: la pagina doliFarm è la dashboard dell'azienda (FARM) o del portafoglio (PROFESSIONAL), con le sezioni nell'ordine dell'audit: "Richiede attenzione", "Situazione dell'azienda" (o "del portafoglio"), "Informazioni di supporto". Il profilo è automatico (FARM per chi vede una sola azienda, PROFESSIONAL per chi ne vede più di una in modalità multi-azienda) e l'amministratore può sceglierlo per ogni utente in Configurazione > doliFarm, "Profilo della dashboard per utente".
+- **Portafoglio**: in PROFESSIONAL le aziende da controllare, le più gravi per prime, sono in cima; aprendo un'azienda si vede la sua dashboard con "Torna al portafoglio", che ritrova i filtri.
+- **Pagina dopo l'accesso**: il valore predefinito diventa "Aiutami finché la configurazione non è completa, poi Area doliFarm" (prima "Aiutami"); un valore vuoto o non valido vale come predefinito. Una scelta salvata dall'amministratore non cambia.
+
 ## 1.8.0 (2026-12-01)
 
 Ricerca automatica del poligono degli appezzamenti nel catasto (richiesta del 30/11/2026). Dopo l'aggiornamento **riattivare doliFarm** (nuova tabella dei fogli, nuove colonne, nuovo lavoro pianificato).

@@ -1449,3 +1449,22 @@ CadastreGeoPartial = Le polygone est la parcelle entière, mais l'exploitation e
 CadastreGeoAreaMismatch = Attention : la surface cadastrale dans le dossier est de %s ha, différente de celle du polygone. Vérifier feuille, annexe et parcelle.
 DossierImportCadastreQueued = %s parcelles sans dessin mises en file d'attente pour la recherche du polygone dans le cadastre.
 DolifarmCadastreGeoJob = doliFarm - Polygones du cadastre
+
+# Dashboard by profile (audit 01, DASH-01)
+DashProfile = Profil du tableau de bord
+DashProfileFarm = Exploitation (FARM)
+DashProfileProfessional = Professionnel (PROFESSIONAL)
+DashProfileAuto = Automatique
+DashProfileAutoHelp = Profil automatique : Exploitation pour qui voit une seule exploitation, Professionnel pour qui en voit plusieurs en mode multi-exploitation. L'administrateur peut le choisir pour chaque utilisateur dans la configuration de doliFarm.
+DashProfileForcedHelp = Profil choisi par l'administrateur dans la configuration de doliFarm.
+DashProfileUsers = Profil du tableau de bord par utilisateur
+DashProfileUsersHelp = La page doliFarm est le tableau de bord de l'exploitation (FARM : ce qui demande attention aujourd'hui dans une exploitation) ou du portefeuille (PROFESSIONAL : quelles exploitations demandent attention). Le profil est automatique : Exploitation pour qui voit une seule exploitation, Professionnel pour qui en voit plusieurs en mode multi-exploitation. Ici on peut le choisir pour un utilisateur.
+DashProfileBackToAuto = Revenir au profil automatique
+DashProfileSaved = Profil du tableau de bord enregistré
+DashPortfolio = Portefeuille
+DashPortfolioOption = Portefeuille : toutes les exploitations (%s)
+DashBackToPortfolio = Retour au portefeuille
+DashSectionAttention = Demande attention
+DashSectionFarm = Situation de l'exploitation
+DashSectionPortfolio = Situation du portefeuille
+DashSectionSupport = Informations utiles

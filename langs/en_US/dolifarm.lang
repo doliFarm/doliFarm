@@ -1473,3 +1473,22 @@ CadastreGeoPartial = The polygon is the whole parcel, but the farm conducts %s h
 CadastreGeoAreaMismatch = Warning: the cadastral area in the dossier is %s ha, different from the one of the polygon. Check sheet, annex and parcel.
 DossierImportCadastreQueued = %s parcels without a drawing put in the queue of the search of the polygon in the cadastre.
 DolifarmCadastreGeoJob = doliFarm - Polygons from the cadastre
+
+# Dashboard by profile (audit 01, DASH-01)
+DashProfile = Dashboard profile
+DashProfileFarm = Farm (FARM)
+DashProfileProfessional = Professional (PROFESSIONAL)
+DashProfileAuto = Automatic
+DashProfileAutoHelp = Automatic profile: Farm for users who see one farm, Professional for users who see more farms in multi-farm mode. The administrator can choose it for each user in the doliFarm setup.
+DashProfileForcedHelp = Profile chosen by the administrator in the doliFarm setup.
+DashProfileUsers = Dashboard profile by user
+DashProfileUsersHelp = The doliFarm page is the dashboard of the farm (FARM: what needs attention today in one farm) or of the portfolio (PROFESSIONAL: which farms need attention). The profile is automatic: Farm for users who see one farm, Professional for users who see more farms in multi-farm mode. Here you can choose it for a user.
+DashProfileBackToAuto = Back to the automatic profile
+DashProfileSaved = Dashboard profile saved
+DashPortfolio = Portfolio
+DashPortfolioOption = Portfolio: all the farms (%s)
+DashBackToPortfolio = Back to the portfolio
+DashSectionAttention = Needs attention
+DashSectionFarm = Situation of the farm
+DashSectionPortfolio = Situation of the portfolio
+DashSectionSupport = Supporting information
