@@ -505,3 +505,77 @@ function dolifarmDashboardStockBusinessHtml($stock, $business, $langs)
 	}
 	return $out.dolifarmAreaBoxEnd();
 }
+
+/**
+ * Sections of the dashboard that a user can hide (audit 01, DASH-11: personalization as an advanced option)
+ *
+ * @param	Translate	$langs	Languages
+ * @return	array<string,string>	Code => label
+ */
+function dolifarmDashboardSections($langs)
+{
+	return array(
+		'quick' => $langs->trans('DashPartQuick'),
+		'attention' => $langs->trans('DashSectionAttention'),
+		'situation' => $langs->trans('DashSectionFarm'),
+		'weather' => $langs->trans('DashPartWeather'),
+		'activity' => $langs->trans('AreaBoxActivity'),
+		'stock' => $langs->trans('BoxStockSales'),
+		'plans' => $langs->trans('AreaPlansArea'),
+		'external' => $langs->trans('AreaBoxExternal'),
+	);
+}
+
+/**
+ * Sections hidden by the user
+ *
+ * @param	User	$user	User
+ * @return	string[]
+ */
+function dolifarmDashboardHidden($user)
+{
+	$value = getDolUserString('DOLIFARM_DASH_HIDDEN', '', $user);
+	return ($value === '' ? array() : explode(',', $value));
+}
+
+/**
+ * Save the sections hidden by the user (empty: the default dashboard)
+ *
+ * @param	DoliDB		$db		Database handler
+ * @param	User		$user	User
+ * @param	string[]	$hidden	Codes of the sections to hide
+ * @return	int					>0 if OK, <0 if KO
+ */
+function dolifarmDashboardSaveHidden($db, $user, array $hidden)
+{
+	global $conf, $langs;
+
+	require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
+	$hidden = array_values(array_intersect(array_keys(dolifarmDashboardSections($langs)), $hidden));
+	return dol_set_user_param($db, $conf, $user, array('DOLIFARM_DASH_HIDDEN' => implode(',', $hidden)));
+}
+
+/**
+ * Link "Customize" and its form (hidden until the link is clicked)
+ *
+ * @param	string[]	$hidden	Sections hidden now
+ * @param	string		$url	Url of the dashboard (with its parameters)
+ * @param	Translate	$langs	Languages
+ * @return	array{0:string,1:string}	Html of the link, html of the form
+ */
+function dolifarmDashboardCustomizeHtml(array $hidden, $url, $langs)
+{
+	$link = '<a href="#" class="dolifarm-dash-customize" onclick="jQuery(\'#dolifarm-dash-custom\').toggle(); return false;" title="'.dol_escape_htmltag($langs->trans('DashCustomizeHelp')).'">'.img_picto('', 'fa-sliders-h', 'class="pictofixedwidth"').$langs->trans('DashCustomize').($hidden ? ' ('.count($hidden).')' : '').'</a>';
+	$form = '<div id="dolifarm-dash-custom" class="hideobject"><form method="POST" action="'.dol_escape_htmltag($url).'">';
+	$form .= '<input type="hidden" name="token" value="'.newToken().'"><input type="hidden" name="action" value="savedashsections">';
+	$form .= dolifarmAreaBoxStart($langs->trans('DashCustomizeTitle'), 'fa-sliders-h', 1);
+	$form .= '<tr class="oddeven"><td><span class="opacitymedium">'.$langs->trans('DashCustomizeHelp').'</span><div class="dolifarm-dash-checks">';
+	foreach (dolifarmDashboardSections($langs) as $code => $label) {
+		$form .= '<label class="nowraponall"><input type="checkbox" name="dashshow[]" value="'.$code.'"'.(in_array($code, $hidden) ? '' : ' checked').'> '.dol_escape_htmltag($label).'</label>';
+	}
+	$form .= '</div><div class="center"><input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Save')).'"> ';
+	$form .= '<input type="submit" class="button small button-cancel" name="resetdash" value="'.dol_escape_htmltag($langs->trans('DashCustomizeReset')).'"></div></td></tr>';
+	$form .= dolifarmAreaBoxEnd().'</form></div>';
+	$form .= '<style>.dolifarm-dash-checks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; }</style>';
+	return array($link, $form);
+}

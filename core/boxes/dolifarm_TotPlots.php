@@ -154,6 +154,10 @@ class dolifarm_TotPlots extends ModeleBoxes
 
                 $i++;
             }
+            // Nothing to show: one short line instead of an empty table
+            if ($num == 0) {
+                $this->info_box_contents[0][0] = array('td' => 'class="center opacitymedium"', 'text' => $langs->trans('BoxNoPlot'));
+            }
         } else {
             // The error is shown in the widget: the rest of the page stays usable
             $this->info_box_contents[0][0] = array(

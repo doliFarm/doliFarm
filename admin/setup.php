@@ -340,6 +340,25 @@ if (getDolGlobalInt('DOLIFARM_MULTIFARM') && !empty($managedids)) {
 }
 $managedfarmsitem->fieldOverride = $managedhtml;
 
+// Agricultural Home of Dolibarr: applied or restored only with this button, after a confirmation
+dol_include_once('/dolifarm/lib/dolifarm_home.lib.php');
+if ($action == 'confirm_applyfarmhome' && GETPOST('confirm', 'alpha') == 'yes') {
+	$nbhome = dolifarmHomeApply($db);
+	if ($nbhome > 0) {
+		setEventMessages($langs->trans('FarmHomeApplied', $nbhome), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans($nbhome == -2 ? 'FarmHomeNoWidget' : 'Error'), null, 'errors');
+	}
+}
+if ($action == 'confirm_restorehome' && GETPOST('confirm', 'alpha') == 'yes') {
+	$nbhome = dolifarmHomeRestore($db);
+	if ($nbhome >= 0) {
+		setEventMessages($langs->trans('FarmHomeRestored', $nbhome), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans('Error'), null, 'errors');
+	}
+}
+
 // Profile of the dashboard chosen for a user (FARM or PROFESSIONAL; empty = automatic)
 dol_include_once('/dolifarm/lib/dolifarm_dashboard.lib.php');
 if ($action == 'setdashprofile' && GETPOSTINT('dashuserid') > 0) {
@@ -458,6 +477,7 @@ if ($action == 'updateMask') {
 	}
 }
 
+$actionbeforeedit = $action;	// For the confirmations shown below (agricultural Home)
 $action = 'edit';
 
 
@@ -506,6 +526,47 @@ if (isModEnabled('agenda') && getDolGlobalInt('DOLIFARM_EXPIRY_AGENDA', 1)) {
 	print '<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=syncexpiry&token='.newToken().'">'.$langs->trans("ExpirySync").'</a>';
 	print '</div>';
 }
+
+// Agricultural Home of Dolibarr
+if (!isset($form) || !is_object($form)) {
+	$form = new Form($db);
+}
+print load_fiche_titre($langs->trans('FarmHomeTitle'), '', 'home');
+$homewidgets = dolifarmHomeAvailable($db);
+$homecurrent = dolifarmHomeCurrent($db);
+$homekeep = array_column($homewidgets, 'box_id');
+$homeoff = count(array_filter($homecurrent, function ($row) use ($homekeep) {
+	return !in_array($row['box_id'], $homekeep);
+}));
+$homelabels = array();
+foreach ($homewidgets as $homewidget) {
+	$homelabels[] = dol_escape_htmltag(($homewidget['box_order'][0] == 'A' ? $langs->trans('FarmHomeLeft') : $langs->trans('FarmHomeRight')).': '.dolifarmHomeBoxLabel($db, $homewidget['file'], $langs));
+}
+$homebackup = json_decode(getDolGlobalString(DOLIFARM_HOME_BACKUP), true);
+print '<div class="opacitymedium marginbottomonly">'.$langs->trans('FarmHomeHelp').'</div>';
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+print '<tr class="oddeven"><td class="titlefield">'.$langs->trans('FarmHomeWidgets').'</td><td>'.implode('<br>', $homelabels).'</td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('FarmHomeNow').'</td><td>'.$langs->trans('FarmHomeNowCount', count($homecurrent), $homeoff).'</td></tr>';
+$homeown = dolifarmHomeOwnUsers($db);
+if ($homeown > 0) {
+	print '<tr class="oddeven"><td>'.$langs->trans('FarmHomeOwnUsers').'</td><td>'.$langs->trans('FarmHomeOwnUsersCount', $homeown).'</td></tr>';
+}
+if (is_array($homebackup)) {
+	print '<tr class="oddeven"><td>'.$langs->trans('FarmHomeSaved').'</td><td>'.$langs->trans('FarmHomeSavedOn', dol_print_date((int) ($homebackup['date'] ?? 0), 'dayhour'), count($homebackup['rows'] ?? array())).'</td></tr>';
+}
+print '</table></div>';
+if ($actionbeforeedit == 'applyfarmhome') {
+	print $form->formconfirm($_SERVER['PHP_SELF'], $langs->trans('FarmHomeApply'), $langs->trans('FarmHomeApplyConfirm', count($homewidgets), $homeoff), 'confirm_applyfarmhome', '', 0, 1);
+}
+if ($actionbeforeedit == 'restorehome') {
+	print $form->formconfirm($_SERVER['PHP_SELF'], $langs->trans('FarmHomeRestore'), $langs->trans('FarmHomeRestoreConfirm'), 'confirm_restorehome', '', 0, 1);
+}
+print '<div class="tabsAction">';
+if (is_array($homebackup)) {
+	print '<a class="butAction" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=restorehome&token='.newToken()).'">'.$langs->trans('FarmHomeRestore').'</a>';
+}
+print '<a class="butAction" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=applyfarmhome&token='.newToken()).'">'.$langs->trans('FarmHomeApply').'</a>';
+print '</div>';
 
 // Profile of the dashboard for each user: automatic, or chosen here
 print load_fiche_titre($langs->trans('DashProfileUsers'), '', 'user');
