@@ -1609,3 +1609,20 @@ PortReasonLegalDrafts = Trattamenti in bozza da più di %s giorni: %s
 PortReasonDrafts = Registrazioni in bozza da più di %s giorni: %s
 PortReasonIdlePlans = Piani in corso senza registrazioni da %s giorni: %s
 PortReasonInspections = Ispezioni bio da chiudere o con non conformità: %s
+
+# Dashboard: quick actions and supporting information (audit 01, DASH-08, DASH-09)
+QuickOperation = Operazione di campo
+QuickTreatment = Trattamento
+QuickHarvest = Raccolta
+QuickTransformation = Trasformazione
+QuickStockMove = Carico / scarico
+QuickOrder = Ordine cliente
+QuickInvoice = Fattura
+QuickFieldApp = App di campo
+BoxStockSales = Magazzino e vendite
+StockUnderAlert = Prodotti sotto la scorta minima: %s
+BusinessTitle = Vendite e incassi
+BusinessOrdersToShip = Ordini da evadere
+BusinessInvoicesUnpaid = Fatture da incassare
+BusinessInvoicesLate = Fatture scadute non pagate
+BusinessCountAmount = %s (%s)

@@ -310,3 +310,198 @@ function dolifarmDashboardAttentionHtml($rows, $farms, $langs, $visible = 8)
 	}
 	return $out.dolifarmAreaBoxEnd();
 }
+
+/**
+ * Quick actions of the FARM dashboard (audit 01, DASH-09): only those allowed to the user, with their module enabled
+ *
+ * @param	User		$user	User
+ * @param	Translate	$langs	Languages
+ * @param	int			$socid	Farm of the dashboard (proposed in the new records that have it)
+ * @return	array<int,array{0:string,1:string,2:string}>	Label, url, picto
+ */
+function dolifarmDashboardQuickActions($user, $langs, $socid)
+{
+	$actions = array();
+	if (isModEnabled('dolitrace')) {
+		if ($user->hasRight('dolitrace', 'dolitraceoperation', 'write')) {
+			$actions[] = array($langs->trans('QuickOperation'), dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?action=create&mainmenu=dolifarm', dolifarm_get_fa_icon('operation'));
+		}
+		if ($user->hasRight('dolitrace', 'dolitracetreatment', 'write')) {
+			$actions[] = array($langs->trans('QuickTreatment'), dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?action=create&mainmenu=dolifarm'.($socid > 0 ? '&fk_soc='.((int) $socid) : ''), 'fa-spray-can');
+		}
+		if ($user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
+			$actions[] = array($langs->trans('QuickHarvest'), dol_buildpath('/dolitrace/dolitraceharvest_card.php', 1).'?action=create&mainmenu=dolifarm', dolifarm_get_fa_icon('harvest'));
+		}
+	}
+	if (isModEnabled('mrp') && $user->hasRight('mrp', 'write')) {
+		$actions[] = array($langs->trans('QuickTransformation'), DOL_URL_ROOT.'/mrp/mo_card.php?action=create', 'fa-industry');
+	}
+	if (isModEnabled('stock') && $user->hasRight('stock', 'mouvement', 'creer')) {
+		$actions[] = array($langs->trans('QuickStockMove'), DOL_URL_ROOT.'/product/stock/massstockmove.php', 'fa-boxes');
+	}
+	if (isModEnabled('order') && $user->hasRight('commande', 'creer')) {
+		$actions[] = array($langs->trans('QuickOrder'), DOL_URL_ROOT.'/commande/card.php?action=create', 'order');
+	}
+	if (isModEnabled('invoice') && $user->hasRight('facture', 'creer')) {
+		$actions[] = array($langs->trans('QuickInvoice'), DOL_URL_ROOT.'/compta/facture/card.php?action=create', 'bill');
+	}
+	if (isModEnabled('dolitrace') && $user->hasRight('dolitrace', 'dolitracepwa', 'use')) {
+		$actions[] = array($langs->trans('QuickFieldApp'), dol_buildpath('/dolitrace/dolitrace_pwa.php', 1), 'fa-mobile-alt');
+	}
+	return $actions;
+}
+
+/**
+ * Bar of the quick actions
+ *
+ * @param	array<int,array{0:string,1:string,2:string}>	$actions	Result of dolifarmDashboardQuickActions()
+ * @return	string
+ */
+function dolifarmDashboardQuickActionsHtml($actions)
+{
+	if (empty($actions)) {
+		return '';
+	}
+	$out = '<div class="dolifarm-quick">';
+	foreach ($actions as $action) {
+		$out .= '<a class="button small dolifarm-quick-action" href="'.dol_escape_htmltag($action[1]).'">'.img_picto('', $action[2], 'class="pictofixedwidth"').dol_escape_htmltag($action[0]).'</a>';
+	}
+	$out .= '</div>';
+	$out .= '<style>.dolifarm-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px 0; } .dolifarm-quick .dolifarm-quick-action { margin: 0 !important; }</style>';
+	return $out;
+}
+
+/**
+ * Products under their stock alert in the warehouses of the farms (the warehouses of their dossiers; all the
+ * warehouses when the farms have none)
+ *
+ * @param	DoliDB		$db		Database handler
+ * @param	User		$user	User
+ * @param	int[]		$socids	Farms
+ * @param	int			$max	Rows to return
+ * @return	array{total:int,rows:array<int,array{id:int,ref:string,label:string,stock:float,alert:float}>}
+ */
+function dolifarmDashboardStockAlerts($db, $user, array $socids, $max = 5)
+{
+	$res = array('total' => 0, 'rows' => array());
+	if (!isModEnabled('stock') || !$user->hasRight('stock', 'lire') || !$user->hasRight('produit', 'lire') || empty($socids)) {
+		return $res;
+	}
+	$p = $db->prefix();
+	$warehouses = array();
+	$sql = "SELECT d.fk_warehouse_inputs, d.fk_warehouse_products FROM ".$p."dolifarm_farmdossier as d";
+	$sql .= " WHERE d.fk_soc IN (".dolifarmAreaIn($db, $socids).") AND d.entity IN (".getEntity('dolifarmfarmdossier').") AND d.status IN (0, 1)";
+	foreach (dolifarmAreaRows($db, $sql) as $obj) {
+		foreach (array($obj->fk_warehouse_inputs, $obj->fk_warehouse_products) as $id) {
+			if ((int) $id > 0) {
+				$warehouses[(int) $id] = (int) $id;
+			}
+		}
+	}
+	if (empty($warehouses) && getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+		return $res;	// Farms of a portfolio without warehouses: the stock of the installation is not theirs
+	}
+	$sql = "SELECT pr.rowid, pr.ref, pr.label, pr.seuil_stock_alerte as alert, SUM(COALESCE(ps.reel, 0)) as stock";
+	$sql .= " FROM ".$p."product as pr";
+	$sql .= " LEFT JOIN ".$p."product_stock as ps ON ps.fk_product = pr.rowid".($warehouses ? " AND ps.fk_entrepot IN (".implode(',', $warehouses).")" : "");
+	$sql .= " WHERE pr.entity IN (".getEntity('product').") AND pr.fk_product_type = 0 AND pr.tosell + pr.tobuy > 0 AND pr.seuil_stock_alerte > 0";
+	$sql .= " GROUP BY pr.rowid, pr.ref, pr.label, pr.seuil_stock_alerte";
+	$sql .= " HAVING SUM(COALESCE(ps.reel, 0)) < pr.seuil_stock_alerte";
+	$sql .= " ORDER BY SUM(COALESCE(ps.reel, 0)) / pr.seuil_stock_alerte, pr.ref";
+	foreach (dolifarmAreaRows($db, $sql) as $obj) {
+		$res['total']++;
+		if (count($res['rows']) < $max) {
+			$res['rows'][] = array('id' => (int) $obj->rowid, 'ref' => (string) $obj->ref, 'label' => (string) $obj->label, 'stock' => (float) $obj->stock, 'alert' => (float) $obj->alert);
+		}
+	}
+	return $res;
+}
+
+/**
+ * Commercial and accounting figures useful to a farm: orders to ship, unpaid and late invoices
+ *
+ * Only in the single-farm mode: there the sales of the installation are the sales of the farm (in a portfolio they are
+ * the sales of the firm that manages the farms).
+ *
+ * @param	DoliDB		$db		Database handler
+ * @param	User		$user	User
+ * @param	Translate	$langs	Languages
+ * @return	array<int,array{0:string,1:string,2:string}>	Label, value, url
+ */
+function dolifarmDashboardBusiness($db, $user, $langs)
+{
+	$rows = array();
+	if (getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+		return $rows;
+	}
+	$p = $db->prefix();
+	if (isModEnabled('order') && $user->hasRight('commande', 'lire')) {
+		$obj = dolifarmAreaRow($db, "SELECT COUNT(c.rowid) as nb, SUM(c.total_ht) as amount FROM ".$p."commande as c WHERE c.entity IN (".getEntity('commande').") AND c.fk_statut IN (1, 2)".dolifarmBusinessSocFilter($user, 'c.fk_soc'));
+		if ((int) ($obj->nb ?? 0) > 0) {
+			$rows[] = array($langs->trans('BusinessOrdersToShip'), $langs->transnoentities('BusinessCountAmount', (int) $obj->nb, price((float) $obj->amount, 0, $langs, 0, 0, 0, getDolCurrency())), DOL_URL_ROOT.'/commande/list.php?search_status=-2');
+		}
+	}
+	if (isModEnabled('invoice') && $user->hasRight('facture', 'lire')) {
+		$sql = "SELECT COUNT(f.rowid) as nb, SUM(f.total_ttc) as amount, SUM(CASE WHEN f.date_lim_reglement < '".$db->idate(dol_get_first_hour(dol_now()))."' THEN 1 ELSE 0 END) as late";
+		$sql .= " FROM ".$p."facture as f WHERE f.entity IN (".getEntity('invoice').") AND f.fk_statut = 1 AND f.paye = 0 AND f.type IN (0, 1, 3)".dolifarmBusinessSocFilter($user, 'f.fk_soc');
+		$obj = dolifarmAreaRow($db, $sql);
+		if ((int) ($obj->nb ?? 0) > 0) {
+			$rows[] = array($langs->trans('BusinessInvoicesUnpaid'), $langs->transnoentities('BusinessCountAmount', (int) $obj->nb, price((float) $obj->amount, 0, $langs, 0, 0, 0, getDolCurrency())), DOL_URL_ROOT.'/compta/facture/list.php?search_status=1');
+		}
+		if ((int) ($obj->late ?? 0) > 0) {
+			$rows[] = array($langs->trans('BusinessInvoicesLate'), (string) ((int) $obj->late), DOL_URL_ROOT.'/compta/facture/list.php?search_status=1&sortfield=f.date_lim_reglement&sortorder=ASC');
+		}
+	}
+	return $rows;
+}
+
+/**
+ * Restriction of the sales figures for the users who see only their third parties
+ *
+ * @param	User	$user	User
+ * @param	string	$field	Field of the third party
+ * @return	string			SQL, '' when the user sees all the third parties
+ */
+function dolifarmBusinessSocFilter($user, $field)
+{
+	global $db;
+
+	if ($user->socid > 0) {
+		return " AND ".$field." = ".((int) $user->socid);
+	}
+	if (!$user->hasRight('societe', 'client', 'voir')) {
+		return " AND ".$field." IN (SELECT sc.fk_soc FROM ".$db->prefix()."societe_commerciaux as sc WHERE sc.fk_user = ".((int) $user->id).")";
+	}
+	return '';
+}
+
+/**
+ * Box "Stock and sales": products under the stock alert, orders to ship, invoices to collect
+ *
+ * @param	array{total:int,rows:array<int,array<string,mixed>>}	$stock		Result of dolifarmDashboardStockAlerts()
+ * @param	array<int,array{0:string,1:string,2:string}>			$business	Result of dolifarmDashboardBusiness()
+ * @param	Translate												$langs		Languages
+ * @return	string													'' when there is nothing to show
+ */
+function dolifarmDashboardStockBusinessHtml($stock, $business, $langs)
+{
+	if (empty($stock['total']) && empty($business)) {
+		return '';
+	}
+	$out = dolifarmAreaBoxStart($langs->trans('BoxStockSales'), 'fa-boxes', 3);
+	if (!empty($stock['total'])) {
+		$out .= '<tr class="liste_titre"><td colspan="2">'.$langs->trans('StockUnderAlert', $stock['total']).'</td><td class="right"><a href="'.DOL_URL_ROOT.'/product/reassort.php?search_toolowstock=1">'.$langs->trans('AreaSee').'</a></td></tr>';
+		foreach ($stock['rows'] as $row) {
+			$out .= '<tr class="oddeven"><td class="tdoverflowmax150"><a href="'.DOL_URL_ROOT.'/product/stock/product.php?id='.((int) $row['id']).'">'.img_picto('', 'product', 'class="pictofixedwidth"').dol_escape_htmltag($row['ref']).'</a></td>';
+			$out .= '<td class="tdoverflowmax150 opacitymedium" title="'.dol_escape_htmltag($row['label']).'">'.dol_escape_htmltag($row['label']).'</td>';
+			$out .= '<td class="right nowraponall"><span class="error">'.price($row['stock'], 0, $langs, 0, 0, 2).'</span> / '.price($row['alert'], 0, $langs, 0, 0, 2).'</td></tr>';
+		}
+	}
+	if (!empty($business)) {
+		$out .= '<tr class="liste_titre"><td colspan="3">'.$langs->trans('BusinessTitle').'</td></tr>';
+		foreach ($business as $row) {
+			$out .= '<tr class="oddeven"><td colspan="2"><a href="'.dol_escape_htmltag($row[2]).'">'.dol_escape_htmltag($row[0]).'</a></td><td class="right nowraponall">'.$row[1].'</td></tr>';
+		}
+	}
+	return $out.dolifarmAreaBoxEnd();
+}

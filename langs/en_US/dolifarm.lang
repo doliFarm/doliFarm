@@ -1559,3 +1559,20 @@ PortReasonLegalDrafts = Treatments in draft for more than %s days: %s
 PortReasonDrafts = Records in draft for more than %s days: %s
 PortReasonIdlePlans = Plans in progress without records for %s days: %s
 PortReasonInspections = Organic inspections to close or with non-conformities: %s
+
+# Dashboard: quick actions and supporting information (audit 01, DASH-08, DASH-09)
+QuickOperation = Field operation
+QuickTreatment = Treatment
+QuickHarvest = Harvest
+QuickTransformation = Processing
+QuickStockMove = Stock in / out
+QuickOrder = Sales order
+QuickInvoice = Invoice
+QuickFieldApp = Field app
+BoxStockSales = Stock and sales
+StockUnderAlert = Products under the minimum stock: %s
+BusinessTitle = Sales and payments
+BusinessOrdersToShip = Orders to ship
+BusinessInvoicesUnpaid = Invoices to collect
+BusinessInvoicesLate = Overdue unpaid invoices
+BusinessCountAmount = %s (%s)

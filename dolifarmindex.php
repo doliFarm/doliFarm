@@ -126,6 +126,8 @@ if ($canread && !empty($farms)) {
 		// 1. Portfolio: summary, farms to check with their reasons, filters
 		print dolifarmPortfolioHtml(dolifarmPortfolioRows($db, $user, $langs, $farms), $portfoliofilters, $sale, $langs);
 	} else {
+		// Quick actions: the most frequent records, from the field to the sale
+		print dolifarmDashboardQuickActionsHtml(dolifarmDashboardQuickActions($user, $langs, $socid));
 		// 1. What needs attention today: expiry dates, anomalies, drafts, things to do
 		print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs);
 	}
@@ -133,11 +135,25 @@ if ($canread && !empty($farms)) {
 	// 2. Situation of the farm, or of the portfolio, with the overall state
 	print dolifarmAreaSituationHtml($areas, $langs->trans($portfolio ? 'DashSectionPortfolio' : 'DashSectionFarm').($socid > 0 ? ': '.$farms[$socid] : ' ('.count($farms).')'), $langs);
 
-	// 3. Supporting information: activity of the campaign, production plans
+	// 3. Supporting information: weather, stock and sales, activity of the campaign, production plans
 	print dolifarmDashboardSection($langs->trans('DashSectionSupport'), 'fa-info-circle');
 	print '<div class="fichecenter"><div class="fichehalfleft">';
+	// Weather of the next 48 hours on the plots of the farm (doliField)
+	if (isModEnabled('dolifield') && $user->hasRight('dolifield', 'read')) {
+		include_once dol_buildpath('/dolifield/core/boxes/box_dolifield_weather.php', 0);
+		if (class_exists('box_dolifield_weather')) {
+			$box = new box_dolifield_weather($db, '');
+			if ($socid > 0) {
+				$box->filters = array('fk_soc' => $socid);
+			}
+			$box->loadBox(5);
+			$box->showBox();
+		}
+	}
 	print dolifarmAreaActivityHtml(dolifarmAreaActivity($db, $user, $langs, $scope), array(), $langs);
 	print '</div><div class="fichehalfright">';
+	// Stock under the alert, orders to ship, invoices to collect (only when the modules are enabled)
+	print dolifarmDashboardStockBusinessHtml(dolifarmDashboardStockAlerts($db, $user, $scope), ($portfolio ? array() : dolifarmDashboardBusiness($db, $user, $langs)), $langs);
 	if (isModEnabled('dolitrace')) {
 		foreach (array('dolifarm_CropPlansMonitoring', 'dolifarmwidgettopplannedproducts') as $class) {
 			include_once dol_buildpath('/dolifarm/core/boxes/'.$class.'.php', 0);

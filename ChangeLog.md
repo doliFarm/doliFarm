@@ -18,6 +18,11 @@ Audit 01 della dashboard, fase 3: "Richiede attenzione" e situazione in prima sc
 
 - **Richiede attenzione**: un unico elenco in cima, le cose più gravi per prime: scadenze superate o vicine (con il link all'oggetto), anomalie (prodotti revocati in magazzino, scarichi da regolarizzare, bozze del registro oltre i 30 giorni, stazioni meteo), trattamenti convalidati negli ultimi 60 giorni con avvisi (dose, intervallo di sicurezza, patentino...; solo nella vista di un'azienda), bozze di operazioni, trattamenti, raccolte e piani, ispezioni bio da chiudere o con non conformità, configurazione da completare. Si vedono le prime 8 righe (10 nel portafoglio), le altre con "Mostra tutte". Senza nulla: "Niente da fare oggi".
 - **Situazione dell'azienda**: cinque voci come nell'audit (Fascicolo aziendale, Quaderno di campagna, Dati di campo, Registri BIO, Piani di produzione) con il semaforo di ciascuna e lo **stato generale**; i riquadri vanno a capo sul telefono. Nuova voce Registri BIO: appezzamenti biologici o in conversione, certificato e scadenza, ultima ispezione e suo esito. Il quaderno conta operazioni, trattamenti e raccolte dell'anno e le loro bozze.
+Audit 01 della dashboard, fase 4: azioni rapide e informazioni di supporto (DASH-08, DASH-09).
+
+- **Azioni rapide** sotto il titolo della dashboard dell'azienda: operazione di campo, trattamento (con l'azienda già scelta), raccolta, trasformazione (ordine di produzione, se il modulo MRP è attivo), carico/scarico di magazzino, ordine cliente, fattura, app di campo. Si vedono solo quelle permesse all'utente e con il modulo attivo.
+- **Informazioni di supporto**: meteo delle prossime 48 ore sugli appezzamenti dell'azienda (doliField), riquadro "Magazzino e vendite" con i prodotti sotto la scorta minima nei magazzini del fascicolo e, solo in modalità azienda singola, ordini da evadere, fatture da incassare e scadute; il riquadro non compare quando non c'è nulla.
+
 Audit 01 della dashboard, fase 6: portafoglio PROFESSIONAL (DASH-05, DASH-10).
 
 - **Sintesi del portafoglio**: aziende gestite, regolari, da attenzionare, critiche; un clic filtra l'elenco.
