@@ -20,9 +20,9 @@
  *  \ingroup    dolifarm
  *  \brief      Dashboard of doliFarm (top menu, page after the login), by profile (audit 01, DASH-01):
  *              - FARM, one farm: what needs attention today, situation of the farm, supporting information;
- *              - PROFESSIONAL, all the farms the user can see: what needs attention in the portfolio (farms to check
- *                first), situation of the portfolio, supporting information; a farm opens its FARM view with
- *                "Back to the portfolio", which keeps the filters.
+ *              - PROFESSIONAL, all the farms the user can see: summary of the portfolio (regular, needs attention,
+ *                critical), farms to check with their reasons, filters and pages, situation of the portfolio, supporting
+ *                information; a farm opens its FARM view with "Back to the portfolio", which keeps the filters.
  */
 
 // Load Dolibarr environment
@@ -46,6 +46,8 @@ if (!$res) {
 require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
 dol_include_once('/dolifarm/lib/dolifarm_area.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_dashboard.lib.php');
+dol_include_once('/dolifarm/lib/dolifarm_portfolio.lib.php');
+dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
 
 $langs->loadLangs(array("dolifarm@dolifarm", "boxes", "errors", "companies"));
 
@@ -69,9 +71,9 @@ if (!$multifarm || count($farms) == 1 || ($profile == 'farm' && $socid <= 0)) {
 }
 $portfolio = ($profile == 'professional' && $socid <= 0);
 $scope = ($socid > 0 ? array($socid) : array_keys($farms));
-$baseurl = $_SERVER['PHP_SELF'].($sale ? '?search_sale='.$sale : '');
 if ($portfolio) {
-	dolifarmDashboardRememberPortfolio(array('search_sale' => $sale));
+	$portfoliofilters = dolifarmPortfolioFilters();
+	dolifarmDashboardRememberPortfolio(array_merge($portfoliofilters, array('search_sale' => $sale)));
 }
 
 $canread = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'read');
@@ -120,11 +122,13 @@ if ($canread && !empty($farms)) {
 	$areas = dolifarmAreaSituation($db, $user, $langs, $scope);
 	$scopefarms = ($socid > 0 ? array($socid => $farms[$socid]) : $farms);
 
-	// 1. What needs attention today: expiry dates, anomalies, drafts, things to do (portfolio: the farms to check first)
 	if ($portfolio) {
-		print dolifarmAreaFarmsHtml(dolifarmAreaFarmRows($db, $user, $langs, $farms), $baseurl, $langs);
+		// 1. Portfolio: summary, farms to check with their reasons, filters
+		print dolifarmPortfolioHtml(dolifarmPortfolioRows($db, $user, $langs, $farms), $portfoliofilters, $sale, $langs);
+	} else {
+		// 1. What needs attention today: expiry dates, anomalies, drafts, things to do
+		print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs);
 	}
-	print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs, $portfolio ? 10 : 8);
 
 	// 2. Situation of the farm, or of the portfolio, with the overall state
 	print dolifarmAreaSituationHtml($areas, $langs->trans($portfolio ? 'DashSectionPortfolio' : 'DashSectionFarm').($socid > 0 ? ': '.$farms[$socid] : ' ('.count($farms).')'), $langs);

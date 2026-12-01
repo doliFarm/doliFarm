@@ -18,7 +18,14 @@ Audit 01 della dashboard, fase 3: "Richiede attenzione" e situazione in prima sc
 
 - **Richiede attenzione**: un unico elenco in cima, le cose più gravi per prime: scadenze superate o vicine (con il link all'oggetto), anomalie (prodotti revocati in magazzino, scarichi da regolarizzare, bozze del registro oltre i 30 giorni, stazioni meteo), trattamenti convalidati negli ultimi 60 giorni con avvisi (dose, intervallo di sicurezza, patentino...; solo nella vista di un'azienda), bozze di operazioni, trattamenti, raccolte e piani, ispezioni bio da chiudere o con non conformità, configurazione da completare. Si vedono le prime 8 righe (10 nel portafoglio), le altre con "Mostra tutte". Senza nulla: "Niente da fare oggi".
 - **Situazione dell'azienda**: cinque voci come nell'audit (Fascicolo aziendale, Quaderno di campagna, Dati di campo, Registri BIO, Piani di produzione) con il semaforo di ciascuna e lo **stato generale**; i riquadri vanno a capo sul telefono. Nuova voce Registri BIO: appezzamenti biologici o in conversione, certificato e scadenza, ultima ispezione e suo esito. Il quaderno conta operazioni, trattamenti e raccolte dell'anno e le loro bozze.
-- **Portafoglio**: la tabella delle aziende ha una colonna per ognuna delle cinque voci.
+Audit 01 della dashboard, fase 6: portafoglio PROFESSIONAL (DASH-05, DASH-10).
+
+- **Sintesi del portafoglio**: aziende gestite, regolari, da attenzionare, critiche; un clic filtra l'elenco.
+- **Aziende da controllare**: le critiche per prime, con motivo (gli altri nel suggerimento "+n"), tecnico (commerciale del terzo), provincia, scadenze e la prossima data, anomalie, bozze, ultima attività; 25 per pagina. Un clic apre la dashboard dell'azienda, "Torna al portafoglio" ritrova filtri e pagina.
+- **Regole**: critica con qualcosa di scaduto (fascicolo, certificato bio, patentino, controlli delle macchine...), scarichi da regolarizzare, prodotti revocati in magazzino, trattamenti in bozza da più di 30 giorni; da attenzionare con scadenze entro 30 giorni, bozze più vecchie di 7 giorni, piani in corso senza registrazioni da 30 giorni, nessun fascicolo, azienda biologica senza certificato, ispezioni bio da chiudere o con non conformità. Le soglie si cambiano in Configurazione > doliFarm. Il calcolo usa una query per regola raggruppata per azienda: il tempo non cresce con il numero delle aziende.
+- **Bozze vecchie**: contano dalla data di creazione; per operazioni e raccolte registrate prima di questa versione, che non l'hanno, dall'ultima modifica.
+- **Filtri**: azienda, tecnico (commerciale), provincia, stato, tipo (aziende agricole, biologiche, trasformatori), con scadenze entro la soglia.
+- Nel portafoglio non c'è più l'elenco unico "Richiede attenzione" né la tabella per azienda della fase 3, che faceva molte query per ogni azienda: le aziende da controllare ne prendono il posto.
 
 ## 1.8.0 (2026-12-01)
 

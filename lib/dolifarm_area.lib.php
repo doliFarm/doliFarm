@@ -534,43 +534,6 @@ function dolifarmAreaActivity($db, $user, $langs, array $socids)
 }
 
 /**
- * One row for each farm: state of the three areas, alerts and near expiry dates, the most serious first
- *
- * @param	DoliDB				$db		Database handler
- * @param	User				$user	User
- * @param	Translate			$langs	Languages
- * @param	array<int,string>	$farms	Farms: id => name
- * @return	array<int,array<string,mixed>>
- */
-function dolifarmAreaFarmRows($db, $user, $langs, array $farms)
-{
-	$expiries = array();
-	foreach (dolifarmExpiryList($db, $user) as $row) {
-		if ($row['fk_soc'] > 0) {
-			$expiries[(int) $row['fk_soc']] = ($expiries[(int) $row['fk_soc']] ?? 0) + 1;
-		}
-	}
-	$weight = array('todo' => 3, 'warn' => 2, 'done' => 0, 'na' => 0);
-	$rows = array();
-	foreach ($farms as $socid => $name) {
-		$situation = dolifarmAreaSituation($db, $user, $langs, array($socid), false);
-		$alerts = dolifarmAreaAlerts($db, $user, $langs, array($socid));
-		$score = 0;
-		foreach ($situation as $area) {
-			$score += $weight[$area['state']] ?? 0;
-		}
-		foreach ($alerts as $alert) {
-			$score += ($alert[0] == 'error' ? 5 : 2);
-		}
-		$rows[] = array('socid' => $socid, 'name' => $name, 'situation' => $situation, 'alerts' => count($alerts), 'expiries' => $expiries[$socid] ?? 0, 'score' => $score);
-	}
-	usort($rows, function ($a, $b) {
-		return ($b['score'] <=> $a['score']) ?: strcasecmp($a['name'], $b['name']);
-	});
-	return $rows;
-}
-
-/**
  * State of the automatic update of the external databases, from the scheduled jobs and the data of the modules
  *
  * @param	DoliDB		$db		Database handler
@@ -847,35 +810,6 @@ function dolifarmAreaActivityHtml($activity, $work, $langs)
 			$out .= '<td class="tdoverflowmax150"><a href="'.dol_escape_htmltag($row['url']).'">'.img_picto('', $row['icon'], 'class="pictofixedwidth"').dol_escape_htmltag((string) $row['ref']).'</a></td>';
 			$out .= '<td class="tdoverflowmax200 opacitymedium" title="'.dol_escape_htmltag($row['label']).'">'.dol_escape_htmltag($row['type'].($row['label'] !== '' ? ' - '.$row['label'] : '')).'</td></tr>';
 		}
-	}
-	return $out.dolifarmAreaBoxEnd();
-}
-
-/**
- * Box "Farms" (scope: all the farms)
- *
- * @param	array<int,array<string,mixed>>	$rows		Result of dolifarmAreaFarmRows()
- * @param	string							$baseurl	Url of the page, to restrict the scope to a farm
- * @param	Translate						$langs		Languages
- * @return	string
- */
-function dolifarmAreaFarmsHtml($rows, $baseurl, $langs)
-{
-	$first = reset($rows);
-	$titles = ($first ? array_column($first['situation'], 'title') : array());
-	$out = dolifarmAreaBoxStart($langs->trans('AreaBoxFarms').' ('.count($rows).')', 'company', 3 + count($titles));
-	$out .= '<tr class="liste_titre"><td>'.$langs->trans('ThirdParty').'</td>';
-	foreach ($titles as $areatitle) {
-		$out .= '<td class="tdoverflowmax100" title="'.dol_escape_htmltag($areatitle).'">'.dol_escape_htmltag($areatitle).'</td>';
-	}
-	$out .= '<td class="right">'.$langs->trans('AreaBoxAlerts').'</td><td class="right">'.$langs->trans('AreaExpiries').'</td></tr>';
-	foreach ($rows as $row) {
-		$out .= '<tr class="oddeven"><td class="tdoverflowmax200"><a href="'.dol_escape_htmltag($baseurl.(str_contains($baseurl, '?') ? '&' : '?').'socid='.((int) $row['socid'])).'" title="'.dol_escape_htmltag($langs->trans('AreaSeeFarm')).'">'.img_picto('', 'company', 'class="pictofixedwidth"').dol_escape_htmltag($row['name']).'</a></td>';
-		foreach ($row['situation'] as $area) {
-			$out .= '<td>'.dolifarmAreaBadge($area['state'], $langs).'</td>';
-		}
-		$out .= '<td class="right">'.($row['alerts'] ? dolGetBadge((string) $row['alerts'], '', 'warning') : '').'</td>';
-		$out .= '<td class="right">'.($row['expiries'] ? dolGetBadge((string) $row['expiries'], '', 'info') : '').'</td></tr>';
 	}
 	return $out.dolifarmAreaBoxEnd();
 }

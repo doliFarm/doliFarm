@@ -129,6 +129,15 @@ $item = $formSetup->newItem('DOLIFARM_LOGIN_PAGE')->setAsSelect(array(
 $item->defaultFieldValue = 'auto';
 $item->helpText = $langs->transnoentities('DOLIFARM_LOGIN_PAGEHelp');
 
+// Rules of the state of the farms in the portfolio of the PROFESSIONAL dashboard (lib/dolifarm_portfolio.lib.php)
+$formSetup->newItem('DashPortfolioRules')->setAsTitle();
+foreach (array('DOLIFARM_DASH_EXPIRY_DAYS' => '30', 'DOLIFARM_DASH_DRAFT_DAYS' => '7', 'DOLIFARM_DASH_IDLE_DAYS' => '30') as $dashconst => $dashdefault) {
+	$item = $formSetup->newItem($dashconst);
+	$item->defaultFieldValue = $dashdefault;
+	$item->cssClass = 'maxwidth75';
+	$item->helpText = $langs->transnoentities($dashconst.'Help');
+}
+
 // Managed farms: the farm of the setup (single-farm mode) or the affiliated farms (multi-farm mode)
 $formSetup->newItem('FarmMode')->setAsTitle();
 $item = $formSetup->newItem('DOLIFARM_MULTIFARM')->setAsYesNo();
