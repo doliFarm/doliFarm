@@ -1,6 +1,8 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciato
+## 1.9.0 (2026-12-01)
+
+Dashboard dell'audit 01 (29/11/2026): profili FARM e PROFESSIONAL, "Richiede attenzione", situazione dell'azienda, filiera con la trasformazione, azioni rapide, portafoglio, Home agricola, personalizzazione, correzioni dell'italiano. Dopo l'aggiornamento **riattivare doliFarm** (correzioni dei testi di Dolibarr). Da installare con doliTrace 1.6.0 e doliField 0.3.6.
 
 Audit 01 della dashboard, fase 1: lingua e formati (DASH-06). Dopo l'aggiornamento **riattivare doliFarm** (correzioni dei testi di Dolibarr).
 
