@@ -481,9 +481,5 @@ function dolifarmPortfolioHtml(array $allrows, array $filters, $sale, $langs, $l
 		$out .= '</td></tr>';
 	}
 	$out .= dolifarmAreaBoxEnd();
-	$out .= '<style>.dolifarm-port-tiles { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px 0; }';
-	$out .= ' .dolifarm-port-tile { flex: 1 1 140px; display: flex; flex-direction: column; padding: 8px 12px; border: 1px solid #ddd; border-top: 4px solid; border-radius: 4px; text-decoration: none !important; }';
-	$out .= ' .dolifarm-port-selected { background: rgba(0,0,0,0.04); box-shadow: inset 0 0 0 1px #999; } .dolifarm-port-nb { font-size: 1.6em; font-weight: bold; } .dolifarm-port-label { color: inherit; }';
-	$out .= ' .dolifarm-port-filters { margin: 4px 0 8px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }</style>';
 	return $out;
 }

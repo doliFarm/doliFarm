@@ -185,13 +185,6 @@ function dolifarmChainHtml(array $phases, $langs)
 		$out .= '</div>';
 	}
 	$out .= '</div>';
-	$out .= '<style>';
-	$out .= '.dolifarm-chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin-bottom: 8px; }';
-	$out .= '.dolifarm-chain-phase { flex: 1 1 140px; min-width: 130px; border: 1px solid var(--colortopbordertitle1, #ddd); border-top: 4px solid #8bc34a; border-radius: 4px; padding: 6px 8px; background: var(--colorbacklineimpair1, #fff); }';
-	$out .= '.dolifarm-chain-todo { border-top-color: #2196f3; } .dolifarm-chain-warning { border-top-color: #ff9800; } .dolifarm-chain-off { border-top-color: #9e9e9e; opacity: .8; }';
-	$out .= '.dolifarm-chain-arrow { display: flex; align-items: center; } .dolifarm-chain-title { font-weight: bold; } .dolifarm-chain-value { font-size: 1.6em; margin: 2px 0; }';
-	$out .= '@media (max-width: 767px) { .dolifarm-chain-arrow { display: none; } .dolifarm-chain-phase { flex-basis: 40%; } }';
-	$out .= '</style>';
 	return $out;
 }
 

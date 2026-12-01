@@ -101,6 +101,10 @@ $show = function ($code) use ($hidden) {
 $title = $langs->trans("DoliFarmArea");
 llxHeader("", $title, '', '', 0, 0, '', '', '', 'mod-dolifarm page-index');
 
+// Everything in one container: it keeps the page as wide as the screen (css/dolifarm.css)
+print dolifarmDashboardThemeCss();
+print '<div class="dolifarm-dash">';
+
 $morehtmlright = '';
 // Back to the portfolio, with its filters
 if ($profile == 'professional' && !$portfolio && count($farms) > 1) {
@@ -128,6 +132,7 @@ $profilehelp = $langs->trans(dolifarmDashboardForcedProfile($user) ? 'DashProfil
 $morehtmlright .= ' <span class="classfortooltip badge badge-secondary" title="'.dol_escape_htmltag($profilehelp).'">'.dol_escape_htmltag($profilelabel).'</span>';
 list($customizelink, $customizeform) = dolifarmDashboardCustomizeHtml($hidden, $selfurl, $langs);
 $morehtmlright .= ' '.$customizelink;
+$morehtmlright = '<div class="dolifarm-dash-head">'.$morehtmlright.'</div>';
 
 $subtitle = ($socid > 0 ? $farms[$socid] : ($portfolio ? $langs->trans('DashPortfolio') : ''));
 print load_fiche_titre(dol_escape_htmltag($title.($subtitle !== '' ? ' - '.$subtitle : '')), $morehtmlright, dolifarm_get_fa_icon('dolifarm'));
@@ -209,9 +214,7 @@ if ($show('external')) {
 	print dolifarmAreaExternalHtml(dolifarmAreaExternal($db, $user, $langs), $user, $langs);
 }
 
-// The boxes of this page are not movable nor closable
-print '<style>.page-index .boxhandle, .page-index .boxclose { display: none !important; } .page-index .box { cursor: default !important; }';
-print ' .dolifarm-dash-section { margin-top: 16px; }</style>';
+print '</div>';
 
 llxFooter();
 $db->close();
