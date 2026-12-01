@@ -135,6 +135,75 @@ function dolifarmDashboardSection($title, $picto, $more = '')
 }
 
 /**
+ * Heading of the dashboard of one farm (new look, phase G1): name with the overall state, then CUAA, province,
+ * campaign, last record of the field notebook and last day of the observed weather (only what is known)
+ *
+ * @param	DoliDB								$db		Database handler
+ * @param	User								$user	User
+ * @param	Translate							$langs	Languages
+ * @param	int									$socid	Farm
+ * @param	array<string,array<string,mixed>>	$areas	Result of dolifarmAreaSituation() for the farm
+ * @return	array{title:string,sub:string}		Html of the title and of the line under it
+ */
+function dolifarmDashboardFarmHeader($db, $user, $langs, $socid, array $areas)
+{
+	require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
+	$soc = new Societe($db);
+	$name = '';
+	$facts = array();
+	if ($soc->fetch($socid) > 0) {
+		$name = $soc->name;
+		if (trim((string) $soc->idprof4) !== '') {
+			$facts[] = $langs->trans('CUAA').' '.dol_escape_htmltag($soc->idprof4);
+		}
+		if (!empty($soc->state)) {
+			$facts[] = dol_escape_htmltag($soc->state);
+		}
+	}
+	$facts[] = $langs->trans('DashCampaign', dol_print_date(dol_now(), '%Y'));
+
+	$p = $db->prefix();
+	$today = dol_get_first_hour(dol_now());
+	$when = function ($ts) use ($langs, $today) {
+		return ($ts >= $today ? $langs->trans('DashTodayAt', dol_print_date($ts, '%H:%M', 'tzuser')) : dol_print_date($ts, 'dayhour', 'tzuser'));
+	};
+	// Last record of the field notebook: the latest creation among operations, treatments and harvests of the farm
+	if (isModEnabled('dolitrace')) {
+		$last = 0;
+		if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
+			$obj = dolifarmAreaRow($db, "SELECT MAX(COALESCE(o.datec, o.tms)) as d FROM ".$p."dolitrace_operation as o INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = o.fk_cropplan WHERE c.fk_soc = ".((int) $socid)." AND o.entity IN (".getEntity('dolitraceoperation').")");
+			$last = max($last, ($obj && $obj->d) ? (int) $db->jdate($obj->d) : 0);
+		}
+		if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
+			$obj = dolifarmAreaRow($db, "SELECT MAX(t.date_creation) as d FROM ".$p."dolitrace_treatment as t WHERE t.fk_soc = ".((int) $socid)." AND t.entity IN (".getEntity('dolitracetreatment').")");
+			$last = max($last, ($obj && $obj->d) ? (int) $db->jdate($obj->d) : 0);
+		}
+		if ($user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
+			$obj = dolifarmAreaRow($db, "SELECT MAX(COALESCE(h.datec, h.tms)) as d FROM ".$p."dolitrace_harvest as h INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = h.fk_cropplan WHERE c.fk_soc = ".((int) $socid)." AND h.entity IN (".getEntity('dolitraceharvest').")");
+			$last = max($last, ($obj && $obj->d) ? (int) $db->jdate($obj->d) : 0);
+		}
+		if ($last) {
+			$facts[] = $langs->trans('DashLastNotebook', $when($last));
+		}
+	}
+	// Observed weather: last day loaded for the weather points of the plots of the farm
+	if (isModEnabled('dolifield') && $user->hasRight('dolifield', 'read')) {
+		$obj = dolifarmAreaRow($db, "SELECT MAX(s.data_to) as d FROM ".$p."dolifield_weather_station as s INNER JOIN ".$p."dolifield_weather_plot as wp ON wp.fk_station = s.rowid INNER JOIN ".$p."dolifarm_plot as t ON t.rowid = wp.fk_plot WHERE t.fk_soc = ".((int) $socid)." AND s.status = 1");
+		if ($obj && $obj->d) {
+			$facts[] = $langs->trans('DashLastWeather', dol_print_date($db->jdate($obj->d), 'day'));
+		}
+	}
+
+	$state = dolifarmAreaOverallState($areas);
+	$chips = array('done' => array('ok', 'AreaStateDone'), 'warn' => array('warn', 'AreaStateWarn'), 'todo' => array('err', 'AreaStateTodo'));
+	$title = dol_escape_htmltag($name);
+	if (isset($chips[$state])) {
+		$title .= ' <span class="dolifarm-dash-chip '.$chips[$state][0].' dolifarm-dash-state" title="'.dol_escape_htmltag($langs->trans('AreaOverall')).'">'.$langs->trans($chips[$state][1]).'</span>';
+	}
+	return array('title' => $title, 'sub' => '<div class="dolifarm-dash-sub opacitymedium">'.implode(' · ', $facts).'</div>');
+}
+
+/**
  * Colours of the states of the dashboard for the dark mode of Dolibarr (THEME_DARKMODEENABLED: 1 follows the browser,
  * 2 always dark), as the theme does for its own colours. The light colours are in css/dolifarm.css.
  *
@@ -299,35 +368,61 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 function dolifarmDashboardAttentionHtml($rows, $farms, $langs, $visible = 8)
 {
 	$withfarm = (count($farms) > 1);
-	$nberror = 0;
+	// Counts by level and the next expiry date (the nearest date from today among the rows of the expiries)
+	$nb = array('error' => 0, 'warning' => 0, 'todo' => 0);
+	$next = null;
+	$today = dol_get_first_hour(dol_now());
 	foreach ($rows as $row) {
-		$nberror += ($row['level'] == 'error' ? 1 : 0);
+		$nb[$row['level'] == 'setup' ? 'todo' : $row['level']] = ($nb[$row['level'] == 'setup' ? 'todo' : $row['level']] ?? 0) + 1;
+		if ($row['link'] !== '' && $row['date'] && $row['date'] >= $today && $row['level'] == 'warning' && ($next === null || $row['date'] < $next['date'])) {
+			$next = $row;
+		}
 	}
-	$title = $langs->trans('DashSectionAttention').' ('.count($rows).')'.($nberror ? ' '.dolGetBadge($langs->trans('AreaAlertNbErrors', $nberror), '', 'danger') : '');
+	$title = '<span class="dolifarm-att-title">'.$langs->trans('DashAttentionToday').' <span class="opacitymedium">· '.count($rows).'</span></span>';
+	foreach (array('error' => array('err', 'DashCountError'), 'warning' => array('warn', 'DashCountWarning'), 'todo' => array('info', 'DashCountTodo')) as $level => $chip) {
+		if ($nb[$level]) {
+			$title .= ' <span class="dolifarm-dash-chip '.$chip[0].'"><span class="dolifarm-dash-dot '.$chip[0].'"></span>'.$langs->trans($chip[1], $nb[$level]).'</span>';
+		}
+	}
+	if ($next) {
+		$days = (int) floor(($next['date'] - $today) / 86400);
+		$title .= ' <span class="dolifarm-att-next">'.$langs->trans('DashNextExpiry').': <strong>'.dol_escape_htmltag($next['text']).', '.dol_print_date($next['date'], 'day').'</strong> ('.lcfirst($days == 0 ? $langs->trans('ExpiryToday') : $langs->trans('ExpiryInDays', $days)).')</span>';
+	}
 	$cols = array('32px', '', ($withfarm ? '18%' : null), '7.5em', '9em');
 	$out = dolifarmAreaBoxStart($title, 'fa-exclamation-triangle', $withfarm ? 5 : 4, '', 'dolifarm-att', array_values(array_filter($cols, 'is_string')));
 	if (empty($rows)) {
 		$out .= '<tr class="oddeven"><td colspan="'.($withfarm ? 5 : 4).'" class="center">'.img_picto('', 'fa-check-circle', 'class="pictofixedwidth" style="color: #2e7d32"').$langs->trans('DashAttentionNone').'</td></tr>';
 		return $out.dolifarmAreaBoxEnd();
 	}
-	$icons = array(
-		'error' => array('fa-times-circle', '#c62828', 'DashLevelError'),
-		'warning' => array('fa-exclamation-circle', '#ef6c00', 'DashLevelWarning'),
-		'todo' => array('fa-hand-point-right', '#1565c0', 'DashLevelTodo'),
-		'setup' => array('fa-tools', '#757575', 'DashLevelSetup'),
+	$levels = array(
+		'error' => array('err', 'DashLevelError'),
+		'warning' => array('warn', 'DashLevelWarning'),
+		'todo' => array('info', 'DashLevelTodo'),
+		'setup' => array('na', 'DashLevelSetup'),
 	);
 	$i = 0;
 	foreach ($rows as $row) {
-		$icon = $icons[$row['level']] ?? $icons['todo'];
-		$out .= '<tr class="oddeven'.($i >= $visible ? ' dolifarm-att-more hideobject' : '').'">';
-		$out .= '<td>'.img_picto($langs->trans($icon[2]), $icon[0], 'class="pictofixedwidth" style="color: '.$icon[1].'"').'</td>';
-		$full = $row['text'].($row['link'] !== '' ? ': '.dol_string_nohtmltag($row['link']) : '');
-		$out .= '<td title="'.dol_escape_htmltag($full).'">'.dol_escape_htmltag($row['text']).($row['link'] !== '' ? ': '.$row['link'] : '').'</td>';
+		$level = $levels[$row['level']] ?? $levels['todo'];
+		$out .= '<tr class="oddeven dolifarm-att-row'.($i >= $visible ? ' dolifarm-att-more hideobject' : '').'">';
+		$out .= '<td class="dolifarm-att-level"><span class="dolifarm-dash-dot '.$level[0].'" role="img" aria-label="'.dol_escape_htmltag($langs->trans($level[1])).'" title="'.dol_escape_htmltag($langs->trans($level[1])).'"></span></td>';
+		// Text: the part before the first colon is the title, in bold; the object, if any, after it
+		$text = (string) $row['text'];
+		$pos = strpos($text, ': ');
+		$html = ($pos !== false && $pos <= 90) ? '<strong>'.dol_escape_htmltag(substr($text, 0, $pos)).'</strong>: '.dol_escape_htmltag(substr($text, $pos + 2)) : '<strong>'.dol_escape_htmltag($text).'</strong>';
+		$full = $text.($row['link'] !== '' ? ': '.dol_string_nohtmltag($row['link']) : '');
+		$out .= '<td class="dolifarm-att-text" title="'.dol_escape_htmltag($full).'">'.$html.($row['link'] !== '' ? ': '.$row['link'] : '').'</td>';
 		if ($withfarm) {
-			$out .= '<td class="opacitymedium">'.($row['fk_soc'] > 0 && isset($farms[$row['fk_soc']]) ? dol_escape_htmltag($farms[$row['fk_soc']]) : '').'</td>';
+			$out .= '<td class="dolifarm-att-farm opacitymedium">'.($row['fk_soc'] > 0 && isset($farms[$row['fk_soc']]) ? dol_escape_htmltag($farms[$row['fk_soc']]) : '').'</td>';
 		}
-		$out .= '<td class="center">'.($row['date'] ? dol_print_date($row['date'], 'day') : '').'</td>';
-		$out .= '<td class="right">'.($row['url'] !== '' ? '<a href="'.dol_escape_htmltag($row['url']).'">'.dol_escape_htmltag($row['action']).'</a>' : '').'</td>';
+		$out .= '<td class="dolifarm-att-date center opacitymedium">'.($row['date'] ? dol_print_date($row['date'], 'day') : '').'</td>';
+		// Action: the one of the row, else "Open" on the object of the link
+		$url = (string) $row['url'];
+		$action = (string) $row['action'];
+		if ($url === '' && $row['link'] !== '' && preg_match('/href="([^"]+)"/', $row['link'], $m)) {
+			$url = html_entity_decode($m[1], ENT_QUOTES);
+			$action = $langs->trans('DashOpen');
+		}
+		$out .= '<td class="dolifarm-att-action right">'.($url !== '' ? '<a href="'.dol_escape_htmltag($url).'">'.dol_escape_htmltag($action).'</a>' : '').'</td>';
 		$out .= '</tr>';
 		$i++;
 	}
@@ -388,9 +483,12 @@ function dolifarmDashboardQuickActionsHtml($actions)
 	if (empty($actions)) {
 		return '';
 	}
-	$out = '<div class="dolifarm-quick">';
+	global $langs;
+	// Light buttons with their icon, in a grid that wraps (phase G3)
+	$out = dolifarmDashboardSection($langs->trans('DashPartQuick'), 'fa-bolt');
+	$out .= '<div class="dolifarm-quick">';
 	foreach ($actions as $action) {
-		$out .= '<a class="button small dolifarm-quick-action" href="'.dol_escape_htmltag($action[1]).'">'.img_picto('', $action[2], 'class="pictofixedwidth"').dol_escape_htmltag($action[0]).'</a>';
+		$out .= '<a class="dolifarm-quick-action" href="'.dol_escape_htmltag($action[1]).'">'.img_picto('', $action[2], 'class="pictofixedwidth"').'<span>'.dol_escape_htmltag($action[0]).'</span></a>';
 	}
 	$out .= '</div>';
 	return $out;
@@ -551,6 +649,149 @@ function dolifarmDashboardStockBusinessHtml($stock, $business, $langs)
 }
 
 /**
+ * Activities planned in the next days: operations and treatments of the field notebook with a date from today on
+ * (future records are allowed and can be validated, decision of 30/11/2026); drafts included, canceled excluded
+ *
+ * @param	DoliDB		$db		Database handler
+ * @param	User		$user	User
+ * @param	Translate	$langs	Languages
+ * @param	int[]		$socids	Farms
+ * @param	int			$days	Days from today
+ * @param	int			$max	Rows to return
+ * @return	array{total:int,rows:array<int,array{date:int,type:string,ref:string,label:string,plot:string,url:string,draft:bool,fk_soc:int,icon:string}>}
+ */
+function dolifarmDashboardPlanned($db, $user, $langs, array $socids, $days = 7, $max = 6)
+{
+	$res = array('total' => 0, 'rows' => array());
+	if (!isModEnabled('dolitrace') || empty($socids)) {
+		return $res;
+	}
+	$p = $db->prefix();
+	$in = dolifarmAreaIn($db, $socids);
+	$from = "'".$db->idate(dol_get_first_hour(dol_now()))."'";
+	$to = "'".$db->idate(dol_time_plus_duree(dol_get_first_hour(dol_now()), $days + 1, 'd'))."'";
+	if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
+		$sql = "SELECT o.rowid, o.ref, o.label, o.fk_operation_type, o.date_op as date, o.status, c.fk_soc, pl.label as plot";
+		$sql .= " FROM ".$p."dolitrace_operation as o INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = o.fk_cropplan";
+		$sql .= " LEFT JOIN ".$p."dolifarm_plot as pl ON pl.rowid = c.fk_plot";
+		$sql .= " WHERE c.fk_soc IN (".$in.") AND o.entity IN (".getEntity('dolitraceoperation').") AND (o.status IS NULL OR o.status <> 9)";
+		$sql .= " AND o.date_op >= ".$from." AND o.date_op < ".$to;
+		foreach (dolifarmAreaRows($db, $sql) as $row) {
+			$res['rows'][] = array('date' => (int) $db->jdate($row->date), 'type' => $langs->trans('AreaActOperation'), 'ref' => (string) $row->ref,
+				'label' => (string) ($row->label ?: $row->fk_operation_type), 'plot' => (string) $row->plot, 'draft' => ((int) $row->status == 0), 'fk_soc' => (int) $row->fk_soc,
+				'url' => dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?id='.((int) $row->rowid), 'icon' => dolifarm_get_fa_icon('operation'));
+		}
+	}
+	if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
+		$sql = "SELECT t.rowid, t.ref, t.reason as label, t.date_start as date, t.status, t.fk_soc, pl.label as plot";
+		$sql .= " FROM ".$p."dolitrace_treatment as t LEFT JOIN ".$p."dolitrace_cropplan as c ON c.rowid = t.fk_cropplan";
+		$sql .= " LEFT JOIN ".$p."dolifarm_plot as pl ON pl.rowid = c.fk_plot";
+		$sql .= " WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracetreatment').") AND t.status IN (0, 1)";
+		$sql .= " AND t.date_start >= ".$from." AND t.date_start < ".$to;
+		foreach (dolifarmAreaRows($db, $sql) as $row) {
+			$res['rows'][] = array('date' => (int) $db->jdate($row->date), 'type' => $langs->trans('AreaActTreatment'), 'ref' => (string) $row->ref,
+				'label' => (string) $row->label, 'plot' => (string) $row->plot, 'draft' => ((int) $row->status == 0), 'fk_soc' => (int) $row->fk_soc,
+				'url' => dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?id='.((int) $row->rowid), 'icon' => 'fa-spray-can');
+		}
+	}
+	usort($res['rows'], function ($a, $b) {
+		return $a['date'] <=> $b['date'];
+	});
+	$res['total'] = count($res['rows']);
+	$res['rows'] = array_slice($res['rows'], 0, $max);
+	return $res;
+}
+
+/**
+ * Box "Planned in the next 7 days"
+ *
+ * @param	array{total:int,rows:array<int,array<string,mixed>>}	$planned	Result of dolifarmDashboardPlanned()
+ * @param	array<int,string>										$farms		Farms of the scope: id => name (shown when more than one)
+ * @param	Translate												$langs		Languages
+ * @return	string
+ */
+function dolifarmDashboardPlannedHtml($planned, $farms, $langs)
+{
+	$out = dolifarmAreaBoxStart($langs->trans('DashPlannedTitle', 7).($planned['total'] > count($planned['rows']) ? ' <span class="opacitymedium">('.$planned['total'].')</span>' : ''), 'fa-calendar-alt', 2);
+	if (empty($planned['rows'])) {
+		$out .= '<tr class="oddeven"><td colspan="2" class="opacitymedium">'.$langs->trans('DashPlannedNone', 7).'</td></tr>';
+		return $out.dolifarmAreaBoxEnd();
+	}
+	foreach ($planned['rows'] as $row) {
+		$detail = array_filter(array($row['label'], $row['plot'], (count($farms) > 1 && isset($farms[$row['fk_soc']]) ? $farms[$row['fk_soc']] : '')), 'strlen');
+		$text = '<a href="'.dol_escape_htmltag($row['url']).'">'.img_picto('', $row['icon'], 'class="pictofixedwidth"').dol_escape_htmltag($row['type'].' '.$row['ref']).'</a>';
+		$text .= ($detail ? ' <span class="opacitymedium">· '.dol_escape_htmltag(implode(' · ', $detail)).'</span>' : '');
+		$text .= ($row['draft'] ? ' '.dolGetBadge($langs->trans('Draft'), '', 'status0') : '');
+		$out .= '<tr class="oddeven"><td class="nowraponall dolifarm-planned-date">'.dol_print_date($row['date'], '%a %d/%m').'</td>';
+		$out .= '<td class="tdoverflowmax300" title="'.dol_escape_htmltag(dol_string_nohtmltag($row['type'].' '.$row['ref'].($detail ? ' · '.implode(' · ', $detail) : ''))).'">'.$text.'</td></tr>';
+	}
+	return $out.dolifarmAreaBoxEnd();
+}
+
+/**
+ * Production plans in progress with the time elapsed between their start and end dates (decision D1)
+ *
+ * @param	DoliDB		$db		Database handler
+ * @param	User		$user	User
+ * @param	int[]		$socids	Farms
+ * @param	int			$max	Rows to return
+ * @return	array{total:int,rows:array<int,array{id:int,ref:string,label:string,plot:string,pct:?int,end:?int}>}
+ */
+function dolifarmDashboardPlans($db, $user, array $socids, $max = 5)
+{
+	$res = array('total' => 0, 'rows' => array());
+	if (!isModEnabled('dolitrace') || empty($socids) || !$user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
+		return $res;
+	}
+	$p = $db->prefix();
+	$sql = "SELECT c.rowid, c.ref, c.label, c.date_start, c.date_end, pl.label as plot FROM ".$p."dolitrace_cropplan as c";
+	$sql .= " LEFT JOIN ".$p."dolifarm_plot as pl ON pl.rowid = c.fk_plot";
+	$sql .= " WHERE c.fk_soc IN (".dolifarmAreaIn($db, $socids).") AND c.entity IN (".getEntity('dolitracecropplan').") AND c.status = 1";
+	$sql .= " ORDER BY c.date_end IS NULL, c.date_end ASC, c.rowid DESC";
+	$now = dol_now();
+	foreach (dolifarmAreaRows($db, $sql) as $row) {
+		$start = $row->date_start ? (int) $db->jdate($row->date_start) : 0;
+		$end = $row->date_end ? (int) $db->jdate($row->date_end) : 0;
+		$pct = ($start && $end > $start) ? (int) round(max(0, min(100, ($now - $start) * 100 / ($end - $start)))) : null;
+		$res['rows'][] = array('id' => (int) $row->rowid, 'ref' => (string) $row->ref, 'label' => (string) $row->label, 'plot' => (string) $row->plot, 'pct' => $pct, 'end' => ($end ?: null));
+	}
+	$res['total'] = count($res['rows']);
+	$res['rows'] = array_slice($res['rows'], 0, $max);
+	return $res;
+}
+
+/**
+ * Box "Production plans in progress" with the bar of the time elapsed
+ *
+ * @param	array{total:int,rows:array<int,array<string,mixed>>}	$plans	Result of dolifarmDashboardPlans()
+ * @param	int														$socid	Farm of the dashboard (filter of the list), 0 for all
+ * @param	Translate												$langs	Languages
+ * @return	string
+ */
+function dolifarmDashboardPlansHtml($plans, $socid, $langs)
+{
+	$url = dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1).'?mainmenu=dolifarm&search_status=1'.($socid > 0 ? '&search_fk_soc='.((int) $socid) : '');
+	$out = dolifarmAreaBoxStart($langs->trans('DashPlansTitle').' <span class="opacitymedium">('.$plans['total'].')</span>', dolifarm_get_fa_icon('cropplan'), 1, $url);
+	if (empty($plans['rows'])) {
+		$out .= '<tr class="oddeven"><td class="opacitymedium">'.$langs->trans('BoxNoCurrentPlan').'</td></tr>';
+		return $out.dolifarmAreaBoxEnd();
+	}
+	foreach ($plans['rows'] as $row) {
+		$name = '<a href="'.dol_escape_htmltag(dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?id='.$row['id']).'">'.dol_escape_htmltag($row['label'] !== '' ? $row['label'] : $row['ref']).'</a>';
+		$name .= ($row['plot'] !== '' ? ' <span class="opacitymedium">· '.dol_escape_htmltag($row['plot']).'</span>' : '');
+		if ($row['pct'] === null) {
+			$state = '<span class="opacitymedium">'.$langs->trans('DashPlanNoDates').'</span>';
+			$bar = '';
+		} else {
+			$state = '<span class="opacitymedium" title="'.dol_escape_htmltag($langs->trans('DashPlanElapsedHelp')).'">'.$langs->trans('DashPlanElapsed', $row['pct'].'%').'</span>';
+			$bar = '<span class="dolifarm-plan-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'.$row['pct'].'"><span style="width: '.$row['pct'].'%"></span></span>';
+		}
+		$out .= '<tr class="oddeven"><td><div class="dolifarm-plan-row"><span class="dolifarm-plan-name">'.$name.'</span>'.$state.'</div>'.$bar.'</td></tr>';
+	}
+	return $out.dolifarmAreaBoxEnd();
+}
+
+/**
  * Sections of the dashboard that a user can hide (audit 01, DASH-11: personalization as an advanced option)
  *
  * @param	Translate	$langs	Languages
@@ -563,6 +804,7 @@ function dolifarmDashboardSections($langs)
 		'situation' => $langs->trans('DashSectionFarm'),
 		'chain' => $langs->trans('ChainTitle'),
 		'quick' => $langs->trans('DashPartQuick'),
+		'planned' => $langs->trans('DashPlannedTitle', 7),
 		'weather' => $langs->trans('DashPartWeather'),
 		'activity' => $langs->trans('AreaBoxActivity'),
 		'stock' => $langs->trans('BoxStockSales'),

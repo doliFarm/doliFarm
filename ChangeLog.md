@@ -1,5 +1,17 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.10.0 (2026-12-01)
+
+Nuova grafica della dashboard, fasi G1–G4 (`docs/piano_dashboard_grafica.md`). Nessuna riattivazione.
+
+- **G1, testata dell'azienda**: il titolo è il nome dell'azienda con lo stato generale; sotto, CUAA, provincia, campagna, ultima registrazione del quaderno (operazioni, trattamenti e raccolte) e ultimo giorno di dati meteo. Mostra solo i dati che ci sono.
+- **G1, "Richiede attenzione oggi"**: nel titolo i conteggi per gravità (urgenti, da attenzionare, da completare) e la prossima scadenza con i giorni che mancano.
+- **G2, righe di "Richiede attenzione"**: pallino colorato della gravità al posto delle icone, titolo in grassetto, data attenuata, "Apri" anche sulle righe che avevano solo il collegamento all'oggetto (per esempio le scadenze). Da telefono ogni riga è una scheda: testo su 3 righe al massimo, poi data e azione.
+- **G4, informazioni di supporto**: due colonne riempite dall'alto senza spazi vuoti, una sola da telefono. Nuovo riquadro "Programmate nei prossimi 7 giorni": operazioni e trattamenti con data da oggi in avanti, bozze comprese (etichetta "Bozza"), con appezzamento; si può nascondere da Personalizza. "Piani di produzione in corso" con la barra del tempo trascorso tra inizio e fine del piano (decisione D1) al posto del widget con data di creazione e stato. Scorte e vendite, attività della campagna e meteo restano come prima.
+- **G3, filiera**: una fascia unica con i passi numerati (Campo, Raccolta, Trasformazione, Magazzino, Ordini, Fatture), numero grande e dettaglio su una riga; il clic in qualsiasi punto del passo apre l'elenco, i collegamenti del dettaglio restano cliccabili; il passo con segnalazioni ha lo sfondo arancio. Ricerca "Tracciabilità" (lotto, codice o riferimento) nella fascia, con doliTrace e il permesso di lettura delle raccolte. Trasformazione compare solo con MRP attivo: tolto l'invito ad attivarlo.
+- **G3, azioni rapide**: titolo "Azioni rapide" e pulsanti chiari con icona in una griglia che va a capo, al posto della fila di pulsanti pieni; stesse regole di prima (permessi, moduli attivi, app di campo).
+- **G2, situazione dell'azienda**: cinque schede compatte su una riga, cliccabili per intero, con pallino, nome, stato colorato e primo dato; tutti i dati nel suggerimento. Tolte le bordature laterali colorate e la numerazione. Vale anche per il portafoglio.
+
 ## 1.9.2 (2026-12-01)
 
 Nuova grafica della dashboard, fase G0 (`docs/piano_dashboard_grafica.md`): base grafica e larghezze. Nessuna riattivazione.

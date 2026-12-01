@@ -706,21 +706,32 @@ function dolifarmAreaSituationHtml($areas, $title, $langs)
 {
 	$overall = dolifarmAreaOverallState($areas);
 	$out = dolifarmAreaBoxStart(dol_escape_htmltag($title).' <span class="dolifarm-area-overall">'.$langs->trans('AreaOverall').': '.dolifarmAreaBadge($overall, $langs).'</span>', 'fa-tasks', 1);
-	$out .= '<tr class="nohover"><td><div class="dolifarm-area-grid">';
-	$n = 0;
+	$out .= '<tr class="nohover"><td class="dolifarm-area-gridcell"><div class="dolifarm-area-grid">';
+	// One compact card for each area: state dot and name, then the state and the first fact; all the facts in the tooltip
+	$dots = array('done' => 'ok', 'warn' => 'warn', 'todo' => 'err', 'na' => 'na');
 	foreach ($areas as $area) {
-		$n++;
-		$out .= '<div class="dolifarm-area-cell dolifarm-area-'.$area['state'].($area['state'] == 'na' ? ' opacitymedium' : '').'">';
-		$name = img_picto('', $area['icon'], 'class="pictofixedwidth"').$n.'. '.dol_escape_htmltag($area['title']);
-		$out .= '<div class="dolifarm-area-title">'.($area['url'] ? '<a href="'.dol_escape_htmltag($area['url']).'">'.$name.'</a>' : $name).'</div>';
-		$out .= '<div class="dolifarm-area-badge">'.dolifarmAreaBadge($area['state'], $langs).'</div>';
-		foreach ($area['facts'] as $fact) {
-			$out .= '<div class="opacitymedium small">'.dol_escape_htmltag($fact).'</div>';
-		}
-		$out .= '</div>';
+		$tag = ($area['url'] ? 'a' : 'div');
+		$facts = array_map('strval', $area['facts']);
+		$out .= '<'.$tag.($area['url'] ? ' href="'.dol_escape_htmltag($area['url']).'"' : '').' class="dolifarm-area-card dolifarm-area-'.$area['state'].'" title="'.dol_escape_htmltag(implode("\n", array_merge(array($area['title'].': '.$langs->trans(dolifarmAreaStateLabel($area['state']))), $facts))).'">';
+		$out .= '<span class="dolifarm-area-line"><span class="dolifarm-dash-dot '.$dots[$area['state']].'"></span>';
+		$out .= '<span class="dolifarm-area-name">'.img_picto('', $area['icon'], 'class="pictofixedwidth opacitymedium"').dol_escape_htmltag($area['title']).'</span></span>';
+		$out .= '<span class="dolifarm-area-fact"><span class="dolifarm-area-state">'.$langs->trans(dolifarmAreaStateLabel($area['state'])).'</span>';
+		$out .= ($facts ? '<span class="opacitymedium"> · '.dol_escape_htmltag($facts[0]).'</span>' : '').'</span>';
+		$out .= '</'.$tag.'>';
 	}
 	$out .= '</div></td></tr>'.dolifarmAreaBoxEnd();
 	return $out;
+}
+
+/**
+ * Translation key of the label of a state of an area
+ *
+ * @param	string	$state	done, warn, todo or na
+ * @return	string
+ */
+function dolifarmAreaStateLabel($state)
+{
+	return array('done' => 'AreaStateDone', 'warn' => 'AreaStateWarn', 'todo' => 'AreaStateTodo')[$state] ?? 'AreaStateNa';
 }
 
 /**

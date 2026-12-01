@@ -134,8 +134,17 @@ list($customizelink, $customizeform) = dolifarmDashboardCustomizeHtml($hidden, $
 $morehtmlright .= ' '.$customizelink;
 $morehtmlright = '<div class="dolifarm-dash-head">'.$morehtmlright.'</div>';
 
-$subtitle = ($socid > 0 ? $farms[$socid] : ($portfolio ? $langs->trans('DashPortfolio') : ''));
-print load_fiche_titre(dol_escape_htmltag($title.($subtitle !== '' ? ' - '.$subtitle : '')), $morehtmlright, dolifarm_get_fa_icon('dolifarm'));
+// Title: the farm with its overall state and its facts (FARM view), or the portfolio
+$farmheader = null;
+if ($canread && $socid > 0 && isset($farms[$socid])) {
+	$areas = dolifarmAreaSituation($db, $user, $langs, $scope);
+	$farmheader = dolifarmDashboardFarmHeader($db, $user, $langs, $socid, $areas);
+	print load_fiche_titre($farmheader['title'], $morehtmlright, dolifarm_get_fa_icon('dolifarm'), 0, '', 'dolifarm-dash-titlefarm');
+	print $farmheader['sub'];
+} else {
+	$subtitle = ($portfolio ? $langs->trans('DashPortfolio') : '');
+	print load_fiche_titre(dol_escape_htmltag($title.($subtitle !== '' ? ' - '.$subtitle : '')), $morehtmlright, dolifarm_get_fa_icon('dolifarm'));
+}
 
 print $customizeform;
 
@@ -144,7 +153,9 @@ if (empty($farms) && !$sale) {
 }
 
 if ($canread && !empty($farms)) {
-	$areas = dolifarmAreaSituation($db, $user, $langs, $scope);
+	if (!isset($areas)) {
+		$areas = dolifarmAreaSituation($db, $user, $langs, $scope);
+	}
 	$scopefarms = ($socid > 0 ? array($socid => $farms[$socid]) : $farms);
 
 	if ($portfolio) {
@@ -164,7 +175,7 @@ if ($canread && !empty($farms)) {
 		// 3. Supply chain: field, harvest, processing, stock, orders, invoices
 		if ($show('chain')) {
 			dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
-			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, $socid, !$multifarm), $langs);
+			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, $socid, !$multifarm), $langs, $user);
 		}
 		// 4. Quick actions: the most frequent records, from the field to the sale
 		if ($show('quick')) {
@@ -173,8 +184,13 @@ if ($canread && !empty($farms)) {
 	}
 
 	// 5. Supporting information: weather, stock and sales, activity of the campaign, production plans
+	// A grid of two columns, one on a phone (phase G4); every box is an item of the grid
 	print dolifarmDashboardSection($langs->trans('DashSectionSupport'), 'fa-info-circle');
-	print '<div class="fichecenter"><div class="fichehalfleft">';
+	$items = array();
+	// Operations and treatments planned in the next 7 days
+	if ($show('planned') && isModEnabled('dolitrace')) {
+		$items[] = dolifarmDashboardPlannedHtml(dolifarmDashboardPlanned($db, $user, $langs, $scope), $scopefarms, $langs);
+	}
 	// Weather of the next 48 hours on the plots of the farm (doliField)
 	if ($show('weather') && isModEnabled('dolifield') && $user->hasRight('dolifield', 'read')) {
 		include_once dol_buildpath('/dolifield/core/boxes/box_dolifield_weather.php', 0);
@@ -184,29 +200,31 @@ if ($canread && !empty($farms)) {
 				$box->filters = array('fk_soc' => $socid);
 			}
 			$box->loadBox(5);
-			$box->showBox();
+			$items[] = $box->showBox($box->info_box_head, $box->info_box_contents, 1);
 		}
 	}
-	if ($show('activity')) {
-		print dolifarmAreaActivityHtml(dolifarmAreaActivity($db, $user, $langs, $scope), array(), $langs);
-	}
-	print '</div><div class="fichehalfright">';
 	// Stock under the alert, orders to ship, invoices to collect (only when the modules are enabled)
 	if ($show('stock')) {
-		print dolifarmDashboardStockBusinessHtml(dolifarmDashboardStockAlerts($db, $user, $scope), (($portfolio || $show('chain')) ? array() : dolifarmDashboardBusiness($db, $user, $langs)), $langs);
+		$items[] = dolifarmDashboardStockBusinessHtml(dolifarmDashboardStockAlerts($db, $user, $scope), (($portfolio || $show('chain')) ? array() : dolifarmDashboardBusiness($db, $user, $langs)), $langs);
 	}
+	if ($show('activity')) {
+		$items[] = dolifarmAreaActivityHtml(dolifarmAreaActivity($db, $user, $langs, $scope), array(), $langs);
+	}
+	// Production plans in progress with the time elapsed, products planned
 	if ($show('plans') && isModEnabled('dolitrace')) {
-		foreach (array('dolifarm_CropPlansMonitoring', 'dolifarmwidgettopplannedproducts') as $class) {
-			include_once dol_buildpath('/dolifarm/core/boxes/'.$class.'.php', 0);
-			if (class_exists($class)) {
-				$box = new $class($db, '');
-				$box->loadBox(5);
-				$box->showBox();
-			}
+		$items[] = dolifarmDashboardPlansHtml(dolifarmDashboardPlans($db, $user, $scope), $socid, $langs);
+		include_once dol_buildpath('/dolifarm/core/boxes/dolifarmwidgettopplannedproducts.php', 0);
+		if (class_exists('dolifarmwidgettopplannedproducts')) {
+			$box = new dolifarmwidgettopplannedproducts($db, '');
+			$box->loadBox(5);
+			$items[] = $box->showBox($box->info_box_head, $box->info_box_contents, 1);
 		}
 	}
-	print '</div></div>';
-	print '<div class="clearboth"></div>';
+	print '<div class="dolifarm-support">';
+	foreach (array_filter($items, 'strlen') as $html) {
+		print '<div class="dolifarm-support-item">'.$html.'</div>';
+	}
+	print '</div>';
 }
 
 // External databases: for everybody, the links to the setup only for the administrators
