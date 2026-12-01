@@ -1499,7 +1499,7 @@ DashLevelTodo = À faire
 DashLevelSetup = Configuration à compléter
 
 # Dashboard: portfolio of the PROFESSIONAL profile (audit 01, DASH-05, DASH-10)
-DashPortfolioRules = Portefeuille du tableau de bord PROFESSIONAL : règles de l'état des exploitations
+DashPortfolioRules = Tableau de bord : règles et seuils des signalements (portefeuille PROFESSIONAL et transformation)
 DOLIFARM_DASH_EXPIRY_DAYS = Jours avant une échéance pour signaler l'exploitation « à surveiller »
 DOLIFARM_DASH_EXPIRY_DAYSHelp = Une échéance dépassée rend l'exploitation « critique » ; une échéance dans ces jours la rend « à surveiller ». Par défaut 30. Les échéances prises en compte sont au plus celles dans les jours des échéances réglés plus haut.
 DOLIFARM_DASH_DRAFT_DAYS = Jours après lesquels un brouillon rend l'exploitation « à surveiller »
@@ -1585,3 +1585,28 @@ DashCustomizeReset = Tableau de bord standard
 DashCustomizeSaved = Sections du tableau de bord enregistrées
 DashCustomizeResetDone = Tableau de bord standard restauré
 DolifarmBoxCropPlansMonitoring = Plans de production en cours (doliFarm)
+
+# Supply chain and processing (audit 01, DASH-04)
+ChainTitle = Filière
+ChainField = Champ
+ChainPlansInProgress = plans de production en cours
+ChainHarvest = Récolte
+ChainHarvestsOfYear = récoltes validées en %s
+ChainHarvestLotsInStock = %s lots de récolte en stock
+ChainProcessing = Transformation
+ChainMrpOff = Module MRP non activé : demander à l'administrateur
+ChainMrpOffAdmin = Activer les modules Nomenclatures et MRP
+ChainMoToProduce = %s ordres de fabrication à lancer
+ChainMoInProgress = %s en cours
+ChainMoProduced = %s produits en %s
+ChainStock = Stock
+ChainFinishedInStock = %s produits finis en stock
+ChainUnderAlert = %s sous le stock minimum
+ChainOrders = Commandes
+ChainInvoices = Factures
+ChainInvoicesLate = %s échues
+ChainMoNotStarted = Ordre de fabrication validé depuis plus de %s jours, aucune consommation
+ChainMoNoProduction = Ordre de fabrication en cours : matière première consommée, aucun produit fini enregistré
+ChainLotWaiting = Lot de récolte de %s (%s) en stock depuis plus de %s jours, en attente de transformation
+DOLIFARM_DASH_PROCESS_DAYS = Jours après lesquels signaler un ordre de fabrication arrêté ou un lot de récolte à transformer
+DOLIFARM_DASH_PROCESS_DAYSHelp = Avec le module MRP : ordres de fabrication validés sans consommation et lots de récolte de produits utilisés dans une nomenclature, en stock depuis plus de ces jours. Défaut 30.

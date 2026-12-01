@@ -154,6 +154,11 @@ if ($canread && !empty($farms)) {
 		if ($show('attention')) {
 			print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs);
 		}
+		// Supply chain: field, harvest, processing, stock, orders, invoices
+		if ($show('chain')) {
+			dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
+			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, $socid, !$multifarm), $langs);
+		}
 	}
 
 	// 2. Situation of the farm, or of the portfolio, with the overall state
@@ -182,7 +187,7 @@ if ($canread && !empty($farms)) {
 	print '</div><div class="fichehalfright">';
 	// Stock under the alert, orders to ship, invoices to collect (only when the modules are enabled)
 	if ($show('stock')) {
-		print dolifarmDashboardStockBusinessHtml(dolifarmDashboardStockAlerts($db, $user, $scope), ($portfolio ? array() : dolifarmDashboardBusiness($db, $user, $langs)), $langs);
+		print dolifarmDashboardStockBusinessHtml(dolifarmDashboardStockAlerts($db, $user, $scope), (($portfolio || $show('chain')) ? array() : dolifarmDashboardBusiness($db, $user, $langs)), $langs);
 	}
 	if ($show('plans') && isModEnabled('dolitrace')) {
 		foreach (array('dolifarm_CropPlansMonitoring', 'dolifarmwidgettopplannedproducts') as $class) {

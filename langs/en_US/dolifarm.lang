@@ -1523,7 +1523,7 @@ DashLevelTodo = To do
 DashLevelSetup = Setup to complete
 
 # Dashboard: portfolio of the PROFESSIONAL profile (audit 01, DASH-05, DASH-10)
-DashPortfolioRules = Portfolio of the PROFESSIONAL dashboard: rules of the state of the farms
+DashPortfolioRules = Dashboard: rules and thresholds of the signals (PROFESSIONAL portfolio and processing)
 DOLIFARM_DASH_EXPIRY_DAYS = Days before an expiry date to mark the farm as "needs attention"
 DOLIFARM_DASH_EXPIRY_DAYSHelp = A past expiry date makes the farm "critical"; an expiry date within these days makes it "needs attention". Default 30. The expiry dates considered are at most those within the days of the expiry dates set above.
 DOLIFARM_DASH_DRAFT_DAYS = Days after which a draft marks the farm as "needs attention"
@@ -1609,3 +1609,28 @@ DashCustomizeReset = Standard dashboard
 DashCustomizeSaved = Sections of the dashboard saved
 DashCustomizeResetDone = Standard dashboard restored
 DolifarmBoxCropPlansMonitoring = Production plans in progress (doliFarm)
+
+# Supply chain and processing (audit 01, DASH-04)
+ChainTitle = Supply chain
+ChainField = Field
+ChainPlansInProgress = production plans in progress
+ChainHarvest = Harvest
+ChainHarvestsOfYear = harvests validated in %s
+ChainHarvestLotsInStock = %s harvest lots in stock
+ChainProcessing = Processing
+ChainMrpOff = MRP module not enabled: ask the administrator
+ChainMrpOffAdmin = Enable the Bills of materials and MRP modules
+ChainMoToProduce = %s manufacturing orders to start
+ChainMoInProgress = %s in progress
+ChainMoProduced = %s produced in %s
+ChainStock = Stock
+ChainFinishedInStock = %s finished products in stock
+ChainUnderAlert = %s under the minimum stock
+ChainOrders = Orders
+ChainInvoices = Invoices
+ChainInvoicesLate = %s overdue
+ChainMoNotStarted = Manufacturing order validated more than %s days ago, nothing consumed
+ChainMoNoProduction = Manufacturing order in progress: raw material consumed, no finished product recorded
+ChainLotWaiting = Harvest lot of %s (%s) in stock for more than %s days, waiting for processing
+DOLIFARM_DASH_PROCESS_DAYS = Days after which a stopped manufacturing order or a harvest lot to process is signalled
+DOLIFARM_DASH_PROCESS_DAYSHelp = With the MRP module: manufacturing orders validated without consumption, and harvest lots of products used in a bill of materials, in stock for more than these days. Default 30.

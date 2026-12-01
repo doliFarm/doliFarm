@@ -218,6 +218,12 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 		$add($alert[0], $alert[1], $alert[2], $alert[3]);
 	}
 
+	// Processing (module MRP): orders not started, orders without production, lots of harvest waiting
+	dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
+	foreach (dolifarmChainAttention($db, $user, $langs, $socids) as $signal) {
+		$add($signal[0], $signal[1], '', '', $signal[3], $one, $signal[2]);
+	}
+
 	// Records of the register of the treatments validated in the last 60 days with warnings (one farm: they are computed)
 	if ($one && isModEnabled('dolitrace') && $user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
 		dol_include_once('/dolitrace/class/dolitracetreatment.class.php');
@@ -388,17 +394,8 @@ function dolifarmDashboardStockAlerts($db, $user, array $socids, $max = 5)
 		return $res;
 	}
 	$p = $db->prefix();
-	$warehouses = array();
-	$sql = "SELECT d.fk_warehouse_inputs, d.fk_warehouse_products FROM ".$p."dolifarm_farmdossier as d";
-	$sql .= " WHERE d.fk_soc IN (".dolifarmAreaIn($db, $socids).") AND d.entity IN (".getEntity('dolifarmfarmdossier').") AND d.status IN (0, 1)";
-	foreach (dolifarmAreaRows($db, $sql) as $obj) {
-		foreach (array($obj->fk_warehouse_inputs, $obj->fk_warehouse_products) as $id) {
-			if ((int) $id > 0) {
-				$warehouses[(int) $id] = (int) $id;
-			}
-		}
-	}
-	if (empty($warehouses) && getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+	$warehouses = dolifarmDashboardWarehouses($db, $socids);
+	if ($warehouses !== null && empty($warehouses)) {
 		return $res;	// Farms of a portfolio without warehouses: the stock of the installation is not theirs
 	}
 	$sql = "SELECT pr.rowid, pr.ref, pr.label, pr.seuil_stock_alerte as alert, SUM(COALESCE(ps.reel, 0)) as stock";
@@ -415,6 +412,34 @@ function dolifarmDashboardStockAlerts($db, $user, array $socids, $max = 5)
 		}
 	}
 	return $res;
+}
+
+/**
+ * Warehouses of the farm dossiers of the farms
+ *
+ * @param	DoliDB		$db			Database handler
+ * @param	int[]		$socids		Farms
+ * @return	?int[]					Ids of the warehouses; null = all the warehouses (single farm without warehouses in
+ *									the dossier: the stock of the installation is the stock of the farm)
+ */
+function dolifarmDashboardWarehouses($db, array $socids)
+{
+	$warehouses = array();
+	if (!empty($socids)) {
+		$sql = "SELECT d.fk_warehouse_inputs, d.fk_warehouse_products FROM ".$db->prefix()."dolifarm_farmdossier as d";
+		$sql .= " WHERE d.fk_soc IN (".dolifarmAreaIn($db, $socids).") AND d.entity IN (".getEntity('dolifarmfarmdossier').") AND d.status IN (0, 1)";
+		foreach (dolifarmAreaRows($db, $sql) as $obj) {
+			foreach (array($obj->fk_warehouse_inputs, $obj->fk_warehouse_products) as $id) {
+				if ((int) $id > 0) {
+					$warehouses[(int) $id] = (int) $id;
+				}
+			}
+		}
+	}
+	if (empty($warehouses) && !getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+		return null;
+	}
+	return array_values($warehouses);
 }
 
 /**
@@ -517,6 +542,7 @@ function dolifarmDashboardSections($langs)
 	return array(
 		'quick' => $langs->trans('DashPartQuick'),
 		'attention' => $langs->trans('DashSectionAttention'),
+		'chain' => $langs->trans('ChainTitle'),
 		'situation' => $langs->trans('DashSectionFarm'),
 		'weather' => $langs->trans('DashPartWeather'),
 		'activity' => $langs->trans('AreaBoxActivity'),

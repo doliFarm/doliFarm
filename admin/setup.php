@@ -131,7 +131,7 @@ $item->helpText = $langs->transnoentities('DOLIFARM_LOGIN_PAGEHelp');
 
 // Rules of the state of the farms in the portfolio of the PROFESSIONAL dashboard (lib/dolifarm_portfolio.lib.php)
 $formSetup->newItem('DashPortfolioRules')->setAsTitle();
-foreach (array('DOLIFARM_DASH_EXPIRY_DAYS' => '30', 'DOLIFARM_DASH_DRAFT_DAYS' => '7', 'DOLIFARM_DASH_IDLE_DAYS' => '30') as $dashconst => $dashdefault) {
+foreach (array('DOLIFARM_DASH_EXPIRY_DAYS' => '30', 'DOLIFARM_DASH_DRAFT_DAYS' => '7', 'DOLIFARM_DASH_IDLE_DAYS' => '30', 'DOLIFARM_DASH_PROCESS_DAYS' => '30') as $dashconst => $dashdefault) {
 	$item = $formSetup->newItem($dashconst);
 	$item->defaultFieldValue = $dashdefault;
 	$item->cssClass = 'maxwidth75';
