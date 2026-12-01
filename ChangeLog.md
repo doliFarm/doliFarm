@@ -1,5 +1,28 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.11.0 (2026-12-01)
+
+Nuova grafica della dashboard, fasi G5–G7 (PROFESSIONAL).
+
+- **G5, navigazione tra le aziende**: nella dashboard di un'azienda il PROFESSIONAL ha in alto una barra con "Panoramica delle aziende", freccia all'azienda precedente e alla successiva, scelta dell'azienda con la posizione ("2 di 3") e l'ordine usato. Le frecce seguono l'elenco della panoramica come l'ultima volta che è stato mostrato, filtri e stato compresi (ricordato nella sessione); se l'azienda non è in quell'elenco, tutte le aziende in ordine di nome. Tolti dalla testata il pulsante "Torna al portafoglio" e la scelta dell'azienda con il filtro per commerciale, che restano nella panoramica.
+
+- **G6, panoramica di tutte le aziende** (PROFESSIONAL senza azienda scelta):
+  - titolo "Panoramica delle aziende" con aziende gestite, ettari, campagna, piani in corso e ultima registrazione;
+  - indicatori: aziende gestite (ettari, appezzamenti), critiche, da attenzionare, regolari, scadenze entro la soglia (con le scadute), bozze del quaderno, programmate in 7 giorni; un clic filtra l'elenco; barra della distribuzione degli stati;
+  - elenco con la **mappa di controllo**: un pallino per area (fascicolo, quaderno, campo, BIO, piani, filiera) col livello peggiore dei suoi motivi, grigio se l'area non è usata; colonne tecnico, scadenza, superficie e ultima attività (le ultime due sugli schermi larghi); nuovo filtro per area;
+  - **esportazione CSV** dell'elenco filtrato (tutte le pagine), con tutti i motivi e i livelli per area;
+  - riquadri "Problemi più frequenti" (un clic filtra l'elenco per quel problema), "Programmate nei prossimi 7 giorni", "Prossime scadenze" (le prime 6 e "Tutte"), "Carico per tecnico" (aziende, da controllare, bozze, programmate, più "Senza tecnico"; il nome filtra per tecnico);
+  - "Filiera di tutte le aziende": la banda della filiera calcolata su tutte le aziende visibili;
+  - i motivi del portafoglio hanno un codice di area e di motivo; nuovo motivo "Stazioni meteo con errori o senza dati da più di 3 giorni";
+  - nella panoramica non c'è più la "Situazione" a schede (la sostituisce la mappa di controllo) e non si calcola più la situazione di tutte le aziende;
+  - prova di carico con 254 aziende: pagina in 1,1–1,6 secondi.
+- **G7, rifinitura:**
+  - la panoramica si apre sulle **aziende da controllare** (decisione D4), 10 per pagina, con "N regolari nascoste · Mostra tutte"; "Tutti gli stati" mostra tutte le aziende;
+  - **Personalizza** ha sezioni proprie per la panoramica (problemi, programmate, scadenze, carico per tecnico, filiera di tutte le aziende, meteo, attività, magazzino e vendite, piani, banche dati): nasconderle non tocca la dashboard dell'azienda, e viceversa;
+  - widget della Home "Situazione", "Avvisi" e "Banche dati esterne" e stati delle banche dati nella dashboard: pallino colorato con l'etichetta, come nel resto della nuova grafica, al posto dei badge e delle icone a colori fissi;
+  - superficie della panoramica: condotta, altrimenti SAU, altrimenti totale (come nei cartelli degli appezzamenti), così torna con quella del widget "Situazione";
+  - nomi lunghi delle aziende su una riga, con il nome completo nel suggerimento.
+
 ## 1.10.1 (2026-12-01)
 
 **Riattivazione necessaria** (scrive le traduzioni nuove).

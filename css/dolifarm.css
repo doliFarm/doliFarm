@@ -133,7 +133,8 @@ a.vsmenu[href*="/dolitrace/dolitrace_pwa.php"]::before {
  * Dashboard of doliFarm (dolifarmindex.php). Status colours are variables: light values here, dark values printed by
  * dolifarmDashboardThemeCss() when the dark mode of Dolibarr is enabled. Surfaces and texts use the variables of the theme.
  */
-.dolifarm-dash {
+.dolifarm-dash,
+.dolifarm-wg {
 	--dfd-ok: #1e6b2a;
 	--dfd-ok-bg: #e7f4ea;
 	--dfd-warn: #8a4b00;
@@ -151,6 +152,8 @@ a.vsmenu[href*="/dolitrace/dolitrace_pwa.php"]::before {
 	--dfd-dot-na: #9aa5b1;
 	--dfd-border: var(--colortopbordertitle1, #e1e6ed);
 	--dfd-card: var(--colorbacklineimpair1, #fff);
+}
+.dolifarm-dash {
 	/* The column of the content of Dolibarr is a table cell: without this the cell grows to the widest content and the page scrolls sideways */
 	contain: inline-size;
 	min-width: 0;
@@ -463,33 +466,128 @@ a.dolifarm-chain-sublink {
 	opacity: 1;
 }
 
-/* Portfolio of the PROFESSIONAL dashboard */
-.dolifarm-port-tiles {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	margin: 6px 0 10px 0;
+/* Portfolio of the PROFESSIONAL dashboard (phase G6): indicators, list with the map of control, problems */
+.dolifarm-port-summary, .dolifarm-port-list {
+	margin: 0 0 16px 0;
 }
-.dolifarm-port-tile {
-	flex: 1 1 140px;
+.dolifarm-port-summary {
+	padding: 12px 16px;
+}
+.dolifarm-port-kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+	gap: 10px 14px;
+}
+.dolifarm-port-kpi {
 	display: flex;
 	flex-direction: column;
-	padding: 8px 12px;
-	border: 1px solid #ddd;
-	border-top: 4px solid;
-	border-radius: 4px;
+	gap: 2px;
+	min-width: 0;
+	padding: 4px 6px;
+	border-radius: 8px;
+	color: inherit !important;
 	text-decoration: none !important;
 }
-.dolifarm-port-selected { background: rgba(0, 0, 0, 0.04); box-shadow: inset 0 0 0 1px #999; }
-.dolifarm-port-nb { font-size: 1.6em; font-weight: bold; }
-.dolifarm-port-label { color: inherit; }
+a.dolifarm-port-kpi:hover { background: var(--dfd-na-bg); }
+.dolifarm-port-selected { background: var(--dfd-info-bg); box-shadow: inset 0 0 0 1px var(--dfd-dot-info); }
+.dolifarm-port-kpilabel {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.9em;
+	opacity: 0.85;
+}
+.dolifarm-port-kpinb { font-size: 1.6em; font-weight: bold; line-height: 1.15; }
+.dolifarm-port-kpimore { font-size: 0.55em; font-weight: normal; opacity: 0.85; }
+.dolifarm-port-red { color: var(--dfd-err) !important; font-weight: 600; }
+.dolifarm-port-bar {
+	display: flex;
+	gap: 2px;
+	height: 10px;
+	margin-top: 12px;
+	border-radius: 999px;
+	overflow: hidden;
+}
+.dolifarm-port-bar .err, .dolifarm-port-pbar .err { background: var(--dfd-dot-err); }
+.dolifarm-port-bar .warn, .dolifarm-port-pbar .warn { background: var(--dfd-dot-warn); }
+.dolifarm-port-bar .ok { background: var(--dfd-dot-ok); }
+.dolifarm-port-list {
+	padding: 0;
+	overflow: hidden;
+}
+.dolifarm-port-listhead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+	padding: 10px 14px 0 14px;
+}
+.dolifarm-dash h2.dolifarm-port-h2 {
+	margin: 0;
+	padding: 0;
+	font-size: 1.1em;
+	border: none;
+}
 .dolifarm-port-filters {
-	margin: 4px 0 8px 0;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
 	align-items: center;
+	padding: 8px 14px 10px 14px;
 }
+.dolifarm-port-list .div-table-responsive-no-min {
+	margin: 0;
+}
+.dolifarm-dash table.dolifarm-port-table {
+	min-width: 860px;
+	margin-bottom: 0;
+}
+.dolifarm-dash .dolifarm-port-dot { width: 11px; height: 11px; }
+.dolifarm-dash .dolifarm-port-table th.dolifarm-port-dotcell,
+.dolifarm-dash .dolifarm-port-table td.dolifarm-port-dotcell {
+	padding-left: 3px;
+	padding-right: 3px;
+}
+@media (max-width: 1440px) {
+	/* Surface and last activity only on wide screens (they are in the CSV export) */
+	.dolifarm-port-table .dolifarm-port-wide { display: none; }
+}
+.dolifarm-port-dot.na { background: var(--dfd-na-bg); box-shadow: inset 0 0 0 1px var(--dfd-dot-na); }
+.dolifarm-port-listfoot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 8px 14px;
+	font-size: 0.9em;
+	border-top: 1px solid var(--dfd-border);
+}
+.dolifarm-port-legend, .dolifarm-port-pages {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+	opacity: 0.85;
+}
+a.dolifarm-port-problem {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	color: inherit;
+	text-decoration: none;
+	border-radius: 6px;
+}
+a.dolifarm-port-problem:hover > span:first-child { text-decoration: underline; }
+.dolifarm-port-pbar {
+	display: block;
+	height: 8px;
+	border-radius: 999px;
+	overflow: hidden;
+	background: var(--dfd-na-bg);
+}
+.dolifarm-port-pbar > span { display: block; height: 100%; }
 
 /* External databases: one line closed at the bottom, open when something must be checked */
 details.dolifarm-ext {
@@ -710,4 +808,83 @@ details.dolifarm-ext .dolifarm-dash-scroll {
 	display: block;
 	height: 100%;
 	background: var(--dfd-dot-ok);
+}
+/* Navigation between the farms of PROFESSIONAL (phase G5): back to the portfolio, arrows, choice, order used */
+.dolifarm-farmnav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 6px 12px;
+	margin: 0 0 10px 0;
+	background: var(--dfd-info-bg, #e8f0fb);
+}
+a.dolifarm-farmnav-back {
+	font-weight: bold;
+	white-space: nowrap;
+}
+.dolifarm-farmnav-move {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.dolifarm-farmnav-form {
+	display: inline-flex;
+	align-items: center;
+	min-width: 0;
+	max-width: 100%;
+}
+.dolifarm-farmnav-arrow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border: 1px solid var(--dfd-border);
+	border-radius: 8px;
+	background: var(--dfd-card);
+	text-decoration: none;
+}
+.dolifarm-farmnav-arrow.disabled {
+	opacity: 0.35;
+}
+.dolifarm-farmnav-pos {
+	white-space: nowrap;
+	font-weight: bold;
+}
+.dolifarm-farmnav-order {
+	font-size: 0.9em;
+}
+.dolifarm-farmnav .sr-only {
+	position: absolute;
+	left: -9999px;
+}
+@media (max-width: 600px) {
+	/* On a phone: arrows, choice and position on one line, the choice takes the space left */
+	.dolifarm-farmnav-move {
+		flex-wrap: nowrap;
+		width: 100%;
+	}
+	.dolifarm-farmnav-form {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.dolifarm-farmnav-form select,
+	.dolifarm-farmnav-form .select2-container {
+		min-width: 0 !important;
+		width: 100% !important;
+	}
+}
+/* State of an area or of an external database: dot and label, in the dashboard and in the widgets of the Home (phase G7) */
+.dolifarm-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+.dolifarm-wg-dot {
+	margin-right: 8px;
 }

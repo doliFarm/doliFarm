@@ -71,18 +71,33 @@ if (!$multifarm || count($farms) == 1 || ($profile == 'farm' && $socid <= 0)) {
 }
 $portfolio = ($profile == 'professional' && $socid <= 0);
 $scope = ($socid > 0 ? array($socid) : array_keys($farms));
+$canread = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'read');
+
+// Portfolio (phase G6): state of every farm, expiry dates, operations planned; CSV export of the list filtered
+$portrows = $portexpiries = array();
+$portplanned = array('total' => 0, 'rows' => array(), 'byfarm' => array());
 if ($portfolio) {
 	$portfoliofilters = dolifarmPortfolioFilters();
 	dolifarmDashboardRememberPortfolio(array_merge($portfoliofilters, array('search_sale' => $sale)));
+	if ($canread && !empty($farms)) {
+		$portrows = dolifarmPortfolioRows($db, $user, $langs, $farms, $portexpiries);
+		$portplanned = dolifarmDashboardPlanned($db, $user, $langs, array_keys($farms));
+		if (GETPOST('action', 'aZ09') == 'exportcsv') {
+			dolifarmPortfolioCsv(dolifarmPortfolioLevelFilter(dolifarmPortfolioFilter($portrows, $portfoliofilters), $portfoliofilters), $langs);
+			$db->close();
+			exit;
+		}
+	}
 }
-
-$canread = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'read');
 
 // Sections hidden by the user (advanced personalization), saved in a parameter of the user
 $selfurl = $_SERVER['PHP_SELF'].'?socid='.((int) $socid).($sale ? '&search_sale='.((int) $sale) : '');
+// The dashboard of a farm and the portfolio have their own sections: saving one keeps the choices of the other
+$dashcontext = ($portfolio ? 'portfolio' : 'farm');
 if (GETPOST('action', 'aZ09') == 'savedashsections') {
-	$show = (GETPOSTISSET('resetdash') ? array_keys(dolifarmDashboardSections($langs)) : GETPOST('dashshow', 'array:aZ09'));
-	$hiddennew = array_diff(array_keys(dolifarmDashboardSections($langs)), is_array($show) ? $show : array());
+	$ctxkeys = array_keys(dolifarmDashboardSections($langs, $dashcontext));
+	$show = (GETPOSTISSET('resetdash') ? $ctxkeys : GETPOST('dashshow', 'array:aZ09'));
+	$hiddennew = array_merge(array_diff(dolifarmDashboardHidden($user), $ctxkeys), array_diff($ctxkeys, is_array($show) ? $show : array()));
 	if (dolifarmDashboardSaveHidden($db, $user, $hiddennew) > 0) {
 		setEventMessages($langs->trans(GETPOSTISSET('resetdash') ? 'DashCustomizeResetDone' : 'DashCustomizeSaved'), null, 'mesgs');
 	}
@@ -90,8 +105,9 @@ if (GETPOST('action', 'aZ09') == 'savedashsections') {
 	exit;
 }
 $hidden = dolifarmDashboardHidden($user);
-$show = function ($code) use ($hidden) {
-	return !in_array($code, $hidden, true);
+// In the portfolio the codes have the prefix "port" (dolifarmDashboardSections())
+$show = function ($code) use ($hidden, $portfolio) {
+	return !in_array(($portfolio ? 'port' : '').$code, $hidden, true);
 };
 
 /*
@@ -106,12 +122,13 @@ print dolifarmDashboardThemeCss();
 print '<div class="dolifarm-dash">';
 
 $morehtmlright = '';
-// Back to the portfolio, with its filters
-if ($profile == 'professional' && !$portfolio && count($farms) > 1) {
-	$morehtmlright .= '<a class="button small" href="'.dol_escape_htmltag(dolifarmDashboardPortfolioUrl()).'">'.img_picto('', 'fa-arrow-left', 'class="pictofixedwidth"').$langs->trans('DashBackToPortfolio').'</a> ';
+// PROFESSIONAL on a farm: bar of the navigation between the farms above the title (phase G5), no choice in the header
+$farmnav = ($profile == 'professional' && !$portfolio && count($farms) > 1);
+if ($farmnav) {
+	print dolifarmDashboardFarmNavHtml($farms, $socid, $langs);
 }
 // Choice of the farm (and of the portfolio for PROFESSIONAL), filter on the sales representative (multi-farm mode)
-if ($multifarm && count($farms) + ($sale ? 1 : 0) > 1) {
+if (!$farmnav && $multifarm && count($farms) + ($sale ? 1 : 0) > 1) {
 	$morehtmlright .= '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" class="inline-block">';
 	$morehtmlright .= dolifarmSaleFilterHtml($sale);
 	$morehtmlright .= '<div class="divsearchfield">'.img_picto('', 'company', 'class="pictofixedwidth"');
@@ -130,7 +147,7 @@ if ($multifarm && count($farms) + ($sale ? 1 : 0) > 1) {
 $profilelabel = dolifarmDashboardProfiles($langs)[$profile];
 $profilehelp = $langs->trans(dolifarmDashboardForcedProfile($user) ? 'DashProfileForcedHelp' : 'DashProfileAutoHelp');
 $morehtmlright .= ' <span class="classfortooltip badge badge-secondary" title="'.dol_escape_htmltag($profilehelp).'">'.dol_escape_htmltag($profilelabel).'</span>';
-list($customizelink, $customizeform) = dolifarmDashboardCustomizeHtml($hidden, $selfurl, $langs);
+list($customizelink, $customizeform) = dolifarmDashboardCustomizeHtml($hidden, $selfurl, $langs, $dashcontext);
 $morehtmlright .= ' '.$customizelink;
 $morehtmlright = '<div class="dolifarm-dash-head">'.$morehtmlright.'</div>';
 
@@ -141,9 +158,14 @@ if ($canread && $socid > 0 && isset($farms[$socid])) {
 	$farmheader = dolifarmDashboardFarmHeader($db, $user, $langs, $socid, $areas);
 	print load_fiche_titre($farmheader['title'], $morehtmlright, dolifarm_get_fa_icon('dolifarm'), 0, '', 'dolifarm-dash-titlefarm');
 	print $farmheader['sub'];
+} elseif ($portfolio) {
+	// Portfolio: overview of the farms, with farms, hectares, campaign, plans in progress, last activity
+	print load_fiche_titre($langs->trans('DashNavPortfolio'), $morehtmlright, dolifarm_get_fa_icon('dolifarm'), 0, '', 'dolifarm-dash-titlefarm');
+	if ($portrows) {
+		print dolifarmPortfolioSubHtml($portrows, $langs);
+	}
 } else {
-	$subtitle = ($portfolio ? $langs->trans('DashPortfolio') : '');
-	print load_fiche_titre(dol_escape_htmltag($title.($subtitle !== '' ? ' - '.$subtitle : '')), $morehtmlright, dolifarm_get_fa_icon('dolifarm'));
+	print load_fiche_titre(dol_escape_htmltag($title), $morehtmlright, dolifarm_get_fa_icon('dolifarm'));
 }
 
 print $customizeform;
@@ -153,21 +175,53 @@ if (empty($farms) && !$sale) {
 }
 
 if ($canread && !empty($farms)) {
-	if (!isset($areas)) {
+	if (!isset($areas) && !$portfolio) {
 		$areas = dolifarmAreaSituation($db, $user, $langs, $scope);
 	}
 	$scopefarms = ($socid > 0 ? array($socid => $farms[$socid]) : $farms);
 
 	if ($portfolio) {
-		// 1. Portfolio: summary, farms to check with their reasons, filters
-		print dolifarmPortfolioHtml(dolifarmPortfolioRows($db, $user, $langs, $farms), $portfoliofilters, $sale, $langs);
+		// 1. Portfolio: summary, farms to check with their reasons, filters; the order of the list is kept for the arrows
+		$portlist = dolifarmPortfolioLevelFilter(dolifarmPortfolioFilter($portrows, $portfoliofilters), $portfoliofilters);
+		$filtered = ($sale || $portfoliofilters['search_name'] !== '' || $portfoliofilters['search_province'] || !in_array($portfoliofilters['search_level'], array('', 'toaction'), true) || $portfoliofilters['search_type'] !== ''
+			|| $portfoliofilters['search_area'] !== '' || $portfoliofilters['search_reason'] !== '' || $portfoliofilters['search_expiry']);
+		dolifarmDashboardRememberPortfolioOrder(array_column($portlist, 'socid'), $filtered);
+		print dolifarmPortfolioHtml($portrows, $portfoliofilters, $sale, $langs, 10, $portplanned['byfarm']);
+
+		// Most frequent problems, planned in the next 7 days, next expiry dates, load by technician
+		$items = array();
+		if ($show('problems')) {
+			$items[] = dolifarmPortfolioProblemsHtml($portrows, $portfoliofilters, $sale, $langs);
+		}
+		if ($show('planned') && isModEnabled('dolitrace')) {
+			$items[] = dolifarmDashboardPlannedHtml($portplanned, $farms, $langs);
+		}
+		if ($show('expiries')) {
+			$items[] = dolifarmPortfolioExpiriesHtml($portexpiries, $farms, $portfoliofilters, $sale, $langs);
+		}
+		if ($show('tech')) {
+			$items[] = dolifarmPortfolioTechniciansHtml($portrows, $portplanned['byfarm'], $portfoliofilters, $sale, $langs);
+		}
+		if ($items) {
+			print '<div class="dolifarm-support dolifarm-port-grid">';
+			foreach ($items as $html) {
+				print '<div class="dolifarm-support-item">'.$html.'</div>';
+			}
+			print '</div>';
+		}
+
+		// Supply chain of all the farms
+		if ($show('chain')) {
+			dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
+			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, array_keys($farms), false), $langs, $user, $langs->transnoentities('PortChainTitle'));
+		}
 	} elseif ($show('attention')) {
 		// 1. What needs attention today: expiry dates, anomalies, drafts, things to do (5 rows, the others behind "Show all")
 		print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs, 5);
 	}
 
-	// 2. Situation of the farm, or of the portfolio, with the overall state
-	if ($show('situation')) {
+	// 2. Situation of the farm with the overall state (in the portfolio the map of control of the list takes its place)
+	if ($show('situation') && !$portfolio) {
 		print dolifarmAreaSituationHtml($areas, $langs->trans($portfolio ? 'DashSectionPortfolio' : 'DashSectionFarm').($socid > 0 ? ': '.$farms[$socid] : ' ('.count($farms).')'), $langs);
 	}
 
@@ -187,8 +241,8 @@ if ($canread && !empty($farms)) {
 	// A grid of two columns, one on a phone (phase G4); every box is an item of the grid
 	print dolifarmDashboardSection($langs->trans('DashSectionSupport'), 'fa-info-circle');
 	$items = array();
-	// Operations and treatments planned in the next 7 days
-	if ($show('planned') && isModEnabled('dolitrace')) {
+	// Operations and treatments planned in the next 7 days (in the portfolio they are above, with the problems)
+	if ($show('planned') && isModEnabled('dolitrace') && !$portfolio) {
 		$items[] = dolifarmDashboardPlannedHtml(dolifarmDashboardPlanned($db, $user, $langs, $scope), $scopefarms, $langs);
 	}
 	// Weather of the next 48 hours on the plots of the farm (doliField)

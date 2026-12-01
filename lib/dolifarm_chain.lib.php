@@ -68,10 +68,13 @@ function dolifarmChainMoFilter($db, array $socids, $warehouses)
 function dolifarmChainPhases($db, $user, $langs, $socid, $sales)
 {
 	$p = $db->prefix();
-	$in = (string) ((int) $socid);
+	// One farm, or all the farms of the portfolio (phase G6)
+	$socids = array_values(array_filter(array_map('intval', (array) $socid)));
+	$socid = (count($socids) == 1 ? $socids[0] : 0);
+	$in = dolifarmAreaIn($db, $socids);
 	$year = (int) dol_print_date(dol_now(), '%Y');
 	$yearstart = "'".$db->idate(dol_mktime(0, 0, 0, 1, 1, $year))."'";
-	$warehouses = dolifarmDashboardWarehouses($db, array($socid));
+	$warehouses = dolifarmDashboardWarehouses($db, $socids);
 	$whsql = function ($field) use ($warehouses) {
 		return ($warehouses === null ? '' : (empty($warehouses) ? ' AND 1 = 0' : ' AND '.$field.' IN ('.implode(',', array_map('intval', $warehouses)).')'));
 	};
@@ -83,20 +86,20 @@ function dolifarmChainPhases($db, $user, $langs, $socid, $sales)
 
 	// 1. Field: production plans in progress
 	if ($trace && $user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
-		$obj = dolifarmAreaRow($db, "SELECT COUNT(t.rowid) as nb FROM ".$p."dolitrace_cropplan as t WHERE t.fk_soc = ".$in." AND t.entity IN (".getEntity('dolitracecropplan').") AND t.status = 1");
-		$phase('field', $langs->trans('ChainField'), 'fa-seedling', (int) ($obj->nb ?? 0), array(array($langs->trans('ChainPlansInProgress'), '')), dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1).'?search_fk_soc='.$in.'&search_status=1');
+		$obj = dolifarmAreaRow($db, "SELECT COUNT(t.rowid) as nb FROM ".$p."dolitrace_cropplan as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracecropplan').") AND t.status = 1");
+		$phase('field', $langs->trans('ChainField'), 'fa-seedling', (int) ($obj->nb ?? 0), array(array($langs->trans('ChainPlansInProgress'), '')), dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1).'?'.($socid ? 'search_fk_soc='.$socid.'&' : '').'search_status=1');
 	}
 
 	// 2. Harvest: harvests of the year, lots of harvest in stock
 	if ($trace && $user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
-		$obj = dolifarmAreaRow($db, "SELECT COUNT(h.rowid) as nb FROM ".$p."dolitrace_harvest as h INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = h.fk_cropplan WHERE c.fk_soc = ".$in." AND h.entity IN (".getEntity('dolitraceharvest').") AND h.status = 1 AND h.date_harvest >= ".$yearstart);
+		$obj = dolifarmAreaRow($db, "SELECT COUNT(h.rowid) as nb FROM ".$p."dolitrace_harvest as h INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = h.fk_cropplan WHERE c.fk_soc IN (".$in.") AND h.entity IN (".getEntity('dolitraceharvest').") AND h.status = 1 AND h.date_harvest >= ".$yearstart);
 		$lines = array(array($langs->trans('ChainHarvestsOfYear', $year), ''));
 		if (isModEnabled('productbatch') && isModEnabled('stock') && $user->hasRight('stock', 'lire')) {
 			$sql = "SELECT COUNT(DISTINCT pb.rowid) as nb FROM ".$p."product_batch as pb";
 			$sql .= " INNER JOIN ".$p."product_stock as ps ON ps.rowid = pb.fk_product_stock";
 			$sql .= " INNER JOIN ".$p."dolitrace_harvest as h ON h.fk_product_out = ps.fk_product AND (pb.batch = h.batch_number OR pb.batch LIKE CONCAT(h.batch_number, '-%'))";
 			$sql .= " INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = h.fk_cropplan";
-			$sql .= " WHERE c.fk_soc = ".$in." AND h.status = 1 AND h.batch_number <> '' AND pb.qty > 0".$whsql('ps.fk_entrepot');
+			$sql .= " WHERE c.fk_soc IN (".$in.") AND h.status = 1 AND h.batch_number <> '' AND pb.qty > 0".$whsql('ps.fk_entrepot');
 			$lots = dolifarmAreaRow($db, $sql);
 			$lines[] = array($langs->trans('ChainHarvestLotsInStock', (int) ($lots->nb ?? 0)), '');
 		}
@@ -105,7 +108,7 @@ function dolifarmChainPhases($db, $user, $langs, $socid, $sales)
 
 	// 3. Processing: manufacturing orders, only with the module MRP
 	if (isModEnabled('mrp') && $user->hasRight('mrp', 'read')) {
-		$filter = dolifarmChainMoFilter($db, array($socid), $warehouses);
+		$filter = dolifarmChainMoFilter($db, $socids, $warehouses);
 		$sql = "SELECT SUM(CASE WHEN m.status = 1 THEN 1 ELSE 0 END) as toproduce, SUM(CASE WHEN m.status = 2 THEN 1 ELSE 0 END) as inprogress,";
 		$sql .= " SUM(CASE WHEN m.status = 3 AND m.tms >= ".$yearstart." THEN 1 ELSE 0 END) as produced";
 		$sql .= " FROM ".$p."mrp_mo as m WHERE m.entity IN (".getEntity('mo').")".$filter;
@@ -130,7 +133,7 @@ function dolifarmChainPhases($db, $user, $langs, $socid, $sales)
 			$finished = (int) ($obj->nb ?? 0);
 			$lines[] = array($langs->trans('ChainFinishedInStock', $finished), '');
 		}
-		$alerts = dolifarmDashboardStockAlerts($db, $user, array($socid), 0);
+		$alerts = dolifarmDashboardStockAlerts($db, $user, $socids, 0);
 		$lines[] = array($langs->trans('ChainUnderAlert', (int) $alerts['total']), ($alerts['total'] ? DOL_URL_ROOT.'/product/reassort.php?search_toolowstock=1' : ''));
 		$phase('stock', $langs->trans('ChainStock'), 'fa-warehouse', $finished, $lines, DOL_URL_ROOT.'/product/reassort.php', ($alerts['total'] ? 'warning' : 'ok'));
 	}
@@ -159,15 +162,16 @@ function dolifarmChainPhases($db, $user, $langs, $socid, $sales)
  * @param	array<int,array<string,mixed>>	$phases		Result of dolifarmChainPhases()
  * @param	Translate						$langs		Languages
  * @param	?User							$user		User (search of the traceability when allowed)
+ * @param	string							$title		Title, the default "Supply chain" when empty
  * @return	string
  */
-function dolifarmChainHtml(array $phases, $langs, $user = null)
+function dolifarmChainHtml(array $phases, $langs, $user = null, $title = '')
 {
 	if (count($phases) < 2) {
 		return '';
 	}
 	$out = '<div class="dolifarm-dash-section dolifarm-chain-band dolifarm-dash-card">';
-	$out .= '<div class="dolifarm-chain-head"><span class="dolifarm-chain-heading">'.img_picto('', 'fa-stream', 'class="pictofixedwidth"').$langs->trans('ChainTitle').'</span>';
+	$out .= '<div class="dolifarm-chain-head"><span class="dolifarm-chain-heading">'.img_picto('', 'fa-stream', 'class="pictofixedwidth"').($title !== '' ? dol_escape_htmltag($title) : $langs->trans('ChainTitle')).'</span>';
 	// Search of the traceability (doliTrace): lot, code or reference, on the page of the traceability
 	if ($user && isModEnabled('dolitrace') && $user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
 		$out .= '<form class="dolifarm-chain-trace" method="GET" action="'.dol_escape_htmltag(dol_buildpath('/dolitrace/dolitrace_trace.php', 1)).'" role="search">';
