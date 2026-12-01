@@ -117,7 +117,7 @@ function dolifarmAreaIn($db, array $socids)
 }
 
 /**
- * Situation of the three areas of the work
+ * Situation of the areas of the work: farm dossier, field notebook, field data, organic registers, production plans
  *
  * Each area has 'title', 'icon', 'url', 'state' (done, warn, todo, na), 'facts' (texts), 'config' (setup to complete)
  * and 'work' (things to do), as lists of array(text, url, label of the link).
@@ -127,11 +127,11 @@ function dolifarmAreaIn($db, array $socids)
  * @param	Translate	$langs		Languages
  * @param	int[]		$socids		Farms of the scope
  * @param	bool		$withsetup	True to add the required steps of "Help me" still to do (not for one row of the farms)
- * @return	array<string,array<string,mixed>>	Keys dossier, notebook, field
+ * @return	array<string,array<string,mixed>>	Keys dossier, notebook, field, bio, plans (order of the audit 01 of the dashboard)
  */
 function dolifarmAreaSituation($db, $user, $langs, array $socids, $withsetup = true)
 {
-	$langs->loadLangs(array('dolifarm@dolifarm'));
+	$langs->loadLangs(isModEnabled('dolitrace') ? array('dolifarm@dolifarm', 'dolitrace@dolitrace') : array('dolifarm@dolifarm'));
 	$p = $db->prefix();
 	$year = (int) dol_print_date(dol_now(), '%Y');
 	$in = dolifarmAreaIn($db, $socids);
@@ -195,41 +195,81 @@ function dolifarmAreaSituation($db, $user, $langs, array $socids, $withsetup = t
 	$area['state'] = (empty($socids) || $withdossier == 0 ? 'todo' : (empty($area['config']) ? 'done' : 'warn'));
 	$areas['dossier'] = $area;
 
-	// Field notebook
+	// Field notebook: operations, register of the treatments, harvests of the year and their drafts
 	$area = array(
 		'title' => $langs->trans('AreaNotebook'), 'icon' => dolifarm_get_fa_icon('dolitrace'),
 		'url' => dol_buildpath('/dolitrace/dolitraceindex.php', 1), 'facts' => array(), 'config' => array(), 'work' => array(), 'state' => 'na',
 	);
+	$plansarea = array(
+		'title' => $langs->trans('AreaPlansArea'), 'icon' => dolifarm_get_fa_icon('cropplan'),
+		'url' => dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1).'?mainmenu=dolifarm'.(count($socids) == 1 ? '&search_fk_soc='.((int) reset($socids)) : ''),
+		'facts' => array(), 'config' => array(), 'work' => array(), 'state' => 'na',
+	);
+	$yearstart = "'".$db->idate(dol_mktime(0, 0, 0, 1, 1, $year))."'";
 	if (!isModEnabled('dolitrace')) {
 		$area['facts'][] = $langs->trans('AreaModuleOff', 'doliTrace');
 		$area['url'] = '';
-	} elseif (!$user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
-		$area['facts'][] = $langs->trans('AreaNoPermission');
+		$plansarea['facts'][] = $langs->trans('AreaModuleOff', 'doliTrace');
+		$plansarea['url'] = '';
 	} else {
-		$area['config'] = $setup['notebook'];
-		$plans = array(0 => 0, 1 => 0, 2 => 0);
-		$sql = "SELECT t.status, COUNT(t.rowid) as nb FROM ".$p."dolitrace_cropplan as t";
-		$sql .= " WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracecropplan').") AND t.season = ".$year." GROUP BY t.status";
-		foreach (dolifarmAreaRows($db, $sql) as $row) {
-			$plans[(int) $row->status] = (int) $row->nb;
+		// Production plans of the year
+		if (!$user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
+			$plansarea['facts'][] = $langs->trans('AreaNoPermission');
+			$plansarea['url'] = '';
+		} else {
+			$plansarea['config'] = $setup['notebook'];
+			$plans = array(0 => 0, 1 => 0, 2 => 0);
+			$sql = "SELECT t.status, COUNT(t.rowid) as nb FROM ".$p."dolitrace_cropplan as t";
+			$sql .= " WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracecropplan').") AND t.season = ".$year." GROUP BY t.status";
+			foreach (dolifarmAreaRows($db, $sql) as $row) {
+				$plans[(int) $row->status] = (int) $row->nb;
+			}
+			$obj = dolifarmAreaRow($db, "SELECT COUNT(DISTINCT t.fk_soc) as farms FROM ".$p."dolitrace_cropplan as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracecropplan').") AND t.season = ".$year." AND t.status IN (0, 1, 2)");
+			$farmswithplans = $obj ? (int) $obj->farms : 0;
+			$plansarea['facts'][] = $langs->trans('AreaPlans', $year, $plans[0], $plans[1], $plans[2]);
+			$listurl = $plansarea['url'];
+			if ($withdossier > $farmswithplans) {
+				$plansarea['work'][] = array(count($socids) == 1 ? $langs->trans('AreaNoPlans', $year) : $langs->trans('AreaFarmsWithoutPlans', $year, $withdossier - $farmswithplans), $listurl, $langs->trans(count($socids) == 1 ? 'AreaCreatePlans' : 'AreaSee'));
+			}
+			if ($plans[0] > 0) {
+				$plansarea['work'][] = array($langs->trans('AreaDraftPlans', $plans[0]), $listurl.'&search_status=0', $langs->trans('AreaStart'));
+			}
+			$plansarea['state'] = ($plans[0] + $plans[1] + $plans[2] == 0 ? 'todo' : (empty($plansarea['config']) && empty($plansarea['work']) ? 'done' : 'warn'));
 		}
-		$obj = dolifarmAreaRow($db, "SELECT COUNT(DISTINCT t.fk_soc) as farms FROM ".$p."dolitrace_cropplan as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracecropplan').") AND t.season = ".$year." AND t.status IN (0, 1, 2)");
-		$farmswithplans = $obj ? (int) $obj->farms : 0;
-		$area['facts'][] = $langs->trans('AreaPlans', $year, $plans[0], $plans[1], $plans[2]);
-		$listurl = dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1).'?mainmenu=dolifarm'.(count($socids) == 1 ? '&search_fk_soc='.((int) reset($socids)) : '');
-		if ($withdossier > $farmswithplans) {
-			$area['work'][] = array(count($socids) == 1 ? $langs->trans('AreaNoPlans', $year) : $langs->trans('AreaFarmsWithoutPlans', $year, $withdossier - $farmswithplans), $listurl, $langs->trans(count($socids) == 1 ? 'AreaCreatePlans' : 'AreaSee'));
-		}
-		if ($plans[0] > 0) {
-			$area['work'][] = array($langs->trans('AreaDraftPlans', $plans[0]), $listurl.'&search_status=0', $langs->trans('AreaStart'));
-		}
-		if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
-			$obj = dolifarmAreaRow($db, "SELECT COUNT(t.rowid) as nb FROM ".$p."dolitrace_treatment as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracetreatment').") AND t.status = 0");
-			if ($obj && (int) $obj->nb > 0) {
-				$area['work'][] = array($langs->trans('AreaDraftTreatments', (int) $obj->nb), dol_buildpath('/dolitrace/dolitracetreatment_list.php', 1).'?mainmenu=dolifarm&search_status=0'.(count($socids) == 1 ? '&search_fk_soc='.((int) reset($socids)) : ''), $langs->trans('AreaValidate'));
+
+		// Records of the year and drafts to complete
+		$counts = array();
+		$readany = false;
+		if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
+			$readany = true;
+			$obj = dolifarmAreaRow($db, "SELECT COUNT(o.rowid) as nb, SUM(CASE WHEN o.status = 0 THEN 1 ELSE 0 END) as draft FROM ".$p."dolitrace_operation as o INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = o.fk_cropplan WHERE c.fk_soc IN (".$in.") AND o.entity IN (".getEntity('dolitraceoperation').") AND (o.date_op >= ".$yearstart." OR o.status = 0)");
+			$counts[] = $langs->trans('AreaNbOperations', (int) ($obj->nb ?? 0));
+			if ((int) ($obj->draft ?? 0) > 0) {
+				$area['work'][] = array($langs->trans('AreaDraftOperations', (int) $obj->draft), dol_buildpath('/dolitrace/dolitraceoperation_list.php', 1).'?mainmenu=dolifarm&search_status=0', $langs->trans('AreaComplete'));
 			}
 		}
-		$area['state'] = ($plans[0] + $plans[1] + $plans[2] == 0 ? 'todo' : (empty($area['config']) && empty($area['work']) ? 'done' : 'warn'));
+		if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
+			$readany = true;
+			$obj = dolifarmAreaRow($db, "SELECT COUNT(t.rowid) as nb, SUM(CASE WHEN t.status = 0 THEN 1 ELSE 0 END) as draft FROM ".$p."dolitrace_treatment as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracetreatment').") AND t.status <> 9 AND (t.date_start >= ".$yearstart." OR t.status = 0)");
+			$counts[] = $langs->trans('AreaNbTreatments', (int) ($obj->nb ?? 0));
+			if ((int) ($obj->draft ?? 0) > 0) {
+				$area['work'][] = array($langs->trans('AreaDraftTreatments', (int) $obj->draft), dol_buildpath('/dolitrace/dolitracetreatment_list.php', 1).'?mainmenu=dolifarm&search_status=0'.(count($socids) == 1 ? '&search_fk_soc='.((int) reset($socids)) : ''), $langs->trans('AreaValidate'));
+			}
+		}
+		if ($user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
+			$readany = true;
+			$obj = dolifarmAreaRow($db, "SELECT COUNT(h.rowid) as nb, SUM(CASE WHEN h.status = 0 THEN 1 ELSE 0 END) as draft FROM ".$p."dolitrace_harvest as h INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = h.fk_cropplan WHERE c.fk_soc IN (".$in.") AND h.entity IN (".getEntity('dolitraceharvest').") AND (h.date_harvest >= ".$yearstart." OR h.status = 0)");
+			$counts[] = $langs->trans('AreaNbHarvests', (int) ($obj->nb ?? 0));
+			if ((int) ($obj->draft ?? 0) > 0) {
+				$area['work'][] = array($langs->trans('AreaDraftHarvests', (int) $obj->draft), dol_buildpath('/dolitrace/dolitraceharvest_list.php', 1).'?mainmenu=dolifarm&search_status=0', $langs->trans('AreaComplete'));
+			}
+		}
+		if (!$readany) {
+			$area['facts'][] = $langs->trans('AreaNoPermission');
+		} else {
+			$area['facts'][] = $year.': '.implode(', ', $counts);
+			$area['state'] = (empty($area['work']) ? 'done' : 'warn');
+		}
 	}
 	$areas['notebook'] = $area;
 
@@ -260,6 +300,77 @@ function dolifarmAreaSituation($db, $user, $langs, array $socids, $withsetup = t
 		$area['state'] = ($linked == 0 ? 'todo' : (empty($area['config']) ? 'done' : 'warn'));
 	}
 	$areas['field'] = $area;
+
+	// Organic registers: certificate of the farm, plots organic or in conversion, inspections of the control body
+	$area = array(
+		'title' => $langs->trans('AreaBio'), 'icon' => 'fa-leaf',
+		'url' => (isModEnabled('dolitrace') ? dol_buildpath('/dolitrace/dolitrace_bioregister.php', 1).(count($socids) == 1 ? '?socid='.((int) reset($socids)) : '') : ''),
+		'facts' => array(), 'config' => array(), 'work' => array(), 'state' => 'na',
+	);
+	$obj = dolifarmAreaRow($db, "SELECT COUNT(t.rowid) as nb FROM ".$p."dolifarm_plot as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolifarmplot').") AND t.status IN (0, 1) AND t.fk_status_bio IS NOT NULL AND t.fk_status_bio <> '' AND t.fk_status_bio <> 'CONV'");
+	$bioplots = $obj ? (int) $obj->nb : 0;
+	$certs = array();
+	$sql = "SELECT x.fk_object, x.dolifarm_bio_cert as cert, x.dolifarm_bio_cert_end as dateend FROM ".$p."societe_extrafields as x";
+	$sql .= " WHERE x.fk_object IN (".$in.") AND ((x.dolifarm_bio_cert IS NOT NULL AND x.dolifarm_bio_cert <> '') OR x.dolifarm_bio_cert_end IS NOT NULL)";
+	$resql = $db->query($sql);
+	if ($resql) {
+		while ($row = $db->fetch_object($resql)) {
+			$certs[(int) $row->fk_object] = array('cert' => (string) $row->cert, 'end' => $db->jdate($row->dateend));
+		}
+		$db->free($resql);
+	}
+	if ($bioplots == 0 && empty($certs)) {
+		$area['facts'][] = $langs->trans(count($socids) == 1 ? 'AreaBioNone' : 'AreaBioNoneFarms');
+		$area['url'] = '';
+	} else {
+		$area['facts'][] = $langs->trans('AreaBioPlots', $bioplots);
+		$state = 'done';
+		if (count($socids) == 1) {
+			$cert = reset($certs);
+			if (empty($cert) || $cert['cert'] === '') {
+				$area['config'][] = array($langs->trans('AreaBioNoCert'), DOL_URL_ROOT.'/societe/card.php?socid='.((int) reset($socids)).'&action=edit', $langs->trans('AreaComplete'));
+				$state = 'warn';
+			} else {
+				$area['facts'][] = $langs->trans('AreaBioCert', $cert['cert'], $cert['end'] ? dol_print_date($cert['end'], 'day') : '-');
+				if ($cert['end'] && $cert['end'] < dol_now()) {
+					$state = 'todo';	// The expiry date is also in the list of what needs attention
+				}
+			}
+		} else {
+			$area['facts'][] = $langs->trans('AreaBioCertFarms', count($certs));
+		}
+		// Inspections of the control body: open ones to close, non-conformities of the last 12 months
+		if (isModEnabled('dolitrace') && $user->hasRight('dolitrace', 'dolitracebioinspection', 'read')) {
+			$sql = "SELECT i.rowid, i.ref, i.date_inspection, i.status, i.outcome FROM ".$p."dolitrace_bioinspection as i";
+			$sql .= " WHERE i.fk_soc IN (".$in.") AND i.entity IN (".getEntity('dolitracebioinspection').")";
+			$sql .= " ORDER BY i.date_inspection DESC";
+			$last = null;
+			$limit = dol_time_plus_duree(dol_now(), -1, 'y');
+			foreach (dolifarmAreaRows($db, $sql) as $row) {
+				$date = $db->jdate($row->date_inspection);
+				$url = dol_buildpath('/dolitrace/dolitracebioinspection_card.php', 1).'?id='.((int) $row->rowid);
+				if ($last === null) {
+					$last = $row;
+				}
+				if ((int) $row->status == 0) {
+					$area['work'][] = array($langs->trans('AreaBioOpenInspection', $row->ref, dol_print_date($date, 'day')), $url, $langs->trans('AreaComplete'));
+				} elseif ($row->outcome == 'NONCONFORM' && $date >= $limit) {
+					$area['work'][] = array($langs->trans('AreaBioNonConform', $row->ref, dol_print_date($date, 'day')), $url, $langs->trans('AreaSee'));
+				}
+			}
+			if ($last && count($socids) == 1) {
+				$area['facts'][] = $langs->trans('AreaBioLastInspection', dol_print_date($db->jdate($last->date_inspection), 'day'), $langs->trans('BioInspectionOutcome'.($last->outcome ?: 'PENDING')));
+			} elseif (count($socids) == 1) {
+				$area['facts'][] = $langs->trans('AreaBioNoInspection');
+			}
+			if (!empty($area['work']) && $state == 'done') {
+				$state = 'warn';
+			}
+		}
+		$area['state'] = $state;
+	}
+	$areas['bio'] = $area;
+	$areas['plans'] = $plansarea;
 
 	return $areas;
 }
@@ -621,21 +732,44 @@ function dolifarmAreaItemHtml($item)
  */
 function dolifarmAreaSituationHtml($areas, $title, $langs)
 {
-	$out = dolifarmAreaBoxStart(dol_escape_htmltag($title), 'fa-tasks', count($areas));
-	$out .= '<tr class="nohover">';
+	$overall = dolifarmAreaOverallState($areas);
+	$out = dolifarmAreaBoxStart(dol_escape_htmltag($title).' <span class="dolifarm-area-overall">'.$langs->trans('AreaOverall').': '.dolifarmAreaBadge($overall, $langs).'</span>', 'fa-tasks', 1);
+	$out .= '<tr class="nohover"><td><div class="dolifarm-area-grid">';
 	$n = 0;
 	foreach ($areas as $area) {
 		$n++;
-		$out .= '<td class="tdtop dolifarm-area-cell'.($area['state'] == 'na' ? ' opacitymedium' : '').'">';
+		$out .= '<div class="dolifarm-area-cell dolifarm-area-'.$area['state'].($area['state'] == 'na' ? ' opacitymedium' : '').'">';
 		$name = img_picto('', $area['icon'], 'class="pictofixedwidth"').$n.'. '.dol_escape_htmltag($area['title']);
-		$out .= '<div class="dolifarm-area-title">'.($area['url'] ? '<a href="'.dol_escape_htmltag($area['url']).'">'.$name.'</a>' : $name).' '.dolifarmAreaBadge($area['state'], $langs).'</div>';
+		$out .= '<div class="dolifarm-area-title">'.($area['url'] ? '<a href="'.dol_escape_htmltag($area['url']).'">'.$name.'</a>' : $name).'</div>';
+		$out .= '<div class="dolifarm-area-badge">'.dolifarmAreaBadge($area['state'], $langs).'</div>';
 		foreach ($area['facts'] as $fact) {
-			$out .= '<div class="opacitymedium">'.dol_escape_htmltag($fact).'</div>';
+			$out .= '<div class="opacitymedium small">'.dol_escape_htmltag($fact).'</div>';
 		}
-		$out .= '</td>';
+		$out .= '</div>';
 	}
-	$out .= '</tr>'.dolifarmAreaBoxEnd();
+	$out .= '</div></td></tr>'.dolifarmAreaBoxEnd();
+	$out .= '<style>.dolifarm-area-grid { display: flex; flex-wrap: wrap; gap: 8px; } .dolifarm-area-cell { flex: 1 1 170px; padding: 6px 8px; border-left: 4px solid #bbb; }';
+	$out .= ' .dolifarm-area-done { border-left-color: #2e7d32; } .dolifarm-area-warn { border-left-color: #ef6c00; } .dolifarm-area-todo { border-left-color: #c62828; }';
+	$out .= ' .dolifarm-area-title { font-weight: bold; } .dolifarm-area-badge { margin: 2px 0 4px 0; } .dolifarm-area-overall { font-weight: normal; margin-left: 10px; }</style>';
 	return $out;
+}
+
+/**
+ * Overall state of the situation: the worst state of the areas in use
+ *
+ * @param	array<string,array<string,mixed>>	$areas	Result of dolifarmAreaSituation()
+ * @return	string									todo, warn, done or na
+ */
+function dolifarmAreaOverallState($areas)
+{
+	$rank = array('na' => 0, 'done' => 1, 'warn' => 2, 'todo' => 3);
+	$overall = 'na';
+	foreach ($areas as $area) {
+		if (($rank[$area['state']] ?? 0) > $rank[$overall]) {
+			$overall = $area['state'];
+		}
+	}
+	return $overall;
 }
 
 /**
@@ -727,8 +861,13 @@ function dolifarmAreaActivityHtml($activity, $work, $langs)
  */
 function dolifarmAreaFarmsHtml($rows, $baseurl, $langs)
 {
-	$out = dolifarmAreaBoxStart($langs->trans('AreaBoxFarms').' ('.count($rows).')', 'company', 6);
-	$out .= '<tr class="liste_titre"><td>'.$langs->trans('ThirdParty').'</td><td>'.$langs->trans('DoliFarmFarmDossierMenu').'</td><td>'.$langs->trans('AreaNotebook').'</td><td>'.$langs->trans('AreaField').'</td>';
+	$first = reset($rows);
+	$titles = ($first ? array_column($first['situation'], 'title') : array());
+	$out = dolifarmAreaBoxStart($langs->trans('AreaBoxFarms').' ('.count($rows).')', 'company', 3 + count($titles));
+	$out .= '<tr class="liste_titre"><td>'.$langs->trans('ThirdParty').'</td>';
+	foreach ($titles as $areatitle) {
+		$out .= '<td class="tdoverflowmax100" title="'.dol_escape_htmltag($areatitle).'">'.dol_escape_htmltag($areatitle).'</td>';
+	}
 	$out .= '<td class="right">'.$langs->trans('AreaBoxAlerts').'</td><td class="right">'.$langs->trans('AreaExpiries').'</td></tr>';
 	foreach ($rows as $row) {
 		$out .= '<tr class="oddeven"><td class="tdoverflowmax200"><a href="'.dol_escape_htmltag($baseurl.(str_contains($baseurl, '?') ? '&' : '?').'socid='.((int) $row['socid'])).'" title="'.dol_escape_htmltag($langs->trans('AreaSeeFarm')).'">'.img_picto('', 'company', 'class="pictofixedwidth"').dol_escape_htmltag($row['name']).'</a></td>';

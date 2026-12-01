@@ -118,34 +118,21 @@ if (empty($farms) && !$sale) {
 
 if ($canread && !empty($farms)) {
 	$areas = dolifarmAreaSituation($db, $user, $langs, $scope);
-	include_once dol_buildpath('/dolifarm/core/boxes/dolifarm_Expiry.php', 0);
-	$expirybox = new dolifarm_Expiry($db, '');
-	if ($socid > 0) {
-		$expirybox->filters = array('fk_soc' => $socid);
-	}
+	$scopefarms = ($socid > 0 ? array($socid => $farms[$socid]) : $farms);
 
-	// 1. What needs attention today (portfolio: the farms to check first)
-	print dolifarmDashboardSection($langs->trans('DashSectionAttention'), 'fa-exclamation-triangle');
+	// 1. What needs attention today: expiry dates, anomalies, drafts, things to do (portfolio: the farms to check first)
 	if ($portfolio) {
 		print dolifarmAreaFarmsHtml(dolifarmAreaFarmRows($db, $user, $langs, $farms), $baseurl, $langs);
 	}
-	print '<div class="fichecenter"><div class="fichehalfleft">';
-	print dolifarmAreaAlertsHtml(dolifarmAreaAlerts($db, $user, $langs, $scope), $langs);
-	print dolifarmAreaConfigHtml($areas, $langs);
-	print '</div><div class="fichehalfright">';
-	$expirybox->loadBox(10);
-	$expirybox->showBox();
-	print '</div></div>';
-	print '<div class="clearboth"></div>';
+	print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs, $portfolio ? 10 : 8);
 
-	// 2. Situation of the farm, or of the portfolio
-	print dolifarmDashboardSection($langs->trans($portfolio ? 'DashSectionPortfolio' : 'DashSectionFarm'), 'fa-tasks');
-	print dolifarmAreaSituationHtml($areas, ($socid > 0 ? $farms[$socid] : $langs->trans('AreaBoxTitleFarms').' ('.count($farms).')'), $langs);
+	// 2. Situation of the farm, or of the portfolio, with the overall state
+	print dolifarmAreaSituationHtml($areas, $langs->trans($portfolio ? 'DashSectionPortfolio' : 'DashSectionFarm').($socid > 0 ? ': '.$farms[$socid] : ' ('.count($farms).')'), $langs);
 
 	// 3. Supporting information: activity of the campaign, production plans
 	print dolifarmDashboardSection($langs->trans('DashSectionSupport'), 'fa-info-circle');
 	print '<div class="fichecenter"><div class="fichehalfleft">';
-	print dolifarmAreaActivityHtml(dolifarmAreaActivity($db, $user, $langs, $scope), $areas['notebook']['work'], $langs);
+	print dolifarmAreaActivityHtml(dolifarmAreaActivity($db, $user, $langs, $scope), array(), $langs);
 	print '</div><div class="fichehalfright">';
 	if (isModEnabled('dolitrace')) {
 		foreach (array('dolifarm_CropPlansMonitoring', 'dolifarmwidgettopplannedproducts') as $class) {

@@ -14,6 +14,12 @@ Audit 01 della dashboard, fase 2: profilo e struttura (DASH-01).
 - **Portafoglio**: in PROFESSIONAL le aziende da controllare, le più gravi per prime, sono in cima; aprendo un'azienda si vede la sua dashboard con "Torna al portafoglio", che ritrova i filtri.
 - **Pagina dopo l'accesso**: il valore predefinito diventa "Aiutami finché la configurazione non è completa, poi Area doliFarm" (prima "Aiutami"); un valore vuoto o non valido vale come predefinito. Una scelta salvata dall'amministratore non cambia.
 
+Audit 01 della dashboard, fase 3: "Richiede attenzione" e situazione in prima schermata (DASH-02, DASH-03).
+
+- **Richiede attenzione**: un unico elenco in cima, le cose più gravi per prime: scadenze superate o vicine (con il link all'oggetto), anomalie (prodotti revocati in magazzino, scarichi da regolarizzare, bozze del registro oltre i 30 giorni, stazioni meteo), trattamenti convalidati negli ultimi 60 giorni con avvisi (dose, intervallo di sicurezza, patentino...; solo nella vista di un'azienda), bozze di operazioni, trattamenti, raccolte e piani, ispezioni bio da chiudere o con non conformità, configurazione da completare. Si vedono le prime 8 righe (10 nel portafoglio), le altre con "Mostra tutte". Senza nulla: "Niente da fare oggi".
+- **Situazione dell'azienda**: cinque voci come nell'audit (Fascicolo aziendale, Quaderno di campagna, Dati di campo, Registri BIO, Piani di produzione) con il semaforo di ciascuna e lo **stato generale**; i riquadri vanno a capo sul telefono. Nuova voce Registri BIO: appezzamenti biologici o in conversione, certificato e scadenza, ultima ispezione e suo esito. Il quaderno conta operazioni, trattamenti e raccolte dell'anno e le loro bozze.
+- **Portafoglio**: la tabella delle aziende ha una colonna per ognuna delle cinque voci.
+
 ## 1.8.0 (2026-12-01)
 
 Ricerca automatica del poligono degli appezzamenti nel catasto (richiesta del 30/11/2026). Dopo l'aggiornamento **riattivare doliFarm** (nuova tabella dei fogli, nuove colonne, nuovo lavoro pianificato).
