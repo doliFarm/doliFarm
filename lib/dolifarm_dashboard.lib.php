@@ -215,7 +215,7 @@ function dolifarmDashboardThemeCss()
 	if (!$mode) {
 		return '';
 	}
-	$vars = '.dolifarm-dash { --dfd-ok: #8fd19e; --dfd-ok-bg: rgba(46, 125, 50, 0.25); --dfd-warn: #f5b971; --dfd-warn-bg: rgba(194, 104, 12, 0.25);'
+	$vars = '.dolifarm-dash, .dolifarm-wg { --dfd-ok: #8fd19e; --dfd-ok-bg: rgba(46, 125, 50, 0.25); --dfd-warn: #f5b971; --dfd-warn-bg: rgba(194, 104, 12, 0.25);'
 		.' --dfd-err: #f19a92; --dfd-err-bg: rgba(180, 35, 24, 0.25); --dfd-info: #93bdf0; --dfd-info-bg: rgba(29, 95, 168, 0.25);'
 		.' --dfd-na: #c3cad3; --dfd-na-bg: rgba(154, 165, 177, 0.2); --dfd-dot-ok: #4caf50; --dfd-dot-warn: #f0912c; --dfd-dot-err: #e5534b; --dfd-dot-info: #4390dc; }';
 	return '<style>'.($mode == 2 ? $vars : '@media (prefers-color-scheme: dark) { '.$vars.' }').'</style>';
@@ -232,6 +232,89 @@ function dolifarmDashboardRememberPortfolio(array $params)
 	$_SESSION['dolifarm_portfolio_params'] = array_filter($params, function ($v) {
 		return $v !== '' && $v !== 0 && $v !== null;
 	});
+}
+
+/**
+ * Remember the order of the farms of the list of the portfolio (filters and state applied), for the arrows of the
+ * dashboard of a farm (phase G5)
+ *
+ * @param	int[]	$socids		Farms in the order of the list
+ * @param	bool	$filtered	A filter of the list is active
+ * @return	void
+ */
+function dolifarmDashboardRememberPortfolioOrder(array $socids, $filtered)
+{
+	$_SESSION['dolifarm_portfolio_order'] = array('ids' => array_values(array_map('intval', $socids)), 'filtered' => (bool) $filtered);
+}
+
+/**
+ * Order of the farms for the navigation: the list of the portfolio remembered, when it has the farm; else all the
+ * farms in the order of their name
+ *
+ * @param	array<int,string>	$farms	Farms the user can see: id => name
+ * @param	int					$socid	Farm shown
+ * @return	array{ids:int[],mode:string}	mode: filtered, portfolio or all
+ */
+function dolifarmDashboardFarmOrder(array $farms, $socid)
+{
+	$saved = (isset($_SESSION['dolifarm_portfolio_order']) && is_array($_SESSION['dolifarm_portfolio_order']) ? $_SESSION['dolifarm_portfolio_order'] : array());
+	$ids = array_values(array_filter(array_map('intval', $saved['ids'] ?? array()), function ($id) use ($farms) {
+		return isset($farms[$id]);
+	}));
+	if (in_array((int) $socid, $ids, true)) {
+		return array('ids' => $ids, 'mode' => (!empty($saved['filtered']) ? 'filtered' : 'portfolio'));
+	}
+	$all = $farms;
+	natcasesort($all);
+	return array('ids' => array_map('intval', array_keys($all)), 'mode' => 'all');
+}
+
+/**
+ * Bar of the navigation between the farms (PROFESSIONAL, dashboard of a farm): back to the portfolio, previous and
+ * next farm, choice of the farm with its position, the order used (phase G5)
+ *
+ * @param	array<int,string>	$farms	Farms the user can see: id => name
+ * @param	int					$socid	Farm shown
+ * @param	Translate			$langs	Languages
+ * @return	string
+ */
+function dolifarmDashboardFarmNavHtml(array $farms, $socid, $langs)
+{
+	$order = dolifarmDashboardFarmOrder($farms, $socid);
+	$ids = $order['ids'];
+	$pos = array_search((int) $socid, $ids, true);
+	$n = count($ids);
+	$self = dol_buildpath('/dolifarm/dolifarmindex.php', 1);
+	$url = function ($id) use ($self) {
+		return $self.'?socid='.((int) $id);
+	};
+	$out = '<nav class="dolifarm-farmnav dolifarm-dash-card" aria-label="'.dol_escape_htmltag($langs->trans('DashNavLabel')).'">';
+	$out .= '<a class="dolifarm-farmnav-back" href="'.dol_escape_htmltag(dolifarmDashboardPortfolioUrl()).'">'.img_picto('', 'fa-chevron-left', 'class="pictofixedwidth"').$langs->trans('DashNavPortfolio').'</a>';
+	$out .= '<div class="dolifarm-farmnav-move">';
+	// Previous and next farm of the list (no arrow at the ends)
+	$arrow = function ($index, $picto, $label) use ($ids, $url, $langs) {
+		if ($index === null || !isset($ids[$index])) {
+			return '<span class="dolifarm-farmnav-arrow disabled" aria-hidden="true">'.img_picto('', $picto).'</span>';
+		}
+		return '<a class="dolifarm-farmnav-arrow" href="'.dol_escape_htmltag($url($ids[$index])).'" title="'.dol_escape_htmltag($langs->trans($label)).'" aria-label="'.dol_escape_htmltag($langs->trans($label)).'">'.img_picto('', $picto).'</a>';
+	};
+	$out .= $arrow($pos === false ? null : $pos - 1, 'fa-chevron-left', 'DashNavPrev');
+	$out .= '<form method="GET" action="'.dol_escape_htmltag($self).'" class="dolifarm-farmnav-form">';
+	$out .= '<label for="dolifarm-farmnav-socid" class="hideonsmartphone sr-only">'.$langs->trans('DashNavChoose').'</label>';
+	$out .= '<select name="socid" id="dolifarm-farmnav-socid" class="flat minwidth200 maxwidth300" onchange="this.form.submit()">';
+	foreach ($ids as $i => $id) {
+		$out .= '<option value="'.$id.'"'.($id == $socid ? ' selected' : '').'>'.dol_escape_htmltag($farms[$id]).'</option>';
+	}
+	$out .= '</select>'.ajax_combobox('dolifarm-farmnav-socid');
+	$out .= '<noscript><input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Go')).'"></noscript>';
+	$out .= '</form>';
+	$out .= $arrow($pos === false ? null : $pos + 1, 'fa-chevron-right', 'DashNavNext');
+	$out .= '<span class="dolifarm-farmnav-pos">'.($pos === false ? '' : $langs->trans('DashNavPosition', $pos + 1, $n)).'</span>';
+	$out .= '</div>';
+	$modes = array('filtered' => 'DashNavOrderFiltered', 'portfolio' => 'DashNavOrderPortfolio', 'all' => 'DashNavOrderAll');
+	$out .= '<span class="dolifarm-farmnav-order opacitymedium">'.$langs->trans($modes[$order['mode']]).'</span>';
+	$out .= '</nav>';
+	return $out;
 }
 
 /**
@@ -658,11 +741,11 @@ function dolifarmDashboardStockBusinessHtml($stock, $business, $langs)
  * @param	int[]		$socids	Farms
  * @param	int			$days	Days from today
  * @param	int			$max	Rows to return
- * @return	array{total:int,rows:array<int,array{date:int,type:string,ref:string,label:string,plot:string,url:string,draft:bool,fk_soc:int,icon:string}>}
+ * @return	array{total:int,rows:array<int,array{date:int,type:string,ref:string,label:string,plot:string,url:string,draft:bool,fk_soc:int,icon:string}>,byfarm:array<int,int>}
  */
 function dolifarmDashboardPlanned($db, $user, $langs, array $socids, $days = 7, $max = 6)
 {
-	$res = array('total' => 0, 'rows' => array());
+	$res = array('total' => 0, 'rows' => array(), 'byfarm' => array());
 	if (!isModEnabled('dolitrace') || empty($socids)) {
 		return $res;
 	}
@@ -698,6 +781,9 @@ function dolifarmDashboardPlanned($db, $user, $langs, array $socids, $days = 7, 
 		return $a['date'] <=> $b['date'];
 	});
 	$res['total'] = count($res['rows']);
+	foreach ($res['rows'] as $row) {
+		$res['byfarm'][$row['fk_soc']] = ($res['byfarm'][$row['fk_soc']] ?? 0) + 1;
+	}
 	$res['rows'] = array_slice($res['rows'], 0, $max);
 	return $res;
 }
@@ -794,11 +880,31 @@ function dolifarmDashboardPlansHtml($plans, $socid, $langs)
 /**
  * Sections of the dashboard that a user can hide (audit 01, DASH-11: personalization as an advanced option)
  *
- * @param	Translate	$langs	Languages
+ * Sections of the portfolio have their own codes (prefix "port"): hiding one does not hide it in the dashboard of a farm.
+ *
+ * @param	Translate	$langs		Languages
+ * @param	string		$context	'farm' (dashboard of a farm), 'portfolio' (overview of the farms) or 'all'
  * @return	array<string,string>	Code => label
  */
-function dolifarmDashboardSections($langs)
+function dolifarmDashboardSections($langs, $context = 'farm')
 {
+	if ($context == 'all') {
+		return array_merge(dolifarmDashboardSections($langs, 'farm'), dolifarmDashboardSections($langs, 'portfolio'));
+	}
+	if ($context == 'portfolio') {
+		return array(
+			'portproblems' => $langs->trans('PortProblemsTitle'),
+			'portplanned' => $langs->trans('DashPlannedTitle', 7),
+			'portexpiries' => $langs->trans('PortExpiriesTitle'),
+			'porttech' => $langs->trans('PortTechTitle'),
+			'portchain' => $langs->trans('PortChainTitle'),
+			'portweather' => $langs->trans('DashPartWeather'),
+			'portactivity' => $langs->trans('AreaBoxActivity'),
+			'portstock' => $langs->trans('BoxStockSales'),
+			'portplans' => $langs->trans('AreaPlansArea'),
+			'portexternal' => $langs->trans('AreaBoxExternal'),
+		);
+	}
 	return array(
 		'attention' => $langs->trans('DashSectionAttention'),
 		'situation' => $langs->trans('DashSectionFarm'),
@@ -838,7 +944,7 @@ function dolifarmDashboardSaveHidden($db, $user, array $hidden)
 	global $conf, $langs;
 
 	require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
-	$hidden = array_values(array_intersect(array_keys(dolifarmDashboardSections($langs)), $hidden));
+	$hidden = array_values(array_intersect(array_keys(dolifarmDashboardSections($langs, 'all')), $hidden));
 	return dol_set_user_param($db, $conf, $user, array('DOLIFARM_DASH_HIDDEN' => implode(',', $hidden)));
 }
 
@@ -847,17 +953,20 @@ function dolifarmDashboardSaveHidden($db, $user, array $hidden)
  *
  * @param	string[]	$hidden	Sections hidden now
  * @param	string		$url	Url of the dashboard (with its parameters)
- * @param	Translate	$langs	Languages
+ * @param	Translate	$langs		Languages
+ * @param	string		$context	'farm' or 'portfolio'
  * @return	array{0:string,1:string}	Html of the link, html of the form
  */
-function dolifarmDashboardCustomizeHtml(array $hidden, $url, $langs)
+function dolifarmDashboardCustomizeHtml(array $hidden, $url, $langs, $context = 'farm')
 {
+	$sections = dolifarmDashboardSections($langs, $context);
+	$hidden = array_values(array_intersect($hidden, array_keys($sections)));
 	$link = '<a href="#" class="dolifarm-dash-customize" onclick="jQuery(\'#dolifarm-dash-custom\').toggle(); return false;" title="'.dol_escape_htmltag($langs->trans('DashCustomizeHelp')).'">'.img_picto('', 'fa-sliders-h', 'class="pictofixedwidth"').$langs->trans('DashCustomize').($hidden ? ' ('.count($hidden).')' : '').'</a>';
 	$form = '<div id="dolifarm-dash-custom" class="hideobject"><form method="POST" action="'.dol_escape_htmltag($url).'">';
 	$form .= '<input type="hidden" name="token" value="'.newToken().'"><input type="hidden" name="action" value="savedashsections">';
 	$form .= dolifarmAreaBoxStart($langs->trans('DashCustomizeTitle'), 'fa-sliders-h', 1);
 	$form .= '<tr class="oddeven"><td><span class="opacitymedium">'.$langs->trans('DashCustomizeHelp').'</span><div class="dolifarm-dash-checks">';
-	foreach (dolifarmDashboardSections($langs) as $code => $label) {
+	foreach ($sections as $code => $label) {
 		$form .= '<label class="nowraponall"><input type="checkbox" name="dashshow[]" value="'.$code.'"'.(in_array($code, $hidden) ? '' : ' checked').'> '.dol_escape_htmltag($label).'</label>';
 	}
 	$form .= '</div><div class="center"><input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Save')).'"> ';

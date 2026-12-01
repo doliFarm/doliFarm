@@ -73,7 +73,7 @@ class dolifarm_AreaAlerts extends ModeleBoxes
 		}
 		$i = 0;
 		foreach (array_slice($alerts, 0, $max) as $alert) {
-			$icon = ($alert[0] == 'error' ? img_picto('', 'fa-times-circle', 'class="pictofixedwidth" style="color: #c62828"') : img_picto('', 'fa-exclamation-circle', 'class="pictofixedwidth" style="color: #ef6c00"'));
+			$icon = '<span class="dolifarm-wg"><span class="dolifarm-dash-dot dolifarm-wg-dot '.($alert[0] == 'error' ? 'err' : 'warn').'"></span></span>';
 			$this->info_box_contents[$i][] = array('td' => '', 'text' => $icon.dolifarmAreaItemHtml(array($alert[1], $alert[2], $alert[3])), 'asis' => 1);
 			$i++;
 		}

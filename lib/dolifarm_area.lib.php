@@ -635,12 +635,13 @@ function dolifarmAreaExternal($db, $user, $langs)
  */
 function dolifarmAreaBadge($state, $langs)
 {
-	$badges = array(
-		'done' => array('AreaStateDone', 'status4'), 'warn' => array('AreaStateWarn', 'status1'), 'todo' => array('AreaStateTodo', 'status8'), 'na' => array('AreaStateNa', 'status9'),
-		'ok' => array('AreaExtOk', 'status4'), 'late' => array('AreaExtLate', 'status1'), 'error' => array('AreaExtError', 'status8'), 'off' => array('AreaExtOff', 'status9'),
+	// Dot of the state and its label, as in the dashboard (phase G7): also in the widgets of the Home
+	$states = array(
+		'done' => array('AreaStateDone', 'ok'), 'warn' => array('AreaStateWarn', 'warn'), 'todo' => array('AreaStateTodo', 'err'), 'na' => array('AreaStateNa', 'na'),
+		'ok' => array('AreaExtOk', 'ok'), 'late' => array('AreaExtLate', 'warn'), 'error' => array('AreaExtError', 'err'), 'off' => array('AreaExtOff', 'na'),
 	);
-	$badge = $badges[$state] ?? $badges['na'];
-	return dolGetBadge($langs->trans($badge[0]), '', $badge[1]);
+	$s = $states[$state] ?? $states['na'];
+	return '<span class="dolifarm-wg dolifarm-state"><span class="dolifarm-dash-dot '.$s[1].'"></span>'.$langs->trans($s[0]).'</span>';
 }
 
 /**
