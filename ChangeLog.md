@@ -1,5 +1,11 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.10.1 (2026-12-01)
+
+**Riattivazione necessaria** (scrive le traduzioni nuove).
+
+- **Distinte base in italiano**: il core di Dolibarr 24 ha 16 testi di Distinte base e MRP rimasti in inglese nel file italiano, tra cui il menu "Bills of material", "Latest %s Bills of materials modified" e "MRP Area". Ora sono tradotti ("Distinte base", "Ultime %s distinte base modificate", "Area produzione", ...) con le altre correzioni delle traduzioni (Impostazioni > Traduzioni), dove l'amministratore può cambiarli. Le chiavi già sostituite dall'amministratore non vengono toccate.
+
 ## 1.10.0 (2026-12-01)
 
 Nuova grafica della dashboard, fasi G1–G4 (`docs/piano_dashboard_grafica.md`). Nessuna riattivazione.

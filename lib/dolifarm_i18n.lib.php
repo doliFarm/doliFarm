@@ -59,6 +59,23 @@ function dolifarmTranslationFixes()
 		'CurentlyOpenedTasks' => 'Attività aperte',
 		'WhichIamLinkedTo' => 'a cui sono collegato',
 		'WhichIamLinkedToProject' => 'delle commesse a cui sono collegato',
+		// Bills of materials and manufacturing orders (modules BOM and MRP): keys left in English in the Italian file
+		'MRPArea' => 'Area produzione',
+		'MenuBOM' => 'Distinte base',
+		'LatestBOMModified' => 'Ultime %s distinte base modificate',
+		'BOMsSetup' => 'Impostazioni del modulo Distinte base',
+		'BOMsNumberingModules' => 'Modelli di numerazione delle distinte base',
+		'FreeLegalTextOnBOMs' => 'Testo libero sul documento della distinta base',
+		'WatermarkOnDraftBOMs' => 'Filigrana sulle distinte base in bozza',
+		'ManufacturingEfficiency' => 'Resa di produzione',
+		'DeleteBillOfMaterials' => 'Elimina la distinta base',
+		'ErrorModifyMoDateStart' => 'La data di inizio deve essere precedente alla data di fine attuale. %s',
+		'ErrorObjectMustNotBeFinishedToModifyDateEnd' => 'Per modificare la data di fine, %s non deve essere terminato.',
+		'ErrorObjectMustNotBeFinishedToModifyDateStart' => 'Per modificare la data di inizio, %s non deve essere terminato.',
+		'BOM_SUB_BOM' => 'Usa distinte base secondarie',
+		'UseSearchToSelectBom' => 'Attendere la pressione di un tasto prima di caricare la lista delle distinte base.<br>Migliora le prestazioni con molte distinte base, ma è meno comodo.',
+		'ReInitialize' => 'Reinizializza',
+		'ReInitializeHelp' => 'Reinizializza le righe da consumare e da produrre (se la distinta base è cambiata e la produzione non è iniziata)',
 	);
 }
 
