@@ -1,5 +1,13 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciato
+
+Audit 01 della dashboard, fase 1: lingua e formati (DASH-06). Dopo l'aggiornamento **riattivare doliFarm** (correzioni dei testi di Dolibarr).
+
+- **Date e ore di Dolibarr in italiano**: formato a 24 ore con i due punti e giorno/mese/anno ovunque (prima `11.01`, `11:01` e `10/30/2026 10:55:16 AM` sulla stessa pagina). Correzioni di 18 testi italiani di Dolibarr nella Home ("Imbuto di piombo" diventa "Lista delle opportunità", "Nessun comprare ordine registrato", "which I'm linked to"...). Sono scritte all'attivazione nella funzione standard Impostazioni > Traduzione, modificabili dall'amministratore; le chiavi già sostituite dall'amministratore non vengono toccate. Elenco in `lib/dolifarm_i18n.lib.php`.
+- **Testi di doliFarm**: maiuscole all'italiana in titoli, menu, permessi e colture ("Nuovo fascicolo aziendale", "Grano duro"); "Produzione prevista per prodotto"; "Banche dati esterne"; "processo pianificato" come nel menu di Dolibarr (prima "lavoro pianificato").
+- **Riquadro Banche dati esterne**: date dei codici EPPO in formato italiano; numeri con il separatore delle migliaia (17 710 prodotti).
+
 ## 1.8.0 (2026-12-01)
 
 Ricerca automatica del poligono degli appezzamenti nel catasto (richiesta del 30/11/2026). Dopo l'aggiornamento **riattivare doliFarm** (nuova tabella dei fogli, nuove colonne, nuovo lavoro pianificato).

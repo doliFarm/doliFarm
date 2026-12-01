@@ -1387,6 +1387,15 @@ class modDolifarm extends DolibarrModules
 			dolibarr_set_const($this->db, 'DOLIFARM_PPP_CRON_ENABLED', 1, 'chaine', 0, '', $conf->entity);
 		}
 
+		// Corrections of the Italian texts and formats of Dolibarr, in Setup > Translation (keys already replaced are kept)
+		if ($result > 0) {
+			require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+			dol_include_once('/dolifarm/lib/dolifarm_i18n.lib.php');
+			if (dolifarmApplyTranslationFixes($this->db) < 0) {
+				dol_syslog(__METHOD__.' translation fixes: '.$this->db->lasterror(), LOG_ERR);
+			}
+		}
+
 		return $result;
 	}
 

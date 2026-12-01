@@ -505,14 +505,14 @@ function dolifarmAreaExternal($db, $user, $langs)
 		$row['state'] = 'off';
 		$row['message'] = $langs->trans('AreaExtNeverLoaded');
 	} else {
-		$row['message'] = $langs->trans('AreaExtProducts', (int) $obj->nb);
+		$row['message'] = $langs->trans('AreaExtProducts', dolifarmAreaNumber((int) $obj->nb, $langs));
 	}
 	$rows[] = $row;
 
 	// EPPO codes
 	$obj = dolifarmAreaRow($db, "SELECT COUNT(*) as nb FROM ".$p."dolifarm_eppo_code");
 	list($state, $last, $next) = $jobstate('DolifarmEppoSyncJob');
-	$row = array('source' => $langs->trans('AreaExtEppo'), 'module' => 'doliFarm', 'data' => trim(getDolGlobalString('DOLIFARM_EPPO_DATA_DATE').(getDolGlobalString('DOLIFARM_EPPO_SYNC_DATE') ? ' / '.getDolGlobalString('DOLIFARM_EPPO_SYNC_DATE') : '')), 'lastrun' => $last, 'nextrun' => $next, 'state' => $state, 'message' => '', 'url' => ($admin ? dol_buildpath('/dolifarm/admin/eppo.php', 1) : ''));
+	$row = array('source' => $langs->trans('AreaExtEppo'), 'module' => 'doliFarm', 'data' => trim(dolifarmAreaDay(getDolGlobalString('DOLIFARM_EPPO_DATA_DATE')).(getDolGlobalString('DOLIFARM_EPPO_SYNC_DATE') ? ' / '.dolifarmAreaDay(getDolGlobalString('DOLIFARM_EPPO_SYNC_DATE')) : '')), 'lastrun' => $last, 'nextrun' => $next, 'state' => $state, 'message' => '', 'url' => ($admin ? dol_buildpath('/dolifarm/admin/eppo.php', 1) : ''));
 	if (!$obj || (int) $obj->nb == 0) {
 		$row['state'] = 'off';
 		$row['message'] = $langs->trans('AreaExtNeverLoaded');
@@ -520,7 +520,7 @@ function dolifarmAreaExternal($db, $user, $langs)
 		$row['state'] = 'off';
 		$row['message'] = $langs->trans('AreaExtNoApiKey');
 	} else {
-		$row['message'] = $langs->trans('AreaExtCodes', (int) $obj->nb);
+		$row['message'] = $langs->trans('AreaExtCodes', dolifarmAreaNumber((int) $obj->nb, $langs));
 	}
 	$rows[] = $row;
 
@@ -765,6 +765,31 @@ function dolifarmAreaExternalHtml($rows, $user, $langs)
 		$out .= '<td class="right nowraponall">'.dolifarmAreaBadge($row['state'], $langs).'</td></tr>';
 	}
 	return $out.dolifarmAreaBoxEnd();
+}
+
+/**
+ * A date kept as text (YYYY-MM-DD) in the format of the user
+ *
+ * @param	string	$text	Date
+ * @return	string
+ */
+function dolifarmAreaDay($text)
+{
+	return (preg_match('/^\d{4}-\d{2}-\d{2}$/', trim($text)) ? dol_print_date(dol_stringtotime(trim($text).' 00:00:00'), 'day') : $text);
+}
+
+/**
+ * Whole number with the thousands separator of the language (plain text: the space is a non-breaking space)
+ *
+ * @param	int			$number	Number
+ * @param	Translate	$langs	Language
+ * @return	string
+ */
+function dolifarmAreaNumber($number, $langs)
+{
+	$sep = $langs->transnoentitiesnoconv('SeparatorThousand');
+	$sep = ($sep == 'Space' ? "\u{00A0}" : ($sep == 'None' || $sep == 'SeparatorThousand' ? '' : $sep));
+	return number_format((int) $number, 0, '', $sep);
 }
 
 /**

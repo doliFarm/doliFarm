@@ -9,23 +9,23 @@ Dolifarm = Fascicoli
 # ==============================================================================
 # MENUS
 # ==============================================================================
-DoliFarmArea = Area Gestione Agricola
-DoliFarmFarmDossier = Fascicolo Aziendale
+DoliFarmArea = Area gestione agricola
+DoliFarmFarmDossier = Fascicolo aziendale
 DoliFarmFarmDossiers = Fascicoli aziendali
 DoliFarmPlot = Appezzamento
 DoliFarmPlots = Appezzamenti
-DoliFarmMachine = Macchina Agricola
-DoliFarmMachines = Macchine Agricole
+DoliFarmMachine = Macchina agricola
+DoliFarmMachines = Macchine agricole
 DoliFarmAgroDrug = Fitosanitario
 DoliFarmCrops = Colture
 DoliFarmEstimateCosts = Costi standard operazioni
 
 MenuNewFarmDossier = Nuovo Fascicolo
-MenuListFarmDossier = Elenco Fascicoli
-MenuNewPlot = Nuovo Appezzamento
-MenuListPlot = Elenco Appezzamenti
-MenuNewMachine = Nuova Macchina
-MenuListMachine = Elenco Macchine
+MenuListFarmDossier = Elenco fascicoli
+MenuNewPlot = Nuovo appezzamento
+MenuListPlot = Elenco appezzamenti
+MenuNewMachine = Nuova macchina
+MenuListMachine = Elenco macchine
 
 # ==============================================================================
 # GENERIC FIELDS & ACTIONS
@@ -33,8 +33,8 @@ MenuListMachine = Elenco Macchine
 Ref = Riferimento
 Label = Etichetta/Descrizione
 Status = Stato
-DateCreation = Data Creazione
-DateModification = Data Modifica
+DateCreation = Data creazione
+DateModification = Data modifica
 UserAuthor = Autore
 UserModif = Modificato da
 Note = Note
@@ -46,24 +46,24 @@ Documents = Documenti
 Notes = Note
 Contacts = Contatti
 CropPlans = Piani di produzione
-AddCropPlan = Aggiungi Piano
+AddCropPlan = Aggiungi piano
 
 # ==============================================================================
 # FASCICOLO AZIENDALE (FARM DOSSIER)
 # ==============================================================================
-NewDoliFarmFarmDossier = Nuovo Fascicolo Aziendale
-ListDoliFarmFarmDossiers = Lista Fascicoli Aziendali
+NewDoliFarmFarmDossier = Nuovo fascicolo aziendale
+ListDoliFarmFarmDossiers = Elenco fascicoli aziendali
 EditDoliFarmFarmDossier = Modifica Fascicolo
 ShowDoliFarmFarmDossier = Dettaglio Fascicolo
 DeleteDoliFarmFarmDossier = Elimina Fascicolo
 ConfirmDeleteDoliFarmFarmDossier = Sei sicuro di voler eliminare questo fascicolo? Attenzione: l'operazione sarà bloccata se ci sono appezzamenti o macchine collegati.
 
 # Fields
-YearValidity = Anno di Validità
-DateImport = Data Importazione
-SourceFile = File Sorgente
-Validator = Tecnico Validatore
-ValidationStatus = Stato Validazione
+YearValidity = Anno di validità
+DateImport = Data importazione
+SourceFile = File sorgente
+Validator = Tecnico validatore
+ValidationStatus = Stato validazione
 
 # Validation sheet header
 PayingAgency = Organismo pagatore
@@ -191,27 +191,27 @@ Terreni = Appezzamenti
 # ==============================================================================
 # Appezzamenti (PLOTS)
 # ==============================================================================
-NewDoliFarmPlot = Nuovo Appezzamento
-ListDoliFarmPlot = Lista Appezzamenti
-EditDoliFarmPlot = Modifica Appezzamento
-ShowDoliFarmPlot = Dettaglio Appezzamento
-DeleteDoliFarmPlot = Elimina Appezzamento
+NewDoliFarmPlot = Nuovo appezzamento
+ListDoliFarmPlot = Elenco appezzamenti
+EditDoliFarmPlot = Modifica appezzamento
+ShowDoliFarmPlot = Dettaglio appezzamento
+DeleteDoliFarmPlot = Elimina appezzamento
 ConfirmDeleteDoliFarmPlot = Sei sicuro di voler eliminare questo Appezzamento?
 
 # Fields
-Cadastralcomune = Comune Catastale
+Cadastralcomune = Comune catastale
 Cadastralsheet = Foglio
 Cadastralparcel = Particella
 Cadastralsub = Subalterno
-Mapreference = Riferimento Mappa
-Sizetotal = Sup. Totale (ha)
+Mapreference = Riferimento mappa
+Sizetotal = Sup. totale (ha)
 Sizesau = S.A.U. (ha)
 FkOwner = Proprietario (Anagrafica)
-Ownershiptype = Titolo Possesso
-FkDossier = Fascicolo di Riferimento
+Ownershiptype = Titolo di possesso
+FkDossier = Fascicolo di riferimento
 Fkstatusbio = Stato Biologico
-Dateconversionstart = Inizio Conversione Bio
-Dateconversionend = Fine Conversione Bio
+Dateconversionstart = Inizio conversione bio
+Dateconversionend = Fine conversione bio
 Geolat = Latitudine
 Geolon = Longitudine
 CadastralSection = Sezione
@@ -261,35 +261,35 @@ GeoLocation = Geolocalizzazione
 Localization = Localizzazione
 DrawPolygonToCalculateArea = Disegna il perimetro con gli strumenti a sinistra della mappa: la superficie grafica e le coordinate si compilano da sole. Clicca su un punto per leggere la particella catastale.
 # Actions in Tab
-AddPlot = Aggiungi Appezzamento
+AddPlot = Aggiungi appezzamento
 
 # ==============================================================================
 # MACCHINE (MACHINES)
 # ==============================================================================
-NewDoliFarmMachine = Nuova Macchina
-ListDoliFarmMachine = Lista Macchine
-EditDoliFarmMachine = Modifica Macchina
-ShowDoliFarmMachine = Dettaglio Macchina
-DeleteDoliFarmMachine = Elimina Macchina
+NewDoliFarmMachine = Nuova macchina
+ListDoliFarmMachine = Elenco macchine
+EditDoliFarmMachine = Modifica macchina
+ShowDoliFarmMachine = Dettaglio macchina
+DeleteDoliFarmMachine = Elimina macchina
 ConfirmDeleteDoliFarmMachine = Sei sicuro di voler eliminare questa macchina?
 
 # Fields
-RefTarga = Riferimento / Targa
-MachLabel = Modello / Descrizione
+RefTarga = Riferimento / targa
+MachLabel = Modello / descrizione
 MachType = Tipologia
 PowerKW = Potenza (kW)
 FuelType = Alimentazione
-YearRegistration = Anno Immatricolazione
+YearRegistration = Anno di immatricolazione
 
 # Actions in Tab
-AddMachine = Aggiungi Macchina
+AddMachine = Aggiungi macchina
 
 # ==============================================================================
 # DICTIONARIES (VALUES)
 # ==============================================================================
-DolifarmOwnershipNature=Natura del Possesso (Titolo)
+DolifarmOwnershipNature=Natura del possesso (titolo)
 DolifarmBioStatus=Stato Biologico
-DolifarmMachineType=Tipologia Macchina Agricola
+DolifarmMachineType=Tipologia di macchina agricola
 DolifarmFuelType=Tipo di Alimentazione/Carburante
 
 # Ownership / Titoli
@@ -299,7 +299,7 @@ PLOT_USE = Comodato d'Uso
 
 # Machine Types
 MACH_TRACTOR = Trattrice
-MACH_TOOL = Attrezzo Agricolo
+MACH_TOOL = Attrezzo agricolo
 MACH_COMBINE = Mietitrebbia
 MACH_TRAILER = Rimorchio
 
@@ -321,26 +321,26 @@ ErrorReferencedByObjects = Impossibile eliminare: questo oggetto è referenziato
 # ==============================================================================
 # PERMISSIONS
 # ==============================================================================
-Permission3001 = Leggi Fascicoli
-Permission3002 = Crea/Modifica Fascicoli
-Permission3003 = Elimina Fascicoli
-Permission3004 = Leggi Appezzamenti
-Permission3005 = Crea/Modifica Appezzamenti
-Permission3006 = Elimina Appezzamenti
-Permission3007 = Leggi Macchine
-Permission3008 = Crea/Modifica Macchine
-Permission3009 = Elimina Macchine
+Permission3001 = Leggi fascicoli
+Permission3002 = Crea/modifica fascicoli
+Permission3003 = Elimina fascicoli
+Permission3004 = Leggi appezzamenti
+Permission3005 = Crea/modifica appezzamenti
+Permission3006 = Elimina appezzamenti
+Permission3007 = Leggi macchine
+Permission3008 = Crea/modifica macchine
+Permission3009 = Elimina macchine
 
 
 # Stime Standard
-EstimateStd_PlowingMedium=Aratura (Standard Medio Impasto)
+EstimateStd_PlowingMedium=Aratura (standard, medio impasto)
 EstimateStd_Harrowing=Erpicatura (Standard)
-EstimateStd_Hoeing=Sarchiatura Meccanica
-EstimateStd_SowingDirect=Semina Diretta (Conto Terzi)
+EstimateStd_Hoeing=Sarchiatura meccanica
+EstimateStd_SowingDirect=Semina diretta (conto terzi)
 EstimateStd_Transplanting=Trapianto Manuale/Agevolato
-EstimateStd_TreatmentPesticide=Trattamento Fitosanitario (Atomizzatore)
+EstimateStd_TreatmentPesticide=Trattamento fitosanitario (atomizzatore)
 EstimateStd_TreatmentFertiliser=Spandiconcime
-EstimateStd_HarvestGeneric=Raccolta Meccanizzata Generica
+EstimateStd_HarvestGeneric=Raccolta meccanizzata generica
 
 
 ###################################################################################
@@ -353,17 +353,17 @@ Farmers = Agricoltori
 ###################################################################################
 # MISC
 ###################################################################################
-TE_FARM=Azienda Agricola
+TE_FARM=Azienda agricola
 DolifarmCropPlans = Piani di produzione correnti
-FarmDossiersActive = Fascicoli Aziendali attivi
-TopPlannedProducts = Top Produzione Prevista per prodotto
+FarmDossiersActive = Fascicoli aziendali attivi
+TopPlannedProducts = Produzione prevista per prodotto
 
 ###################################################################################
 # CROPS
 ###################################################################################
 #CEREALI (Cereals)
-CROP_WHEAT_DURUM = Grano Duro
-CROP_WHEAT_SOFT = Grano Tenero
+CROP_WHEAT_DURUM = Grano duro
+CROP_WHEAT_SOFT = Grano tenero
 CROP_BARLEY = Orzo
 CROP_MAIZE = Mais
 CROP_RICE = Riso
@@ -374,25 +374,25 @@ CROP_SPELT = Farro
 #LEGUMINOSE (Legumes)
 CROP_CHICKPEA = Ceci
 CROP_LENTIL = Lenticchie
-CROP_PEA_PROTEIN = Pisello Proteico
-CROP_FAVA_BEAN = Fave / Favino
+CROP_PEA_PROTEIN = Pisello proteico
+CROP_FAVA_BEAN = Fave / favino
 CROP_SOYBEAN = Soia
-CROP_BEAN_BORLOTTO = Fagiolo Borlotto
+CROP_BEAN_BORLOTTO = Fagiolo borlotto
 CROP_LUPIN = Lupino
 #INDUSTRIALI (Industrial)
 CROP_SUNFLOWER = Girasole
 CROP_RAPESEED = Colza
-CROP_HEMP_IND = Canapa Industriale
+CROP_HEMP_IND = Canapa industriale
 CROP_TOBACCO = Tabacco
-CROP_SUGAR_BEET = Barbabietola da Zucchero
+CROP_SUGAR_BEET = Barbabietola da zucchero
 #FORAGGERE (Forage)
-CROP_ALFALFA = Erba Medica (Alfalfa)
-CROP_CLOVER_RED = Trifoglio Rosso
+CROP_ALFALFA = Erba medica
+CROP_CLOVER_RED = Trifoglio rosso
 CROP_RYEGRASS = Loietto
 CROP_VETCH = Veccia
 #ORTICOLE (Vegetables)
-CROP_TOMATO_IND = Pomodoro da Industria
-CROP_TOMATO_TABLE = Pomodoro da Mensa
+CROP_TOMATO_IND = Pomodoro da industria
+CROP_TOMATO_TABLE = Pomodoro da mensa
 CROP_POTATO = Patata
 CROP_ONION = Cipolla
 CROP_GARLIC = Aglio
@@ -410,10 +410,10 @@ CROP_ASPARAGUS = Asparago
 CROP_BROCCOLI = Broccoli
 CROP_CAULIFLOWER = Cavolfiore
 #ARBOREE (Tree Crops/Fruits)
-CROP_VINE_WINE = Vite da Vino
-CROP_VINE_TABLE = Vite da Tavola (Uva da tavola)
-CROP_OLIVE_OIL = Olivo da Olio
-CROP_OLIVE_TABLE = Olivo da Mensa
+CROP_VINE_WINE = Vite da vino
+CROP_VINE_TABLE = Vite da tavola (uva da tavola)
+CROP_OLIVE_OIL = Olivo da olio
+CROP_OLIVE_TABLE = Olivo da mensa
 CROP_APPLE = Melo
 CROP_PEAR = Pero
 CROP_PEACH = Pesco
@@ -438,7 +438,7 @@ CROP_SAFFRON = Zafferano
 ###################################
 ## STIME Costi
 ###################################
-Fkoperationtype = Tipo Operazione
+Fkoperationtype = Tipo di operazione
 Durationminha = Ore/Ettaro
 Coststdha = Costo/Ettaro
 
@@ -706,7 +706,7 @@ PppStatus_other = altri
 PppNbAgroDrugs = Agrofarmaci collegati al catalogo
 PppSyncNow = Sincronizza ora
 PppSyncForce = anche se il file è lo stesso
-PppSyncCron = Il lavoro pianificato "%s" lo fa ogni settimana (attivato all'installazione; si può disattivare nei Lavori pianificati)
+PppSyncCron = Il processo pianificato "%s" lo fa ogni settimana (attivato all'installazione; si può disattivare nei Processi pianificati)
 PppUpload = Caricamento manuale del file
 PppUploadHelp = Per i server senza accesso a internet: scaricare il file CSV dalla pagina del dataset e caricarlo qui
 PppSyncSummary = Righe lette %s, nuove %s, modificate %s; agrofarmaci aggiornati %s
@@ -1156,15 +1156,15 @@ EppoStep1Help = Si fa una volta (o per ripartire da capo): file "XML full" scari
 EppoStep2 = Aggiornamento dall'API
 EppoStep2Help = Chiede a EPPO solo i codici creati o modificati dopo l'ultimo aggiornamento (la prima volta dopo la data del file) e ne rilegge stato, codice sostitutivo e nomi. Serve la chiave API.
 EppoStep3 = Aggiornamento automatico
-EppoStep3Help = Il lavoro pianificato "Aggiornamento codici EPPO" fa il passo 2 ogni settimana. Va attivato nei lavori pianificati (serve il modulo Lavori pianificati e il suo cron sul server).
-EppoCronNotFound = Lavoro pianificato non trovato: riattivare il modulo
+EppoStep3Help = Il processo pianificato "Aggiornamento codici EPPO" fa il passo 2 ogni settimana. Va attivato nei processi pianificati (serve il modulo Processi pianificati e il suo cron sul server).
+EppoCronNotFound = Processo pianificato non trovato: riattivare il modulo
 EppoCronActive = Attivo
 EppoCronInactive = Non attivo: i codici si aggiornano solo con "Aggiorna ora"
 EppoCronNextRun = prossima esecuzione
 EppoCronLastRun = Ultima esecuzione
 EppoCronResultOk = riuscita
 EppoCronResultKo = con errore
-EppoCronOpen = apri il lavoro pianificato
+EppoCronOpen = apri il processo pianificato
 EppoInactiveTitle = Codici disattivati in uso
 EppoInactiveHelp = Colture, impieghi degli agrofarmaci, mappa dei codici SIAN e dizionario delle avversità con un codice che EPPO ha disattivato. Se EPPO indica il codice che lo sostituisce, lo si può sostituire. I trattamenti già registrati conservano il codice della loro data e non cambiano.
 EppoInactiveNone = Nessun codice disattivato in uso
@@ -1180,7 +1180,7 @@ EppoPlaceUseCrop = Impieghi agrofarmaci: coltura
 EppoPlaceUsePest = Impieghi agrofarmaci: avversità
 EppoPlaceSianMap = Mappa codici SIAN
 EppoPlaceAdversity = Dizionario avversità
-EppoCronLate = Esecuzione in ritardo: il cron del server non avvia i lavori pianificati di Dolibarr (scripts/cron/cron_run_jobs.php)
+EppoCronLate = Esecuzione in ritardo: il cron del server non avvia i processi pianificati di Dolibarr (scripts/cron/cron_run_jobs.php)
 
 # Labels of generated pages and fields
 ModuleDolifarmName = doliFarm
@@ -1330,7 +1330,7 @@ DoliFarmFarmDossierMenu = Fascicolo aziendale
 DemoData = Dati demo
 DemoDataHelp = Crea i dati di una demo completa della suite: due aziende siciliane (agrumi e olivo bio sull'Etna, olivo, vite e seminativi nel Belice), un frantoio, tre annate con piani, operazioni, acquisti, trattamenti, raccolte, lotti e ispezioni bio. Sono gli stessi dati dello script scripts/demo_data.php. Si può rilanciare: ciò che c'è già non viene duplicato.
 DemoDataDisabled = Strumenti demo disattivati. Solo su un'istanza demo, mai sulla produzione: impostare la costante %s a 1 in Configurazione > Altre impostazioni.
-DemoDataWarning = Solo per un'istanza demo, mai sulla produzione. Il caricamento cambia l'istanza: nome, paese (Italia) e lingua (italiano) della società se non impostati, attiva i moduli necessari (terzi, fornitori, prodotti, magazzino, lotti, progetti, lavori pianificati, doliFarm, doliTrace, doliField) e la modalità con più aziende. Dura circa un minuto.
+DemoDataWarning = Solo per un'istanza demo, mai sulla produzione. Il caricamento cambia l'istanza: nome, paese (Italia) e lingua (italiano) della società se non impostati, attiva i moduli necessari (terzi, fornitori, prodotti, magazzino, lotti, progetti, processi pianificati, doliFarm, doliTrace, doliField) e la modalità con più aziende. Dura circa un minuto.
 DemoDataInstance = Istanza attuale
 DemoDataLoad = Carica i dati demo
 DemoDataConfirm = Caricare i dati demo nell'istanza "%s"? Solo per un'istanza demo: i dati non si tolgono con un clic.
@@ -1367,7 +1367,7 @@ BoxAreaSituation = Situazione delle aziende (doliFarm)
 BoxAreaSituationDescription = Fascicolo, Quaderno di campagna e Dati di campo: stato e cose da fare
 BoxAreaAlerts = Avvisi delle aziende (doliFarm)
 BoxAreaAlertsDescription = Agrofarmaci revocati in magazzino, scarichi da regolarizzare, bozze vecchie, stazioni meteo
-BoxAreaExternal = Basi di dati esterne (doliFarm)
+BoxAreaExternal = Banche dati esterne (doliFarm)
 BoxAreaExternalDescription = Stato dell'aggiornamento automatico di catalogo fitosanitari, codici EPPO e meteo
 AreaAllFarms = Tutte le aziende
 AreaSeeFarm = Vedi la dashboard dell'azienda
@@ -1376,7 +1376,7 @@ AreaBoxConfig = Da configurare
 AreaBoxAlerts = Avvisi
 AreaBoxActivity = Attività della campagna
 AreaBoxFarms = Aziende
-AreaBoxExternal = Basi di dati esterne
+AreaBoxExternal = Banche dati esterne
 AreaExpiries = Scadenze
 AreaAlertNone = Nessun avviso
 AreaAlertNbErrors = %s gravi
@@ -1400,7 +1400,7 @@ AreaExtSource = Fonte
 AreaExtData = Dati del
 AreaExtLastRun = Ultimo aggiornamento
 AreaExtNextRun = Prossimo
-AreaExtJobNeverRun = lavoro pianificato mai eseguito (controllare il cron del server)
+AreaExtJobNeverRun = processo pianificato mai eseguito (controllare il cron del server)
 AreaExtNever = mai
 AreaExtOk = Aggiornato
 AreaExtLate = In ritardo
