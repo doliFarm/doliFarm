@@ -1684,3 +1684,6 @@ ChainMoNoProduction = Ordine di produzione in corso: materia prima consumata, ne
 ChainLotWaiting = Lotto di raccolta di %s (%s) a magazzino da più di %s giorni, in attesa di trasformazione
 DOLIFARM_DASH_PROCESS_DAYS = Giorni dopo i quali segnalare un ordine di produzione fermo o un lotto di raccolta da trasformare
 DOLIFARM_DASH_PROCESS_DAYSHelp = Con il modulo MRP: ordini di produzione convalidati senza consumi e lotti di raccolta di prodotti usati in una distinta base, a magazzino da più di questi giorni. Predefinito 30.
+PortReasonMoStopped = Ordini di produzione convalidati da più di %s giorni senza consumi: %s
+PortReasonMoNoProduct = Ordini di produzione senza prodotto finito: %s
+PortReasonMoOpen = Ordini di produzione in corso: %s

@@ -1634,3 +1634,6 @@ ChainMoNoProduction = Manufacturing order in progress: raw material consumed, no
 ChainLotWaiting = Harvest lot of %s (%s) in stock for more than %s days, waiting for processing
 DOLIFARM_DASH_PROCESS_DAYS = Days after which a stopped manufacturing order or a harvest lot to process is signalled
 DOLIFARM_DASH_PROCESS_DAYSHelp = With the MRP module: manufacturing orders validated without consumption, and harvest lots of products used in a bill of materials, in stock for more than these days. Default 30.
+PortReasonMoStopped = Manufacturing orders validated more than %s days ago without consumption: %s
+PortReasonMoNoProduct = Manufacturing orders without finished product: %s
+PortReasonMoOpen = Manufacturing orders in progress: %s

@@ -248,6 +248,50 @@ function dolifarmPortfolioRows($db, $user, $langs, array $farms)
 		}
 	}
 
+	// Processing (module MRP), for the farms that process: manufacturing orders of the farm (third party of the order
+	// or warehouse of its farm dossier) in progress, stopped without consumption, consumed without finished product
+	if (isModEnabled('mrp') && $user->hasRight('mrp', 'read')) {
+		$whfarm = array();
+		$sql = "SELECT d.fk_soc, d.fk_warehouse_inputs, d.fk_warehouse_products FROM ".$p."dolifarm_farmdossier as d";
+		$sql .= " WHERE d.fk_soc IN (".$in.") AND d.entity IN (".getEntity('dolifarmfarmdossier').") AND d.status IN (0, 1)";
+		foreach (dolifarmAreaRows($db, $sql) as $obj) {
+			foreach (array($obj->fk_warehouse_inputs, $obj->fk_warehouse_products) as $id) {
+				if ((int) $id > 0) {
+					$whfarm[(int) $id] = (int) $obj->fk_soc;
+				}
+			}
+		}
+		$processdays = (getDolGlobalInt('DOLIFARM_DASH_PROCESS_DAYS', 30) > 0 ? getDolGlobalInt('DOLIFARM_DASH_PROCESS_DAYS', 30) : 30);
+		$sql = "SELECT m.fk_soc, m.fk_warehouse, m.status,";
+		$sql .= " CASE WHEN m.status = 1 AND m.date_valid < '".$db->idate(dol_time_plus_duree($now, -$processdays, 'd'))."'";
+		$sql .= " AND NOT EXISTS (SELECT 1 FROM ".$p."mrp_production as c WHERE c.fk_mo = m.rowid AND c.role = 'consumed') THEN 1 ELSE 0 END as stopped,";
+		$sql .= " CASE WHEN m.status = 2 AND EXISTS (SELECT 1 FROM ".$p."mrp_production as c WHERE c.fk_mo = m.rowid AND c.role = 'consumed')";
+		$sql .= " AND NOT EXISTS (SELECT 1 FROM ".$p."mrp_production as c WHERE c.fk_mo = m.rowid AND c.role = 'produced') THEN 1 ELSE 0 END as noproduct";
+		$sql .= " FROM ".$p."mrp_mo as m WHERE m.entity IN (".getEntity('mo').") AND m.status IN (1, 2)";
+		$sql .= " AND (m.fk_soc IN (".$in.")".($whfarm ? " OR m.fk_warehouse IN (".implode(',', array_keys($whfarm)).")" : "").")";
+		$mos = array();
+		foreach (dolifarmAreaRows($db, $sql) as $obj) {
+			$socid = (isset($rows[(int) $obj->fk_soc]) ? (int) $obj->fk_soc : ($whfarm[(int) $obj->fk_warehouse] ?? 0));
+			if (!$socid) {
+				continue;
+			}
+			$mos[$socid] = $mos[$socid] ?? array('open' => 0, 'stopped' => 0, 'noproduct' => 0);
+			$mos[$socid]['open']++;
+			$mos[$socid]['stopped'] += (int) $obj->stopped;
+			$mos[$socid]['noproduct'] += (int) $obj->noproduct;
+		}
+		foreach ($mos as $socid => $nb) {
+			if ($nb['stopped']) {
+				$reason($socid, 1, $langs->transnoentities('PortReasonMoStopped', $processdays, $nb['stopped']));
+			}
+			if ($nb['noproduct']) {
+				$reason($socid, 1, $langs->transnoentities('PortReasonMoNoProduct', $nb['noproduct']));
+			}
+			$reason($socid, 0, $langs->transnoentities('PortReasonMoOpen', $nb['open']));
+			$rows[$socid]['processor'] = true;
+		}
+	}
+
 	// The most serious reason first
 	foreach ($rows as $socid => $row) {
 		usort($rows[$socid]['reasons'], function ($a, $b) {

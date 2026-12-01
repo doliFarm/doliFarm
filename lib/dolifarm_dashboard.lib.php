@@ -540,10 +540,10 @@ function dolifarmDashboardStockBusinessHtml($stock, $business, $langs)
 function dolifarmDashboardSections($langs)
 {
 	return array(
-		'quick' => $langs->trans('DashPartQuick'),
 		'attention' => $langs->trans('DashSectionAttention'),
-		'chain' => $langs->trans('ChainTitle'),
 		'situation' => $langs->trans('DashSectionFarm'),
+		'chain' => $langs->trans('ChainTitle'),
+		'quick' => $langs->trans('DashPartQuick'),
 		'weather' => $langs->trans('DashPartWeather'),
 		'activity' => $langs->trans('AreaBoxActivity'),
 		'stock' => $langs->trans('BoxStockSales'),

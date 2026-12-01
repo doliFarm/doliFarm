@@ -145,20 +145,9 @@ if ($canread && !empty($farms)) {
 	if ($portfolio) {
 		// 1. Portfolio: summary, farms to check with their reasons, filters
 		print dolifarmPortfolioHtml(dolifarmPortfolioRows($db, $user, $langs, $farms), $portfoliofilters, $sale, $langs);
-	} else {
-		// Quick actions: the most frequent records, from the field to the sale
-		if ($show('quick')) {
-			print dolifarmDashboardQuickActionsHtml(dolifarmDashboardQuickActions($user, $langs, $socid));
-		}
-		// 1. What needs attention today: expiry dates, anomalies, drafts, things to do
-		if ($show('attention')) {
-			print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs);
-		}
-		// Supply chain: field, harvest, processing, stock, orders, invoices
-		if ($show('chain')) {
-			dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
-			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, $socid, !$multifarm), $langs);
-		}
+	} elseif ($show('attention')) {
+		// 1. What needs attention today: expiry dates, anomalies, drafts, things to do (5 rows, the others behind "Show all")
+		print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs, 5);
 	}
 
 	// 2. Situation of the farm, or of the portfolio, with the overall state
@@ -166,7 +155,19 @@ if ($canread && !empty($farms)) {
 		print dolifarmAreaSituationHtml($areas, $langs->trans($portfolio ? 'DashSectionPortfolio' : 'DashSectionFarm').($socid > 0 ? ': '.$farms[$socid] : ' ('.count($farms).')'), $langs);
 	}
 
-	// 3. Supporting information: weather, stock and sales, activity of the campaign, production plans
+	if (!$portfolio) {
+		// 3. Supply chain: field, harvest, processing, stock, orders, invoices
+		if ($show('chain')) {
+			dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
+			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, $socid, !$multifarm), $langs);
+		}
+		// 4. Quick actions: the most frequent records, from the field to the sale
+		if ($show('quick')) {
+			print dolifarmDashboardQuickActionsHtml(dolifarmDashboardQuickActions($user, $langs, $socid));
+		}
+	}
+
+	// 5. Supporting information: weather, stock and sales, activity of the campaign, production plans
 	print dolifarmDashboardSection($langs->trans('DashSectionSupport'), 'fa-info-circle');
 	print '<div class="fichecenter"><div class="fichehalfleft">';
 	// Weather of the next 48 hours on the plots of the farm (doliField)
