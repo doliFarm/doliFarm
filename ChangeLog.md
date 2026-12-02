@@ -1,6 +1,8 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciata
+## 1.14.0 (2026-12-02)
+
+Audit 02, fase 1: nome dell'area CAMPO e linguaggio. Da installare con doliTrace 1.9.0 e doliField 0.3.8. Nessuna riattivazione.
 
 - **Nome dell'area: CAMPO** (audit 02, CAMPO-01, decisione D1): il menu in alto della suite si chiama "CAMPO" (en "FIELD", fr "CHAMP"); il marchio doliFarm resta nel titolo della pagina iniziale ("doliFarm - gestione agricola"). La sezione "Dati di campo" diventa "Sensori e meteo" (riquadri e pagina dopo l'accesso) e il pallino "Campo" della panoramica "Sensori", così "campo" non ha due significati. Nessuna riattivazione: le etichette sono tradotte alla visualizzazione.
 - Dashboard e area doliFarm: le bozze di doliTrace mostrano "Bozza n. 16" invece di "(PROV16)".
