@@ -37,6 +37,25 @@ dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
 const DOLIFARM_AREA_DRAFT_TREATMENT_DAYS = 30;
 
 /**
+ * Url of the page of the records to check of doliTrace (doliTrace 1.8.0, audit 02 CAMPO-11) with the drafts of a kind
+ * and of a farm, or the url given when the installed doliTrace has not that page
+ *
+ * @param	string	$fallback	Url to use without the page
+ * @param	string	$kind		operation, harvest, treatment, or '' for all
+ * @param	int		$socid		Farm, 0 for all
+ * @param	string	$state		Filter of the state of the page (drafts, validatedwarn...)
+ * @return	string
+ */
+function dolifarmAreaReviewUrl($fallback, $kind = '', $socid = 0, $state = 'drafts')
+{
+	if (!isModEnabled('dolitrace') || !file_exists(dol_buildpath('/dolitrace/dolitrace_review.php', 0))) {
+		return $fallback;
+	}
+	$q = array_filter(array('socid' => (int) $socid, 'kind' => $kind, 'state' => $state));
+	return dol_buildpath('/dolitrace/dolitrace_review.php', 1).'?mainmenu=dolifarm&leftmenu=dolitrace&'.http_build_query($q);
+}
+
+/**
  * Managed farms the user can see, by name
  *
  * @param	DoliDB	$db		Database handler
@@ -245,7 +264,7 @@ function dolifarmAreaSituation($db, $user, $langs, array $socids, $withsetup = t
 			$obj = dolifarmAreaRow($db, "SELECT COUNT(o.rowid) as nb, SUM(CASE WHEN o.status = 0 THEN 1 ELSE 0 END) as draft FROM ".$p."dolitrace_operation as o INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = o.fk_cropplan WHERE c.fk_soc IN (".$in.") AND o.entity IN (".getEntity('dolitraceoperation').") AND (o.date_op >= ".$yearstart." OR o.status = 0)");
 			$counts[] = $langs->trans('AreaNbOperations', (int) ($obj->nb ?? 0));
 			if ((int) ($obj->draft ?? 0) > 0) {
-				$area['work'][] = array($langs->trans('AreaDraftOperations', (int) $obj->draft), dol_buildpath('/dolitrace/dolitraceoperation_list.php', 1).'?mainmenu=dolifarm&search_status=0', $langs->trans('AreaComplete'));
+				$area['work'][] = array($langs->trans('AreaDraftOperations', (int) $obj->draft), dolifarmAreaReviewUrl(dol_buildpath('/dolitrace/dolitraceoperation_list.php', 1).'?mainmenu=dolifarm&search_status=0', 'operation', count($socids) == 1 ? (int) reset($socids) : 0), $langs->trans('AreaComplete'));
 			}
 		}
 		if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
@@ -253,7 +272,7 @@ function dolifarmAreaSituation($db, $user, $langs, array $socids, $withsetup = t
 			$obj = dolifarmAreaRow($db, "SELECT COUNT(t.rowid) as nb, SUM(CASE WHEN t.status = 0 THEN 1 ELSE 0 END) as draft FROM ".$p."dolitrace_treatment as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracetreatment').") AND t.status <> 9 AND (t.date_start >= ".$yearstart." OR t.status = 0)");
 			$counts[] = $langs->trans('AreaNbTreatments', (int) ($obj->nb ?? 0));
 			if ((int) ($obj->draft ?? 0) > 0) {
-				$area['work'][] = array($langs->trans('AreaDraftTreatments', (int) $obj->draft), dol_buildpath('/dolitrace/dolitracetreatment_list.php', 1).'?mainmenu=dolifarm&search_status=0'.(count($socids) == 1 ? '&search_fk_soc='.((int) reset($socids)) : ''), $langs->trans('AreaValidate'));
+				$area['work'][] = array($langs->trans('AreaDraftTreatments', (int) $obj->draft), dolifarmAreaReviewUrl(dol_buildpath('/dolitrace/dolitracetreatment_list.php', 1).'?mainmenu=dolifarm&search_status=0'.(count($socids) == 1 ? '&search_fk_soc='.((int) reset($socids)) : ''), 'treatment', count($socids) == 1 ? (int) reset($socids) : 0), $langs->trans('AreaValidate'));
 			}
 		}
 		if ($user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
@@ -261,7 +280,7 @@ function dolifarmAreaSituation($db, $user, $langs, array $socids, $withsetup = t
 			$obj = dolifarmAreaRow($db, "SELECT COUNT(h.rowid) as nb, SUM(CASE WHEN h.status = 0 THEN 1 ELSE 0 END) as draft FROM ".$p."dolitrace_harvest as h INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = h.fk_cropplan WHERE c.fk_soc IN (".$in.") AND h.entity IN (".getEntity('dolitraceharvest').") AND (h.date_harvest >= ".$yearstart." OR h.status = 0)");
 			$counts[] = $langs->trans('AreaNbHarvests', (int) ($obj->nb ?? 0));
 			if ((int) ($obj->draft ?? 0) > 0) {
-				$area['work'][] = array($langs->trans('AreaDraftHarvests', (int) $obj->draft), dol_buildpath('/dolitrace/dolitraceharvest_list.php', 1).'?mainmenu=dolifarm&search_status=0', $langs->trans('AreaComplete'));
+				$area['work'][] = array($langs->trans('AreaDraftHarvests', (int) $obj->draft), dolifarmAreaReviewUrl(dol_buildpath('/dolitrace/dolitraceharvest_list.php', 1).'?mainmenu=dolifarm&search_status=0', 'harvest', count($socids) == 1 ? (int) reset($socids) : 0), $langs->trans('AreaComplete'));
 			}
 		}
 		if (!$readany) {
@@ -429,7 +448,7 @@ function dolifarmAreaAlerts($db, $user, $langs, array $socids)
 			$limit = dol_time_plus_duree($now, -DOLIFARM_AREA_DRAFT_TREATMENT_DAYS, 'd');
 			$obj = dolifarmAreaRow($db, "SELECT COUNT(t.rowid) as nb FROM ".$p."dolitrace_treatment as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolitracetreatment').") AND t.status = 0 AND t.date_creation < '".$db->idate($limit)."'");
 			if ($obj && (int) $obj->nb > 0) {
-				$alerts[] = array('error', $langs->trans('AreaAlertOldDrafts', (int) $obj->nb, DOLIFARM_AREA_DRAFT_TREATMENT_DAYS), dol_buildpath('/dolitrace/dolitracetreatment_list.php', 1).'?mainmenu=dolifarm&search_status=0'.($one ? '&search_fk_soc='.$one : ''), $langs->trans('AreaValidate'));
+				$alerts[] = array('error', $langs->trans('AreaAlertOldDrafts', (int) $obj->nb, DOLIFARM_AREA_DRAFT_TREATMENT_DAYS), dolifarmAreaReviewUrl(dol_buildpath('/dolitrace/dolitracetreatment_list.php', 1).'?mainmenu=dolifarm&search_status=0'.($one ? '&search_fk_soc='.$one : ''), 'treatment', $one), $langs->trans('AreaValidate'));
 			}
 		}
 		if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {

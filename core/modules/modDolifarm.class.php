@@ -77,7 +77,7 @@ class modDolifarm extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolifarm'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.12.0';
+		$this->version = '1.13.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -1275,6 +1275,9 @@ class modDolifarm extends DolibarrModules
 		// (dictionary dolifarm_c_biocontrolbody). The free texts of older versions get the matching code first.
 		dol_include_once('/dolifarm/lib/dolifarm_biobody.lib.php');
 		dolifarmBioBodyMigrate($this->db);
+		// Organic farming in use, read by the menus of the suite (audit 02, CAMPO-18)
+		dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+		dolifarmBioRefreshInUse($this->db);
 		// AGEA land uses of the imported dossiers and their crop (filled by the import)
 		dol_include_once('/dolifarm/lib/dolifarm_landuse.lib.php');
 		if (dolifarmLandUseInitDictionary($this->db) < 0) {

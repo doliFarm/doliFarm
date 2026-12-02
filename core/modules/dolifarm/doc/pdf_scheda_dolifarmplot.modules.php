@@ -218,9 +218,15 @@ class pdf_scheda_dolifarmplot extends ModelePDFDoliFarmPlot
 
 		// Groups of fields: label / value on two columns, narrower next to the QR code
 		$labelwidth = 55;
+		// No conventional status when no managed farm is organic (audit 02, CAMPO-18)
+		dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+		$biohidden = (!dolifarmBioInUse() && in_array((string) $object->fk_status_bio, array('', 'CONV'), true));
 		foreach ($this->sheetgroups as $title => $keys) {
 			$rows = array();
 			foreach ($keys as $key) {
+				if ($biohidden && $key == 'fk_status_bio') {
+					continue;
+				}
 				$value = $this->getFieldText($object, $key, $outputlangs);
 				if ($value !== '') {
 					$rows[] = array($outputlangs->transnoentities($object->fields[$key]['label']), $value);

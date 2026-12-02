@@ -292,8 +292,11 @@ if ($action == 'confirm_import_xml' && $permissiontoadd) {
 		$res = $importer->importFromFile($importfile, false, dol_sanitizeFileName(GETPOST('importname', 'alphanohtml')));
 		dol_delete_file($importfile, 0, 0, 0, null, false, 0);
 		if ($res > 0) {
-			setEventMessages($langs->trans("DossierImportDone", $res), $importer->warnings, $importer->warnings ? 'warnings' : 'mesgs');
-			header('Location: '.dol_buildpath('/dolifarm/dolifarmfarmdossier_card.php', 1).'?id='.((int) $res));
+			// Outcome page (audit 02, CAMPO-13): figures, data to check, what is still missing
+			$_SESSION['dolifarm_import_result'] = array('id' => (int) $res, 'name' => dol_sanitizeFileName(GETPOST('importname', 'alphanohtml')), 'date' => dol_now(),
+				'stats' => $importer->stats, 'warnings' => $importer->warnings, 'log' => $importer->output_log);
+			setEventMessages($langs->trans("DossierImportDone", $res), null, 'mesgs');
+			header('Location: '.dol_buildpath('/dolifarm/dolifarmfarmdossier_importresult.php', 1).'?id='.((int) $res));
 			exit;
 		}
 		setEventMessages($langs->trans("DossierImportError").': '.$importer->error, $importer->errors, 'errors');

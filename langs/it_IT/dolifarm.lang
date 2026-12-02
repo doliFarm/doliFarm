@@ -1738,6 +1738,7 @@ PortRegularHidden = %s regolari nascoste
 PortShowAll = Mostra tutte
 PortOrderPriority = ordine per priorità
 PortExportCsv = Esporta CSV
+PortSeeRecordsToCheck = Registrazioni da controllare di questa azienda
 PortMainReason = Motivo principale
 PortNextExpiry = Scadenza
 PortSurface = Superficie
@@ -1796,3 +1797,39 @@ PortChainTitle = Filiera di tutte le aziende
 PortCsvReasons = Motivi
 PortCsvPlots = Appezzamenti
 PortCsvPlans = Piani in corso
+
+# Outcome of the import of the dossier, checks (audit 02, CAMPO-13)
+ImportResultTitle = Esito dell'importazione e controlli
+ImportResultFile = File %s importato il %s
+ImportResultImported = Importati
+ImportResultCreated = Creati
+ImportResultUpdated = Aggiornati
+ImportResultToCheck = Da verificare (%s)
+ImportResultNoSession = I numeri dell'importazione si vedono solo subito dopo averla fatta; i controlli qui sotto valgono sempre.
+ImportResultChecks = Cosa manca ancora
+ImportResultOpenDossier = Apri il fascicolo
+ImportResultChecksButton = Controlli del fascicolo
+ImportCheckWhat = Controllo
+ImportCheckAction = Azione
+ImportCheckNoPlot = Il fascicolo non ha appezzamenti.
+ImportCheckOpenPlots = Apri gli appezzamenti
+ImportCheckPlotsDrawn = Tutti i %s appezzamenti hanno il disegno.
+ImportCheckPlotsQueued = %s appezzamenti senza disegno sono in coda per la ricerca automatica nel catasto (lavoro pianificato).
+ImportCheckPlotsNotFound = %s appezzamenti senza disegno: il catasto non li ha trovati o ha dato più risultati. Disegnarli o usare il clic guidato sulla mappa.
+ImportCheckDrawPlots = Disegna
+ImportCheckPlotsNoShape = %s appezzamenti senza disegno non ancora cercati nel catasto.
+ImportCheckSearchCadastre = Cerca nel catasto
+ImportCheckLandUses = Usi del suolo senza coltura collegata, per i quali non è stato creato il piano di produzione: %s
+ImportCheckNoPlan = Nessun piano di produzione: collegare gli usi del suolo alle colture e reimportare, oppure crearli a mano.
+ImportCheckOpenPlans = Apri i piani
+ImportCheckPlansDraft = %s piani di produzione su %s sono in bozza: completarli e convalidarli.
+ImportCheckPlansOk = %s piani di produzione, tutti convalidati.
+ImportCheckWarehouses = Magazzini non impostati: %s. Senza magazzino trattamenti e raccolte non muovono le giacenze.
+ImportCheckWarehousesOk = Magazzini delle forniture e dei prodotti impostati.
+
+# Organic functions only when in use (audit 02, CAMPO-18)
+OrganicFunctions = Biologico
+DOLIFARM_BIO_SHOW = Mostra sempre le funzioni del biologico
+DOLIFARM_BIO_SHOWHelp = Senza questa opzione menu Biologico (registri e ispezioni), stato biologico delle raccolte, sementi biologiche nelle operazioni e campi biologici vuoti nelle schede compaiono solo se almeno un'azienda gestita è biologica: certificato nel soggetto terzo, organismo di controllo nel fascicolo o appezzamenti biologici o in conversione. Stato e periodi biologici dell'appezzamento restano sempre modificabili, per iniziare la conversione.
+OrganicFunctionsInUse = Ora: almeno un'azienda gestita è biologica, le funzioni sono visibili
+OrganicFunctionsNotInUse = Ora: nessuna azienda gestita è biologica, le funzioni sono nascoste

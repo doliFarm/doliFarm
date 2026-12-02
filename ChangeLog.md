@@ -1,5 +1,17 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.13.0 (2026-12-02)
+
+Audit 02 (CAMPO): esito dell'import del fascicolo, biologico solo quando serve, collegamenti alle registrazioni da controllare di doliTrace. Da installare con doliTrace 1.8.0. doliFarm non va riattivato: `DOLIFARM_BIO_IN_USE` è calcolato dalla riattivazione di doliTrace (e dalla configurazione di doliFarm).
+
+- **Biologico solo quando serve** (audit 02, CAMPO-18): se nessuna azienda gestita è biologica (nessun certificato nel soggetto terzo, nessun organismo di controllo nel fascicolo, nessun appezzamento biologico o in conversione), nella scheda dell'appezzamento la sezione "Agricoltura biologica" vuota o convenzionale non compare (resta in modifica e nella scheda "Biologico", per iniziare la conversione), nella scheda del fascicolo non compaiono organismo di controllo e data di adesione vuoti e nella scheda PDF dell'appezzamento non compare "Convenzionale". Nuova opzione "Mostra sempre le funzioni del biologico" nella configurazione, con lo stato attuale. Lo stato è tenuto nella costante `DOLIFARM_BIO_IN_USE`, ricalcolata alla riattivazione, nella configurazione e quando cambiano terzi, fascicoli e appezzamenti; la usano anche i menu di doliTrace.
+
+- **Esito dell'import del fascicolo** (audit 02, CAMPO-13): dopo la conferma dell'import XML si apre una pagina con quanto importato (appezzamenti, piano grafico, macchine...), gli avvisi da verificare, il registro dell'import e i controlli del fascicolo con l'azione da fare: appezzamenti senza disegno (con la ricerca al catasto), in coda o non trovati; usi del suolo senza coltura collegata (per l'amministratore il link al dizionario); piani di produzione mancanti o in bozza; magazzini del fascicolo non indicati. I controlli si aprono anche dalla scheda del fascicolo con il pulsante "Controlli del fascicolo".
+
+- Dashboard, attività programmate: un'operazione senza descrizione mostra l'etichetta del tipo (es. "Sarchiatura") invece del codice (audit 02, CAMPO-04).
+- Dashboard, "Da attenzionare": operazioni, raccolte e trattamenti in bozza e trattamenti in bozza da più di 30 giorni aprono la pagina "Registrazioni da controllare" di doliTrace filtrata per tipo e azienda (audit 02, CAMPO-11), quando doliTrace la ha; prima aprivano gli elenchi, per operazioni e raccolte senza il filtro dell'azienda.
+- Panoramica PROFESSIONAL: accanto al motivo principale di un'azienda con bozze o trattamenti convalidati con avvisi, un'icona apre le sue registrazioni da controllare.
+
 ## 1.12.0 (2026-12-01)
 
 Panoramica PROFESSIONAL: due motivi che prima erano solo nella dashboard di un'azienda. Nessuna riattivazione di doliFarm; per i trattamenti con avvisi serve doliTrace 1.7.0 riattivato.
