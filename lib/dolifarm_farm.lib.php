@@ -371,6 +371,25 @@ function dolifarmFarmSelectHtml($form, int $selected, string $htmlname = 'socid'
 }
 
 /**
+ * Reference of a record of doliTrace as plain text: "Bozza n. 16" instead of "(PROV16)" when doliTrace has it
+ * (audit 02, CAMPO-01)
+ *
+ * @param	string	$ref	Reference
+ * @return	string
+ */
+function dolifarmRefText($ref)
+{
+	$ref = (string) $ref;
+	if (strpos($ref, '(PROV') === 0 && isModEnabled('dolitrace')) {
+		dol_include_once('/dolitrace/lib/dolitrace_ref.lib.php');
+		if (function_exists('dolitraceRefText')) {
+			return dolitraceRefText($ref);
+		}
+	}
+	return $ref;
+}
+
+/**
  * Current dossier of a farm: the enabled one with the latest validation date, otherwise the latest draft
  *
  * @param	DoliDB	$db		Database handler

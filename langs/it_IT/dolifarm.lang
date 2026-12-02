@@ -9,7 +9,7 @@ Dolifarm = Fascicoli
 # ==============================================================================
 # MENUS
 # ==============================================================================
-DoliFarmArea = Area gestione agricola
+DoliFarmArea = doliFarm - gestione agricola
 DoliFarmFarmDossier = Fascicolo aziendale
 DoliFarmFarmDossiers = Fascicoli aziendali
 DoliFarmPlot = Appezzamento
@@ -1360,11 +1360,11 @@ PlotSignParcel = Part. %s
 PlotSignScan = Inquadra il QR per aprire la scheda dell'appezzamento
 
 # Menu of the suite (24/11/2026)
-DolifarmTopMenu = doliFarm
+DolifarmTopMenu = CAMPO
 
 # Area of doliFarm: dashboard (24/11/2026)
 BoxAreaSituation = Situazione delle aziende (doliFarm)
-BoxAreaSituationDescription = Fascicolo, Quaderno di campagna e Dati di campo: stato e cose da fare
+BoxAreaSituationDescription = Fascicolo, Quaderno di campagna e Sensori e meteo: stato e cose da fare
 BoxAreaAlerts = Avvisi delle aziende (doliFarm)
 BoxAreaAlertsDescription = Agrofarmaci revocati in magazzino, scarichi da regolarizzare, bozze vecchie, stazioni meteo
 BoxAreaExternal = Banche dati esterne (doliFarm)
@@ -1424,7 +1424,7 @@ AreaExtJobs = Processi pianificati
 AreaBoxTitleFarms = Situazione delle aziende
 AreaBoxTitleFarm = Situazione dell'azienda
 AreaNotebook = Quaderno di campagna
-AreaField = Dati di campo
+AreaField = Sensori e meteo
 AreaFarmsDossiers = Aziende: %s, con fascicolo: %s
 AreaPlots = Appezzamenti: %s (%s ha)
 AreaFarmsWithoutDossier = Aziende senza fascicolo: %s.
@@ -1455,7 +1455,7 @@ LoginPageTitle = Pagina dopo l'accesso
 DOLIFARM_LOGIN_PAGE = Pagina che si apre dopo l'accesso
 DOLIFARM_LOGIN_PAGEHelp = Per gli utenti interni che vedono i fascicoli. Ogni utente può disattivarla togliendo la spunta "Apri questa pagina a ogni accesso" in Aiutami.
 LoginPageStart = Aiutami
-LoginPageArea = Area doliFarm (riquadri Fascicolo, Quaderno di campagna, Dati di campo)
+LoginPageArea = Area doliFarm (riquadri Fascicolo, Quaderno di campagna, Sensori e meteo)
 LoginPageAuto = Aiutami finché la configurazione non è completa, poi Area doliFarm
 
 # Terzi: PEC, codice SDI, dati dalla partita IVA (30/11/2026)
@@ -1748,8 +1748,8 @@ PortAreaDossier = Fasc.
 PortAreaDossierHelp = Fascicolo aziendale
 PortAreaNotebook = QdC
 PortAreaNotebookHelp = Quaderno di campagna
-PortAreaField = Campo
-PortAreaFieldHelp = Dati di campo (stazioni meteo)
+PortAreaField = Sensori
+PortAreaFieldHelp = Sensori e meteo (stazioni meteo)
 PortAreaBio = BIO
 PortAreaBioHelp = Biologico
 PortAreaPlans = Piani

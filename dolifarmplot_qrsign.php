@@ -120,7 +120,7 @@ if ($action == 'pdf') {
 $title = $langs->trans('PlotSignTitle');
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolifarm page-plot-qrsign');
 if (count($plots) == 1) {
-	$linkback = '<a href="'.dol_buildpath('/dolifarm/dolifarmplot_card.php', 1).'?id='.$plots[0]->id.'">'.$langs->trans('Back').'</a>';
+	$linkback = '<a href="'.dol_buildpath('/dolifarm/dolifarmplot_card.php', 1).'?id='.$plots[0]->id.'">'.$langs->trans('GoBack').'</a>';
 } else {
 	$linkback = '<a href="'.dol_buildpath('/dolifarm/dolifarmplot_list.php', 1).'">'.$langs->trans('BackToList').'</a>';
 }
