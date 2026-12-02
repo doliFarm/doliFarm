@@ -2,6 +2,8 @@
 
 ## Non rilasciata
 
+- **Esito dell'import del fascicolo** (audit 02, CAMPO-13): dopo la conferma dell'import XML si apre una pagina con quanto importato (appezzamenti, piano grafico, macchine...), gli avvisi da verificare, il registro dell'import e i controlli del fascicolo con l'azione da fare: appezzamenti senza disegno (con la ricerca al catasto), in coda o non trovati; usi del suolo senza coltura collegata (per l'amministratore il link al dizionario); piani di produzione mancanti o in bozza; magazzini del fascicolo non indicati. I controlli si aprono anche dalla scheda del fascicolo con il pulsante "Controlli del fascicolo".
+
 - Dashboard, attività programmate: un'operazione senza descrizione mostra l'etichetta del tipo (es. "Sarchiatura") invece del codice (audit 02, CAMPO-04).
 - Dashboard, "Da attenzionare": operazioni, raccolte e trattamenti in bozza e trattamenti in bozza da più di 30 giorni aprono la pagina "Registrazioni da controllare" di doliTrace filtrata per tipo e azienda (audit 02, CAMPO-11), quando doliTrace la ha; prima aprivano gli elenchi, per operazioni e raccolte senza il filtro dell'azienda.
 - Panoramica PROFESSIONAL: accanto al motivo principale di un'azienda con bozze o trattamenti convalidati con avvisi, un'icona apre le sue registrazioni da controllare.
