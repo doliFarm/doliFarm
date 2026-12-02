@@ -1,6 +1,8 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciata
+## 1.13.0 (2026-12-02)
+
+Audit 02 (CAMPO): esito dell'import del fascicolo, biologico solo quando serve, collegamenti alle registrazioni da controllare di doliTrace. Da installare con doliTrace 1.8.0. doliFarm non va riattivato: `DOLIFARM_BIO_IN_USE` è calcolato dalla riattivazione di doliTrace (e dalla configurazione di doliFarm).
 
 - **Biologico solo quando serve** (audit 02, CAMPO-18): se nessuna azienda gestita è biologica (nessun certificato nel soggetto terzo, nessun organismo di controllo nel fascicolo, nessun appezzamento biologico o in conversione), nella scheda dell'appezzamento la sezione "Agricoltura biologica" vuota o convenzionale non compare (resta in modifica e nella scheda "Biologico", per iniziare la conversione), nella scheda del fascicolo non compaiono organismo di controllo e data di adesione vuoti e nella scheda PDF dell'appezzamento non compare "Convenzionale". Nuova opzione "Mostra sempre le funzioni del biologico" nella configurazione, con lo stato attuale. Lo stato è tenuto nella costante `DOLIFARM_BIO_IN_USE`, ricalcolata alla riattivazione, nella configurazione e quando cambiano terzi, fascicoli e appezzamenti; la usano anche i menu di doliTrace.
 
