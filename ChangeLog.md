@@ -3,6 +3,8 @@
 ## Non rilasciata
 
 - Dashboard, attività programmate: un'operazione senza descrizione mostra l'etichetta del tipo (es. "Sarchiatura") invece del codice (audit 02, CAMPO-04).
+- Dashboard, "Da attenzionare": operazioni, raccolte e trattamenti in bozza e trattamenti in bozza da più di 30 giorni aprono la pagina "Registrazioni da controllare" di doliTrace filtrata per tipo e azienda (audit 02, CAMPO-11), quando doliTrace la ha; prima aprivano gli elenchi, per operazioni e raccolte senza il filtro dell'azienda.
+- Panoramica PROFESSIONAL: accanto al motivo principale di un'azienda con bozze o trattamenti convalidati con avvisi, un'icona apre le sue registrazioni da controllare.
 
 ## 1.12.0 (2026-12-01)
 

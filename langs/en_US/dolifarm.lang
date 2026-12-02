@@ -1688,6 +1688,7 @@ PortRegularHidden = %s regular farms hidden
 PortShowAll = Show all
 PortOrderPriority = by priority
 PortExportCsv = Export CSV
+PortSeeRecordsToCheck = Records to check of this farm
 PortMainReason = Main reason
 PortNextExpiry = Expiry date
 PortSurface = Surface

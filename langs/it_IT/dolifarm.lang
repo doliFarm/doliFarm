@@ -1738,6 +1738,7 @@ PortRegularHidden = %s regolari nascoste
 PortShowAll = Mostra tutte
 PortOrderPriority = ordine per priorità
 PortExportCsv = Esporta CSV
+PortSeeRecordsToCheck = Registrazioni da controllare di questa azienda
 PortMainReason = Motivo principale
 PortNextExpiry = Scadenza
 PortSurface = Superficie

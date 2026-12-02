@@ -751,7 +751,13 @@ function dolifarmPortfolioHtml(array $allrows, array $filters, $sale, $langs, $l
 		$reasons = array_column($row['reasons'], 1);
 		$first = (string) reset($reasons);
 		$more = (count($reasons) > 1 ? ' <span class="badge badge-secondary classfortooltip" title="'.dol_escape_htmltag(implode('<br>', array_map('dol_escape_htmltag', array_slice($reasons, 1)))).'">+'.(count($reasons) - 1).'</span>' : '');
-		$out .= '<td class="tdoverflowmax150" title="'.dol_escape_htmltag($first).'">'.dol_escape_htmltag($first).$more.'</td>';
+		// Drafts or treatments with warnings among the reasons: icon to the records of the farm on the page of the records
+		// to check of doliTrace (audit 02, CAMPO-11)
+		$codes = array_column($row['reasons'], 3);
+		$reviewstate = (array_intersect(array('drafts', 'legaldrafts'), $codes) ? 'drafts' : (in_array('treatwarnings', $codes, true) ? 'validatedwarn' : ''));
+		$reviewurl = ($reviewstate !== '' ? dolifarmAreaReviewUrl('', '', (int) $row['socid'], $reviewstate) : '');
+		$review = ($reviewurl !== '' ? ' <a href="'.dol_escape_htmltag($reviewurl).'" title="'.dol_escape_htmltag($langs->transnoentities('PortSeeRecordsToCheck')).'">'.img_picto('', 'fa-clipboard-check', 'class="paddingleft"').'</a>' : '');
+		$out .= '<td class="tdoverflowmax150" title="'.dol_escape_htmltag($first).'">'.dol_escape_htmltag($first).$more.$review.'</td>';
 		foreach ($areas as $code => $def) {
 			$lv = (int) ($row['areas'][$code] ?? -1);
 			$label = $langs->transnoentities($def[1]).': '.$langs->transnoentities($dotlabels[$lv]);

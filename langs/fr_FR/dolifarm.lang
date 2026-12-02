@@ -1664,6 +1664,7 @@ PortRegularHidden = %s régulières masquées
 PortShowAll = Tout afficher
 PortOrderPriority = par priorité
 PortExportCsv = Exporter en CSV
+PortSeeRecordsToCheck = Enregistrements à contrôler de cette exploitation
 PortMainReason = Motif principal
 PortNextExpiry = Échéance
 PortSurface = Surface
