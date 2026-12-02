@@ -300,13 +300,17 @@ function dolifarm_plot_print_fields($object, $layout, $mode)
 	print '<div class="clearboth"></div>';
 	print '</div>';
 
-	// Organic farming and constraints
+	// Organic farming and constraints; no empty organic fields when no managed farm is organic (audit 02, CAMPO-18)
+	dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+	$bioshown = dolifarmBioHideFields($object, array('fk_status_bio', 'date_conversion_start', 'date_conversion_end'), $mode, true);
 	print '<div class="dolifarm-section">';
 	print '<div class="fichecenter">';
 	print '<div class="fichehalfleft">';
-	dolifarmPrintFieldsTable($object, $layout['bio'], $mode, 'OrganicFarming', $options);
-	print '</div>';
-	print '<div class="fichehalfright">';
+	if ($bioshown) {
+		dolifarmPrintFieldsTable($object, $layout['bio'], $mode, 'OrganicFarming', $options);
+		print '</div>';
+		print '<div class="fichehalfright">';
+	}
 	dolifarmPrintFieldsTable($object, $layout['zones'], $mode, 'EnvironmentalConstraints', $options);
 	print '</div>';
 	print '</div>';

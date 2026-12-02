@@ -252,6 +252,7 @@ function dolifarmBioSync($db, $plotid)
 		dol_syslog(__FUNCTION__.' '.$db->lasterror(), LOG_ERR);
 		return -1;
 	}
+	dolifarmBioRefreshInUse($db);
 	return 1;
 }
 
@@ -536,4 +537,99 @@ function dolifarmBioWarehouseFor($db, $warehouseid, $status)
 		return (int) $obj->rowid;
 	}
 	return $warehouseid;
+}
+
+/**
+ * Organic farms among some farms: certificate on the third party, control body on an enabled dossier, plots organic
+ * or in conversion (audit 02, CAMPO-18)
+ *
+ * @param	DoliDB	$db			Database handler
+ * @param	int[]	$socids		Farms
+ * @return	int[]				Organic farms
+ */
+function dolifarmBioOrganicFarmIds($db, array $socids)
+{
+	$socids = array_filter(array_map('intval', $socids));
+	if (empty($socids)) {
+		return array();
+	}
+	$p = $db->prefix();
+	$in = $db->sanitize(implode(',', $socids));
+	$sqls = array(
+		"SELECT x.fk_object as socid FROM ".$p."societe_extrafields as x WHERE x.fk_object IN (".$in.") AND ((x.dolifarm_bio_cert IS NOT NULL AND x.dolifarm_bio_cert <> '') OR x.dolifarm_bio_cert_end IS NOT NULL)",
+		"SELECT d.fk_soc as socid FROM ".$p."dolifarm_farmdossier as d WHERE d.fk_soc IN (".$in.") AND d.entity IN (".getEntity('dolifarmfarmdossier').") AND d.status IN (0, 1) AND d.fk_soc_bio_body > 0",
+		"SELECT t.fk_soc as socid FROM ".$p."dolifarm_plot as t WHERE t.fk_soc IN (".$in.") AND t.entity IN (".getEntity('dolifarmplot').") AND t.status IN (0, 1) AND t.fk_status_bio IS NOT NULL AND t.fk_status_bio <> '' AND t.fk_status_bio <> 'CONV'",
+	);
+	$ids = array();
+	foreach ($sqls as $sql) {
+		$resql = $db->query($sql);
+		if (!$resql) {
+			// For example the extrafield not created yet
+			dol_syslog(__FUNCTION__.' '.$db->lasterror(), LOG_DEBUG);
+			continue;
+		}
+		while ($obj = $db->fetch_object($resql)) {
+			$ids[(int) $obj->socid] = (int) $obj->socid;
+		}
+		$db->free($resql);
+	}
+	return array_values($ids);
+}
+
+/**
+ * Compute again whether a managed farm is organic and keep it in DOLIFARM_BIO_IN_USE, read by the menus and the cards
+ * (audit 02, CAMPO-18). Called when a third party, a dossier or a plot changes, at the activation and in the setup.
+ *
+ * @param	DoliDB	$db		Database handler
+ * @return	int				1 if a managed farm is organic, 0 if not
+ */
+function dolifarmBioRefreshInUse($db)
+{
+	global $conf;
+
+	dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
+	$inuse = (count(dolifarmBioOrganicFarmIds($db, (array) dolifarmManagedFarmIds(true))) ? 1 : 0);
+	if (!isset($conf->global->DOLIFARM_BIO_IN_USE) || getDolGlobalInt('DOLIFARM_BIO_IN_USE') != $inuse) {
+		require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+		dolibarr_set_const($db, 'DOLIFARM_BIO_IN_USE', $inuse, 'chaine', 0, 'Set by doliFarm: a managed farm is organic', $conf->entity);
+	}
+	return $inuse;
+}
+
+/**
+ * Whether the functions of the organic farming are shown: a managed farm is organic, or shown always in the setup
+ *
+ * @return	bool
+ */
+function dolifarmBioInUse()
+{
+	return (getDolGlobalInt('DOLIFARM_BIO_SHOW') || getDolGlobalInt('DOLIFARM_BIO_IN_USE'));
+}
+
+/**
+ * Hide organic fields of a card when no managed farm is organic: in view the empty or non-organic values, in the
+ * forms all of them unless kept (they are the way to declare the organic farming, for example on the plot)
+ *
+ * @param	CommonObject	$object			Object
+ * @param	string[]		$fields			Organic fields
+ * @param	string			$mode			view, create or edit
+ * @param	bool			$keepinforms	True to keep them in create and edit
+ * @return	int								Number of fields still shown
+ */
+function dolifarmBioHideFields($object, array $fields, $mode, $keepinforms = false)
+{
+	$shown = 0;
+	foreach ($fields as $field) {
+		if (!isset($object->fields[$field]) || empty($object->fields[$field]['visible'])) {
+			continue;
+		}
+		$value = $object->$field ?? null;
+		$hide = !dolifarmBioInUse() && ($mode == 'view' ? (empty($value) || in_array((string) $value, array('CONV', 'NONBIO'), true)) : !$keepinforms);
+		if ($hide) {
+			$object->fields[$field]['visible'] = 0;
+		} else {
+			$shown++;
+		}
+	}
+	return $shown;
 }

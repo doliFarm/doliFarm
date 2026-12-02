@@ -2,6 +2,8 @@
 
 ## Non rilasciata
 
+- **Biologico solo quando serve** (audit 02, CAMPO-18): se nessuna azienda gestita è biologica (nessun certificato nel soggetto terzo, nessun organismo di controllo nel fascicolo, nessun appezzamento biologico o in conversione), nella scheda dell'appezzamento la sezione "Agricoltura biologica" vuota o convenzionale non compare (resta in modifica e nella scheda "Biologico", per iniziare la conversione), nella scheda del fascicolo non compaiono organismo di controllo e data di adesione vuoti e nella scheda PDF dell'appezzamento non compare "Convenzionale". Nuova opzione "Mostra sempre le funzioni del biologico" nella configurazione, con lo stato attuale. Lo stato è tenuto nella costante `DOLIFARM_BIO_IN_USE`, ricalcolata alla riattivazione, nella configurazione e quando cambiano terzi, fascicoli e appezzamenti; la usano anche i menu di doliTrace.
+
 - **Esito dell'import del fascicolo** (audit 02, CAMPO-13): dopo la conferma dell'import XML si apre una pagina con quanto importato (appezzamenti, piano grafico, macchine...), gli avvisi da verificare, il registro dell'import e i controlli del fascicolo con l'azione da fare: appezzamenti senza disegno (con la ricerca al catasto), in coda o non trovati; usi del suolo senza coltura collegata (per l'amministratore il link al dizionario); piani di produzione mancanti o in bozza; magazzini del fascicolo non indicati. I controlli si aprono anche dalla scheda del fascicolo con il pulsante "Controlli del fascicolo".
 
 - Dashboard, attività programmate: un'operazione senza descrizione mostra l'etichetta del tipo (es. "Sarchiatura") invece del codice (audit 02, CAMPO-04).

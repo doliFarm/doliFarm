@@ -165,6 +165,11 @@ $managedfarmsitem->setSaveCallBack(function () {
 	return 0;
 });
 
+// Organic farming: functions shown only when a managed farm is organic, or always (audit 02, CAMPO-18)
+$formSetup->newItem('OrganicFunctions')->setAsTitle();
+$bioshowitem = $formSetup->newItem('DOLIFARM_BIO_SHOW')->setAsYesNo();
+$bioshowitem->helpText = $langs->transnoentities('DOLIFARM_BIO_SHOWHelp');
+
 // Warehouses used when the farm dossier has none (single-farm mode)
 if (isModEnabled('stock')) {
 	dol_include_once('/dolifarm/lib/dolifarm_warehouse.lib.php');
@@ -290,6 +295,10 @@ if (isset($farmsocitem)) {
 dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 // Menu titles in the singular or in the plural according to the mode (the switch reloads this page)
 dolifarmSyncMenuTitles($db);
+// Organic farming in use: computed again here too, as the mode and the managed farms change in this page
+dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+$bioinuse = dolifarmBioRefreshInUse($db);
+$bioshowitem->nameText = $langs->trans('DOLIFARM_BIO_SHOW').'<br><span class="opacitymedium small">'.$langs->trans($bioinuse ? 'OrganicFunctionsInUse' : 'OrganicFunctionsNotInUse').'</span>';
 // Multi-farm mode: dossier and warehouses of the affiliated farms and processors that do not have them yet
 // (they are created when the third party is saved, so the farms affiliated before the switch of the mode lack them)
 if ($action == 'syncaffiliated' && getDolGlobalInt('DOLIFARM_MULTIFARM')) {

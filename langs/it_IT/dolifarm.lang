@@ -1826,3 +1826,10 @@ ImportCheckPlansDraft = %s piani di produzione su %s sono in bozza: completarli 
 ImportCheckPlansOk = %s piani di produzione, tutti convalidati.
 ImportCheckWarehouses = Magazzini non impostati: %s. Senza magazzino trattamenti e raccolte non muovono le giacenze.
 ImportCheckWarehousesOk = Magazzini delle forniture e dei prodotti impostati.
+
+# Organic functions only when in use (audit 02, CAMPO-18)
+OrganicFunctions = Biologico
+DOLIFARM_BIO_SHOW = Mostra sempre le funzioni del biologico
+DOLIFARM_BIO_SHOWHelp = Senza questa opzione menu Biologico (registri e ispezioni), stato biologico delle raccolte, sementi biologiche nelle operazioni e campi biologici vuoti nelle schede compaiono solo se almeno un'azienda gestita è biologica: certificato nel soggetto terzo, organismo di controllo nel fascicolo o appezzamenti biologici o in conversione. Stato e periodi biologici dell'appezzamento restano sempre modificabili, per iniziare la conversione.
+OrganicFunctionsInUse = Ora: almeno un'azienda gestita è biologica, le funzioni sono visibili
+OrganicFunctionsNotInUse = Ora: nessuna azienda gestita è biologica, le funzioni sono nascoste

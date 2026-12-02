@@ -473,6 +473,9 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	//$keyforbreak='fieldkeytoswitchonsecondcolumn';	// We change column just before this field
 	//unset($object->fields['fk_project']);				// Hide field already shown in banner
 	//unset($object->fields['fk_soc']);					// Hide field already shown in banner
+	// No empty organic fields when no managed farm is organic (audit 02, CAMPO-18)
+	dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+	dolifarmBioHideFields($object, array('fk_soc_bio_body', 'date_bio_membership'), 'view');
 	include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_view.tpl.php';
 
 	// Other attributes. Fields from hook formObjectOptions and Extrafields.

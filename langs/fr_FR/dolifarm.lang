@@ -1752,3 +1752,10 @@ ImportCheckPlansDraft = %s plans de production sur %s sont en brouillon : les co
 ImportCheckPlansOk = %s plans de production, tous validés.
 ImportCheckWarehouses = Entrepôts non définis : %s. Sans entrepôt, traitements et récoltes ne mouvementent pas le stock.
 ImportCheckWarehousesOk = Entrepôts des fournitures et des produits définis.
+
+# Organic functions only when in use (audit 02, CAMPO-18)
+OrganicFunctions = Agriculture biologique
+DOLIFARM_BIO_SHOW = Toujours afficher les fonctions bio
+DOLIFARM_BIO_SHOWHelp = Sans cette option le menu Biologique (registres et inspections), le statut bio des récoltes, les semences bio dans les opérations et les champs bio vides des fiches n'apparaissent que si au moins une exploitation gérée est bio : certificat sur le tiers, organisme de contrôle sur le dossier ou parcelles bio ou en conversion. Le statut et les périodes bio de la parcelle restent toujours modifiables, pour commencer la conversion.
+OrganicFunctionsInUse = Maintenant : au moins une exploitation gérée est bio, les fonctions sont visibles
+OrganicFunctionsNotInUse = Maintenant : aucune exploitation gérée n'est bio, les fonctions sont masquées
