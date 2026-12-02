@@ -1,5 +1,9 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciata
+
+- Dashboard, attività programmate: un'operazione senza descrizione mostra l'etichetta del tipo (es. "Sarchiatura") invece del codice (audit 02, CAMPO-04).
+
 ## 1.12.0 (2026-12-01)
 
 Panoramica PROFESSIONAL: due motivi che prima erano solo nella dashboard di un'azienda. Nessuna riattivazione di doliFarm; per i trattamenti con avvisi serve doliTrace 1.7.0 riattivato.

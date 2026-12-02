@@ -754,14 +754,15 @@ function dolifarmDashboardPlanned($db, $user, $langs, array $socids, $days = 7, 
 	$from = "'".$db->idate(dol_get_first_hour(dol_now()))."'";
 	$to = "'".$db->idate(dol_time_plus_duree(dol_get_first_hour(dol_now()), $days + 1, 'd'))."'";
 	if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
-		$sql = "SELECT o.rowid, o.ref, o.label, o.fk_operation_type, o.date_op as date, o.status, c.fk_soc, pl.label as plot";
+		$sql = "SELECT o.rowid, o.ref, o.label, o.fk_operation_type, ot.label as type_label, o.date_op as date, o.status, c.fk_soc, pl.label as plot";
 		$sql .= " FROM ".$p."dolitrace_operation as o INNER JOIN ".$p."dolitrace_cropplan as c ON c.rowid = o.fk_cropplan";
 		$sql .= " LEFT JOIN ".$p."dolifarm_plot as pl ON pl.rowid = c.fk_plot";
+		$sql .= " LEFT JOIN ".$p."dolifarm_c_operation_type as ot ON ot.code = o.fk_operation_type";
 		$sql .= " WHERE c.fk_soc IN (".$in.") AND o.entity IN (".getEntity('dolitraceoperation').") AND (o.status IS NULL OR o.status <> 9)";
 		$sql .= " AND o.date_op >= ".$from." AND o.date_op < ".$to;
 		foreach (dolifarmAreaRows($db, $sql) as $row) {
 			$res['rows'][] = array('date' => (int) $db->jdate($row->date), 'type' => $langs->trans('AreaActOperation'), 'ref' => (string) $row->ref,
-				'label' => (string) ($row->label ?: $row->fk_operation_type), 'plot' => (string) $row->plot, 'draft' => ((int) $row->status == 0), 'fk_soc' => (int) $row->fk_soc,
+				'label' => (string) ($row->label ?: ($row->type_label ? $langs->trans((string) $row->type_label) : $row->fk_operation_type)), 'plot' => (string) $row->plot, 'draft' => ((int) $row->status == 0), 'fk_soc' => (int) $row->fk_soc,
 				'url' => dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?id='.((int) $row->rowid), 'icon' => dolifarm_get_fa_icon('operation'));
 		}
 	}
