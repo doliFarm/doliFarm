@@ -375,7 +375,7 @@ FertGroupHelp = ORG organic fertilization (AGEA sheet 6), MIN chemical fertiliza
 # Keys aligned with it_IT (01/11/2026)
 CHARSET = UTF-8
 Dolifarm = Farm dossiers
-DoliFarmArea = Farm management area
+DoliFarmArea = doliFarm - farm management
 DoliFarmFarmDossier = Farm dossier
 DoliFarmFarmDossiers = Farm dossiers
 DoliFarmPlot = Plot
@@ -1310,11 +1310,11 @@ PlotSignParcel = Parcel %s
 PlotSignScan = Scan the QR code to open the card of the plot
 
 # Menu of the suite (24/11/2026)
-DolifarmTopMenu = doliFarm
+DolifarmTopMenu = FIELD
 
 # Area of doliFarm: dashboard (24/11/2026)
 BoxAreaSituation = Situation of the farms (doliFarm)
-BoxAreaSituationDescription = Farm dossier, Field notebook and Field data: state and things to do
+BoxAreaSituationDescription = Farm dossier, Field notebook and Sensors and weather: state and things to do
 BoxAreaAlerts = Alerts of the farms (doliFarm)
 BoxAreaAlertsDescription = Revoked products in stock, stock to regularize, old drafts, weather stations
 BoxAreaExternal = External databases (doliFarm)
@@ -1374,7 +1374,7 @@ AreaExtJobs = Scheduled jobs
 AreaBoxTitleFarms = Status of the farms
 AreaBoxTitleFarm = Status of the farm
 AreaNotebook = Field notebook
-AreaField = Field data
+AreaField = Sensors and weather
 AreaFarmsDossiers = Farms: %s, with a dossier: %s
 AreaPlots = Plots: %s (%s ha)
 AreaFarmsWithoutDossier = Farms without a dossier: %s.
@@ -1405,7 +1405,7 @@ LoginPageTitle = Page after the login
 DOLIFARM_LOGIN_PAGE = Page opened after the login
 DOLIFARM_LOGIN_PAGEHelp = For the internal users who can see the dossiers. Each user can turn it off by unticking "Open this page at each login" in Help me.
 LoginPageStart = Help me
-LoginPageArea = doliFarm area (boxes Farm dossier, Field notebook, Field data)
+LoginPageArea = doliFarm area (boxes Farm dossier, Field notebook, Sensors and weather)
 LoginPageAuto = Help me until the setup is complete, then doliFarm area
 
 # Third parties: PEC, SDI code, data from the VAT number (30/11/2026)
@@ -1698,8 +1698,8 @@ PortAreaDossier = Dossier
 PortAreaDossierHelp = Farm dossier
 PortAreaNotebook = Log
 PortAreaNotebookHelp = Field notebook
-PortAreaField = Field
-PortAreaFieldHelp = Field data (weather stations)
+PortAreaField = Sensors
+PortAreaFieldHelp = Sensors and weather (weather stations)
 PortAreaBio = Organic
 PortAreaBioHelp = Organic farming
 PortAreaPlans = Plans

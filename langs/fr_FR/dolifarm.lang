@@ -345,7 +345,7 @@ FertGroupHelp = ORG fertilisation organique (feuille AGEA 6), MIN fertilisation 
 # Keys aligned with it_IT (01/11/2026)
 CHARSET = UTF-8
 Dolifarm = Dossiers d'exploitation
-DoliFarmArea = Espace gestion agricole
+DoliFarmArea = doliFarm - gestion agricole
 DoliFarmFarmDossier = Dossier d'exploitation
 DoliFarmFarmDossiers = Dossiers d'exploitation
 DoliFarmPlot = Parcelle
@@ -1286,11 +1286,11 @@ PlotSignParcel = Parcelle %s
 PlotSignScan = Scannez le QR code pour ouvrir la fiche de la parcelle
 
 # Menu of the suite (24/11/2026)
-DolifarmTopMenu = doliFarm
+DolifarmTopMenu = CHAMP
 
 # Area of doliFarm: dashboard (24/11/2026)
 BoxAreaSituation = Situation des exploitations (doliFarm)
-BoxAreaSituationDescription = Dossier, cahier de culture et données de terrain : état et choses à faire
+BoxAreaSituationDescription = Dossier, cahier de culture et capteurs et météo : état et choses à faire
 BoxAreaAlerts = Alertes des exploitations (doliFarm)
 BoxAreaAlertsDescription = Produits retirés en stock, stocks à régulariser, anciens brouillons, stations météo
 BoxAreaExternal = Bases de données externes (doliFarm)
@@ -1350,7 +1350,7 @@ AreaExtJobs = Travaux planifiés
 AreaBoxTitleFarms = Situation des exploitations
 AreaBoxTitleFarm = Situation de l'exploitation
 AreaNotebook = Cahier de campagne
-AreaField = Données de terrain
+AreaField = Capteurs et météo
 AreaFarmsDossiers = Exploitations : %s, avec un dossier : %s
 AreaPlots = Parcelles : %s (%s ha)
 AreaFarmsWithoutDossier = Exploitations sans dossier : %s.
@@ -1381,7 +1381,7 @@ LoginPageTitle = Page après la connexion
 DOLIFARM_LOGIN_PAGE = Page ouverte après la connexion
 DOLIFARM_LOGIN_PAGEHelp = Pour les utilisateurs internes qui voient les dossiers. Chaque utilisateur peut la désactiver en décochant « Ouvrir cette page à chaque connexion » dans Aidez-moi.
 LoginPageStart = Aidez-moi
-LoginPageArea = Espace doliFarm (encadrés Dossier, Cahier de campagne, Données de terrain)
+LoginPageArea = Espace doliFarm (encadrés Dossier, Cahier de campagne, Capteurs et météo)
 LoginPageAuto = Aidez-moi tant que la configuration n'est pas terminée, puis Espace doliFarm
 
 # Tiers : PEC, code SDI, données depuis le numéro de TVA (30/11/2026)
@@ -1674,8 +1674,8 @@ PortAreaDossier = Doss.
 PortAreaDossierHelp = Dossier de l'exploitation
 PortAreaNotebook = Cahier
 PortAreaNotebookHelp = Cahier de culture
-PortAreaField = Champ
-PortAreaFieldHelp = Données de terrain (stations météo)
+PortAreaField = Capteurs
+PortAreaFieldHelp = Capteurs et météo (stations météo)
 PortAreaBio = Bio
 PortAreaBioHelp = Agriculture biologique
 PortAreaPlans = Plans

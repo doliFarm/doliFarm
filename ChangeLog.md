@@ -1,5 +1,11 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciata
+
+- **Nome dell'area: CAMPO** (audit 02, CAMPO-01, decisione D1): il menu in alto della suite si chiama "CAMPO" (en "FIELD", fr "CHAMP"); il marchio doliFarm resta nel titolo della pagina iniziale ("doliFarm - gestione agricola"). La sezione "Dati di campo" diventa "Sensori e meteo" (riquadri e pagina dopo l'accesso) e il pallino "Campo" della panoramica "Sensori", così "campo" non ha due significati. Nessuna riattivazione: le etichette sono tradotte alla visualizzazione.
+- Dashboard e area doliFarm: le bozze di doliTrace mostrano "Bozza n. 16" invece di "(PROV16)".
+- Pulsanti "Riapri" di fitosanitari, colture, stime dei costi, fascicoli e macchine e "Torna indietro" dei cartelli QR: prima mostravano le chiavi non tradotte "Re-Open" e "Back".
+
 ## 1.13.0 (2026-12-02)
 
 Audit 02 (CAMPO): esito dell'import del fascicolo, biologico solo quando serve, collegamenti alle registrazioni da controllare di doliTrace. Da installare con doliTrace 1.8.0. doliFarm non va riattivato: `DOLIFARM_BIO_IN_USE` è calcolato dalla riattivazione di doliTrace (e dalla configurazione di doliFarm).

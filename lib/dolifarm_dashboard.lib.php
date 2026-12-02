@@ -806,11 +806,11 @@ function dolifarmDashboardPlannedHtml($planned, $farms, $langs)
 	}
 	foreach ($planned['rows'] as $row) {
 		$detail = array_filter(array($row['label'], $row['plot'], (count($farms) > 1 && isset($farms[$row['fk_soc']]) ? $farms[$row['fk_soc']] : '')), 'strlen');
-		$text = '<a href="'.dol_escape_htmltag($row['url']).'">'.img_picto('', $row['icon'], 'class="pictofixedwidth"').dol_escape_htmltag($row['type'].' '.$row['ref']).'</a>';
+		$text = '<a href="'.dol_escape_htmltag($row['url']).'">'.img_picto('', $row['icon'], 'class="pictofixedwidth"').dol_escape_htmltag($row['type'].' '.dolifarmRefText($row['ref'])).'</a>';
 		$text .= ($detail ? ' <span class="opacitymedium">· '.dol_escape_htmltag(implode(' · ', $detail)).'</span>' : '');
 		$text .= ($row['draft'] ? ' '.dolGetBadge($langs->trans('Draft'), '', 'status0') : '');
 		$out .= '<tr class="oddeven"><td class="nowraponall dolifarm-planned-date">'.dol_print_date($row['date'], '%a %d/%m').'</td>';
-		$out .= '<td class="tdoverflowmax300" title="'.dol_escape_htmltag(dol_string_nohtmltag($row['type'].' '.$row['ref'].($detail ? ' · '.implode(' · ', $detail) : ''))).'">'.$text.'</td></tr>';
+		$out .= '<td class="tdoverflowmax300" title="'.dol_escape_htmltag(dol_string_nohtmltag($row['type'].' '.dolifarmRefText($row['ref']).($detail ? ' · '.implode(' · ', $detail) : ''))).'">'.$text.'</td></tr>';
 	}
 	return $out.dolifarmAreaBoxEnd();
 }
@@ -864,7 +864,7 @@ function dolifarmDashboardPlansHtml($plans, $socid, $langs)
 		return $out.dolifarmAreaBoxEnd();
 	}
 	foreach ($plans['rows'] as $row) {
-		$name = '<a href="'.dol_escape_htmltag(dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?id='.$row['id']).'">'.dol_escape_htmltag($row['label'] !== '' ? $row['label'] : $row['ref']).'</a>';
+		$name = '<a href="'.dol_escape_htmltag(dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?id='.$row['id']).'">'.dol_escape_htmltag($row['label'] !== '' ? $row['label'] : dolifarmRefText($row['ref'])).'</a>';
 		$name .= ($row['plot'] !== '' ? ' <span class="opacitymedium">· '.dol_escape_htmltag($row['plot']).'</span>' : '');
 		if ($row['pct'] === null) {
 			$state = '<span class="opacitymedium">'.$langs->trans('DashPlanNoDates').'</span>';

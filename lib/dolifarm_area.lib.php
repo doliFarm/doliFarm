@@ -844,7 +844,7 @@ function dolifarmAreaActivityHtml($activity, $work, $langs)
 		$out .= '<tr class="liste_titre"><td colspan="3">'.$langs->trans('AreaActLast').'</td></tr>';
 		foreach ($activity['last'] as $row) {
 			$out .= '<tr class="oddeven"><td class="nowraponall">'.dol_print_date($row['date'], 'day').'</td>';
-			$out .= '<td class="tdoverflowmax150"><a href="'.dol_escape_htmltag($row['url']).'">'.img_picto('', $row['icon'], 'class="pictofixedwidth"').dol_escape_htmltag((string) $row['ref']).'</a></td>';
+			$out .= '<td class="tdoverflowmax150"><a href="'.dol_escape_htmltag($row['url']).'">'.img_picto('', $row['icon'], 'class="pictofixedwidth"').dol_escape_htmltag(dolifarmRefText($row['ref'])).'</a></td>';
 			$out .= '<td class="tdoverflowmax200 opacitymedium" title="'.dol_escape_htmltag($row['label']).'">'.dol_escape_htmltag($row['type'].($row['label'] !== '' ? ' - '.$row['label'] : '')).'</td></tr>';
 		}
 	}
