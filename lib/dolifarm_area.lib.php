@@ -184,7 +184,7 @@ function dolifarmAreaSituation($db, $user, $langs, array $socids, $withsetup = t
 	}
 	$area['facts'][] = $langs->trans('AreaPlots', $nbplots, price((float) ($obj->size ?? 0), 0, $langs, 0, 0, 2));
 	if (count($socids) > $withdossier) {
-		$area['config'][] = array($langs->trans('AreaFarmsWithoutDossier', count($socids) - $withdossier), dol_buildpath('/dolifarm/dolifarmfarmdossier_list.php', 1), $langs->trans('AreaImportDossier'));
+		$area['config'][] = array($langs->trans('AreaFarmsWithoutDossier', count($socids) - $withdossier), dol_buildpath('/dolifarm/dolifarmfarmdossier_import.php', 1), $langs->trans('AreaImportDossier'));
 	}
 	if ($nowarehouse > 0) {
 		$area['config'][] = array($langs->trans('AreaDossiersWithoutWarehouse', $nowarehouse), dol_buildpath('/dolifarm/dolifarmfarmdossier_list.php', 1), $langs->trans('AreaSee'));

@@ -1,5 +1,23 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciata
+
+Interfaccia, passo 1: menu di sinistra. **Riattivare doliFarm** (voce App di campo).
+
+- **Icone in tutte le voci del menu di sinistra** della suite (fascicolo, quaderno di campagna, sensori e meteo, aiuto), coerenti con gli oggetti: Dolibarr mostra l'icona solo nelle voci di primo livello, le altre la ricevono dall'hook `menuLeftMenuItems` (`dolifarm_menu_icon()` in `lib/dolifarm_icons.lib.php`). Una voce troppo lunga resta sulla sua riga e finisce con "...", il nome intero nel suggerimento.
+- Icone nuove: quaderno di campagna `fa-book-open` (la tracciabilità resta `fa-route`), sensori e meteo `fa-satellite-dish` (prima una chiave inglese), mezzi tecnici `fa-boxes`; nuove chiavi `treatment`, `inputs`, `organic`, `traceability`, `weather`.
+- "App di campo" diventa una voce principale subito dopo "Aiutami" (prima era una sua sottovoce).
+
+Interfaccia, passo 2: fascicoli aziendali.
+
+- **Importazione del fascicolo in una pagina sua** (`dolifarmfarmdossier_import.php`): scelta del file, anteprima, conferma, poi la pagina dell'esito come prima. L'elenco dei fascicoli non ha più il riquadro in alto: l'importazione è il pulsante accanto al "+". Nella scheda di un fascicolo, colonna di destra, un piccolo riquadro per importare (aggiornare) il fascicolo; "Torna indietro" riporta alla scheda.
+- **Modalità singola azienda**: la voce "Fascicolo aziendale" del menu apre direttamente la scheda del fascicolo dell'azienda configurata (l'elenco se non ha ancora un fascicolo).
+- I collegamenti "Importa il fascicolo" (pagina CAMPO, piano di produzione) aprono la pagina dell'importazione.
+- **PDF del fascicolo** chiamato `fascicolo_<azienda>_<data>.pdf` (nome dell'azienda senza accenti né spazi, data della generazione) invece del riferimento (`test.pdf`). Rigenerato lo stesso giorno sostituisce il file; in giorni diversi i file restano tutti nei documenti. L'email della scheda allega l'ultimo generato. I PDF già generati non cambiano nome.
+- Scheda del fascicolo: tolto il riquadro "Oggetti correlati" (collegamenti manuali di Dolibarr, mai usati); nella colonna di destra il nuovo riquadro "Contenuto del fascicolo": appezzamenti (con SAU e superficie condotta), piani di produzione (quanti in corso), macchine, consistenza zootecnica, fabbricati e dati SIAN, ognuno con il numero e il collegamento alla sua scheda. Utile soprattutto sul telefono, dove le schede diventano un menu a tendina senza i numeri.
+- Intestazione del fascicolo (in tutte le sue schede): con una sola azienda niente "Torna alla lista" né frecce precedente/successivo. Corretto: in tutte le schede della suite (fascicolo, appezzamento, macchina, consistenza zootecnica, fabbricato, operatore, costi standard e, con doliTrace, piano di produzione, trattamento, operazione, raccolta, ispezione bio) le frecce passano solo tra gli oggetti delle aziende che l'utente può vedere: prima potevano aprire un oggetto di un'altra azienda e dare "Accesso negato". Un unico filtro nell'hook di doliFarm, nessuna riattivazione.
+- Corretto: il cestino nel riquadro Documenti delle schede (fascicolo, appezzamento, macchina, fitosanitario, coltura, costi standard) dava "Impossibile rimuovere il file ''": il percorso del file era raddoppiato (difetto del modello di ModuleBuilder).
+
 ## 1.15.1 (2026-12-03)
 
 Meteo per appezzamento (decisione del 03/12/2026: il meteo si riferisce a un appezzamento, non all'azienda). Nessuna riattivazione.

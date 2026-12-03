@@ -696,9 +696,9 @@ class modDolifarm extends DolibarrModules
 			'target' => '',
 			'user' => 0,
 		);
-		// Field app (PWA) for the phone: under "Help me", in the same section at the bottom of the left menu of the three modules
+		// Field app (PWA) for the phone: main entry right after "Help me", at the bottom of the left menu of the three modules
 		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarm_start',
+			'fk_menu' => 'fk_mainmenu=dolifarm',
 			'type' => 'left',
 			'titre' => 'PwaTitle',
 			'prefix' => img_picto('', 'fa-mobile-alt', 'class="paddingright pictofixedwidth valignmiddle"'),
@@ -706,7 +706,7 @@ class modDolifarm extends DolibarrModules
 			'leftmenu' => 'dolitrace_pwa',
 			'url' => '/dolitrace/dolitrace_pwa.php',
 			'langs' => 'dolitrace@dolitrace',
-			'position' => 9020,	// After "Help me": Dolibarr looks for the parent only among the entries with a lower position; one position for each module (unique key of llx_menu)
+			'position' => 9020,	// After "Help me" (9010); one position for each module (unique key of llx_menu)
 			'enabled' => 'isModEnabled("dolitrace") && isModEnabled("dolifarm")',
 			'perms' => '$user->hasRight("dolitrace", "dolitracepwa", "use") || $user->hasRight("dolitrace", "dolitraceoperation", "write") || $user->hasRight("dolitrace", "dolitraceharvest", "write")',
 			'target' => '',

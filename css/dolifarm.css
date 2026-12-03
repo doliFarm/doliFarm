@@ -105,25 +105,12 @@
 	background: #2e7d32;
 }
 
-/* Left menu of doliFarm, doliTrace and doliField: "Help me", with "Field app" under it, is the last section, after a separator */
+/* Left menu of doliFarm, doliTrace and doliField: "Help me", then "Field app", are the last entries, after a separator */
 .blockvmenu:has(a.vmenu[href*="/dolifarm/dolifarm_start.php"]) {
 	margin-top: 12px;
 	border-top: 1px solid rgba(128, 128, 128, 0.5) !important;
 	padding-top: 8px;
 }
-/* "Field app" under "Help me": the menu of Dolibarr shows the icon (prefix) only for the main entries, so it is added here (fa-mobile-alt) */
-a.vsmenu[href*="/dolitrace/dolitrace_pwa.php"]::before {
-	content: "\f3cd";
-	display: inline-block;
-	width: 1.25em;
-	margin-right: 4px;
-	text-align: center;
-	font-family: "Font Awesome 5 Free";
-	font-weight: 900;
-	font-style: normal;
-	-webkit-font-smoothing: antialiased;
-}
-
 /* Area of doliFarm (dolifarmindex.php): boxes of the dashboard */
 .dolifarm-area {
 	margin-bottom: 15px;
@@ -887,4 +874,12 @@ a.dolifarm-farmnav-back {
 }
 .dolifarm-wg-dot {
 	margin-right: 8px;
+}
+
+/* Left menu of the suite: the entries with the icon of their object (hook menuLeftMenuItems) stay on one line with their
+   indent; a title too long ends with "..." (the whole title is in the tooltip) */
+#id-left .menu_contenu:has(> a.vsmenu > i.fas) {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
