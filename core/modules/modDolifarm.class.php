@@ -900,7 +900,8 @@ class modDolifarm extends DolibarrModules
 			'object' => 'DoliFarmMachine'
 		);
 		 */
-		// Technical inputs: register (organic check), plant protection products, fertilisers, qualified operators
+		// Technical inputs: one entry, whose page has the tabs plant protection products, fertilisers, corroborants and
+		// rules (lib/dolifarm_inputs.lib.php), and below it the qualified operators
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarmfarmdossier',
 			'type' => 'left',
@@ -916,53 +917,9 @@ class modDolifarm extends DolibarrModules
 			'target' => '',
 			'user' => 2,
 		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarminputs',
-			'type' => 'left',
-			'titre' => 'InputsRegister',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolifarminputs_register',
-			'url' => '/dolifarm/dolifarm_inputs.php',
-			'langs' => 'dolifarm@dolifarm',
-			'position' => 1100 + $r,
-			'enabled' => 'isModEnabled("dolifarm")',
-			'perms' => '$user->hasRight("dolifarm", "dolifarmagrodrug", "read") || $user->hasRight("dolifarm", "dolifarmfertilizer", "read")',
-			'target' => '',
-			'user' => 2,
-		);
 		/* BEGIN MODULEBUILDER LEFTMENU DOLIFARMAGRODRUG */
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarminputs',
-			'type' => 'left',
-			'titre' => 'MenuPlantProtectionProducts',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolifarmagrodrug',
-			'url' => '/dolifarm/dolifarmagrodrug_list.php',
-			'langs' => 'dolifarm@dolifarm',
-			'position' => 1100 + $r,
-			'enabled' => 'isModEnabled("dolifarm")',
-			'perms' => '$user->hasRight("dolifarm", "dolifarmagrodrug", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliFarmAgroDrug'
-		);
 		/* END MODULEBUILDER LEFTMENU DOLIFARMAGRODRUG */
 		/* BEGIN MODULEBUILDER LEFTMENU DOLIFARMFERTILIZER */
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarminputs',
-			'type' => 'left',
-			'titre' => 'DoliFarmFertilizers',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolifarmfertilizer',
-			'url' => '/dolifarm/dolifarmfertilizer_list.php',
-			'langs' => 'dolifarm@dolifarm',
-			'position' => 1100 + $r,
-			'enabled' => 'isModEnabled("dolifarm")',
-			'perms' => '$user->hasRight("dolifarm", "dolifarmfertilizer", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliFarmFertilizer'
-		);
 		/* END MODULEBUILDER LEFTMENU DOLIFARMFERTILIZER */
 		/* BEGIN MODULEBUILDER LEFTMENU DOLIFARMOPERATOR */
 		$this->menu[$r++] = array(

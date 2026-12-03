@@ -150,6 +150,11 @@ if (!$sortorder) {
 
 // Initialize array of search criteria
 $search_all = trim(GETPOST('search_all', 'alphanohtml'));
+// Technical inputs: tabs, and column and filter of the organic check only when organic farming is in use
+dol_include_once('/dolifarm/lib/dolifarm_inputs.lib.php');
+$bioinuse = dolifarmBioInUse();
+$search_bio = ($bioinuse ? dolifarmInputsBioGetFilter() : array());	// Results ticked: yes, verify, no
+$inputkind = (GETPOST('inputkind', 'aZ09') == 'corr' ? 'corr' : 'fert');	// Tab of the technical inputs: fertilisers or corroborants
 $search = array();
 foreach ($object->fields as $key => $val) {
 	if (GETPOST('search_'.$key, 'alpha') !== '') {
@@ -257,6 +262,7 @@ if (empty($reshook)) {
 			}
 		}
 		$search_all = '';
+		$search_bio = array();
 		$toselect = array();
 		$search_array_options = array();
 	}
@@ -288,6 +294,9 @@ $form = new Form($db);
 $now = dol_now();
 
 $title = $langs->trans("DoliFarmFertilizers");
+if ($inputkind == 'corr') {
+	$title = $langs->trans("InputsTabCorr");
+}
 //$help_url = "EN:Module_DoliFarmFertilizer|FR:Module_DoliFarmFertilizer_FR|ES:Módulo_DoliFarmFertilizer";
 $help_url = '';
 $morejs = array();
@@ -401,6 +410,12 @@ if ($socid) {
 //$sql.= dolSqlDateFilter("t.field", $search_xxxday, $search_xxxmonth, $search_xxxyear);
 // Add where from extra fields
 include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_search_sql.tpl.php';
+// Fertilisers or corroborants
+$sql .= ($inputkind == 'corr' ? " AND t.product_kind = 'CORROBORANT'" : " AND (t.product_kind IS NULL OR t.product_kind <> 'CORROBORANT')");
+// Result of the organic check
+if (!empty($search_bio)) {
+	$sql .= dolifarmInputsBioFilterSql($db, 'fertilizer', $search_bio);
+}
 // Add where from hooks
 $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListWhere', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -545,6 +560,10 @@ include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_search_param.tpl.php';
 $parameters = array('param' => &$param);
 $reshook = $hookmanager->executeHooks('printFieldListSearchParam', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
 $param .= $hookmanager->resPrint;
+foreach ($search_bio as $val) {
+	$param .= '&search_bio[]='.urlencode($val);
+}
+$param .= '&inputkind='.$inputkind;
 
 // List of mass actions available
 $arrayofmassactions = array(
@@ -561,7 +580,9 @@ if (GETPOSTINT('nomassaction') || in_array($massaction, array('presend', 'predel
 }
 $massactionbutton = $form->selectMassAction('', $arrayofmassactions);
 
+print dolifarmInputsTabs(($inputkind == 'corr' ? 'corr' : 'fert'));
 print '<form method="POST" id="searchFormList" action="'.$_SERVER["PHP_SELF"].'">'."\n";
+print '<input type="hidden" name="inputkind" value="'.$inputkind.'">';
 if ($optioncss != '') {
 	print '<input type="hidden" name="optioncss" value="'.$optioncss.'">';
 }
@@ -605,6 +626,9 @@ if ($search_all) {
 }
 
 $moreforfilter = '';
+if ($bioinuse) {
+	$moreforfilter .= dolifarmInputsBioCheckboxes($search_bio);
+}
 /*$moreforfilter.='<div class="divsearchfield">';
 $moreforfilter.= $langs->trans('MyFilter') . ': <input type="text" name="search_myfield" value="'.dol_escape_htmltag($search_myfield).'">';
 $moreforfilter.= '</div>';*/
@@ -629,6 +653,11 @@ if (!empty($moreforfilter)) {
 $varpage = empty($contextpage) ? $_SERVER["PHP_SELF"] : $contextpage;
 $htmlofselectarray = $form->multiSelectArrayWithCheckbox('selectedfields', $arrayfields, $varpage, $conf->main_checkbox_left_column);  // This also change content of $arrayfields with user setup
 $selectedfields = (($mode != 'kanban' && $mode != 'kanbangroupby') ? $htmlofselectarray : '');
+// Corroborants: the nature of the product is always the same, and N-P-K does not apply
+if ($inputkind == 'corr') {
+	$arrayfields['t.product_kind']['checked'] = 0;
+}
+$shownpk = ($inputkind != 'corr');
 $selectedfields .= (count($arrayofmassactions) ? $form->showCheckAddButtons('checkforselect', 1) : '');
 
 print '<div class="div-table-responsive">'; // You can use div-table-responsive-no-min if you don't need reserved height for your table
@@ -688,6 +717,13 @@ foreach ($object->fields as $key => $val) {
 // Extra fields
 include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_search_input.tpl.php';
 
+// N-P-K and organic check
+if ($shownpk) {
+	print '<td class="liste_titre"></td>';
+}
+if ($bioinuse) {
+	print '<td class="liste_titre"></td>';
+}
 // Fields from hook
 $parameters = array('arrayfields' => $arrayfields);
 $reshook = $hookmanager->executeHooks('printFieldListOption', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -734,6 +770,17 @@ foreach ($object->fields as $key => $val) {
 }
 // Extra fields
 include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_search_title.tpl.php';
+// Title N-P-K (the three nutrient fields can also be shown one by one)
+if ($shownpk) {
+	print getTitleFieldOfList($langs->trans('FertilizerNpk'), 0, $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder, 'center ', 0, $langs->trans('FertilizerNpkHelp'))."
+";
+	$totalarray['nbfield']++;
+}
+// Result of the organic check
+if ($bioinuse) {
+	print getTitleFieldOfList($langs->trans('InputsBioResult'), 0, $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder, '')."\n";
+	$totalarray['nbfield']++;
+}
 // Hook fields
 $parameters = array('arrayfields' => $arrayfields, 'param' => $param, 'sortfield' => $sortfield, 'sortorder' => $sortorder, 'totalarray' => &$totalarray);
 $reshook = $hookmanager->executeHooks('printFieldListTitle', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -888,6 +935,23 @@ while ($i < $imaxinloop) {
 		}
 		// Extra fields
 		include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_print_fields.tpl.php';
+		// Title N-P-K
+		if ($shownpk) {
+			$npk = array($obj->n_content, $obj->p2o5_content, $obj->k2o_content);
+			print '<td class="center nowraponall">'.(implode('', array_map('strval', $npk)) === '' ? '' : implode('-', array_map(function ($v) {
+				return ($v === null || $v === '' ? '0' : price2num((float) $v, 'MU') + 0);
+			}, $npk))).'</td>';
+			if (!$i) {
+				$totalarray['nbfield']++;
+			}
+		}
+		// Result of the organic check
+		if ($bioinuse) {
+			print '<td>'.dolifarmInputsBioCell($db, 'fertilizer', (int) $obj->rowid).'</td>';
+			if (!$i) {
+				$totalarray['nbfield']++;
+			}
+		}
 		// Fields from hook
 		$parameters = array('arrayfields' => $arrayfields, 'object' => $object, 'obj' => $obj, 'i' => $i, 'totalarray' => &$totalarray);
 		$reshook = $hookmanager->executeHooks('printFieldListValue', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -930,6 +994,7 @@ if ($num == 0) {
 			$colspan++;
 		}
 	}
+	$colspan += ($bioinuse ? 1 : 0) + ($shownpk ? 1 : 0);	// Organic check, N-P-K
 	print '<tr><td colspan="'.$colspan.'"><span class="opacitymedium">'.$langs->trans("NoRecordFound").'</span></td></tr>';
 }
 
@@ -944,6 +1009,7 @@ print '</table>'."\n";
 print '</div>'."\n";
 
 print '</form>'."\n";
+print dol_get_fiche_end();
 
 if (in_array('builddoc', array_keys($arrayofmassactions)) && ($nbtotalofrecords === '' || $nbtotalofrecords)) {
 	$hidegeneratedfilelistifempty = 1;
