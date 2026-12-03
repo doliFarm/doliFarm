@@ -1783,3 +1783,5 @@ DOLIFARM_BIO_SHOW = Always show the organic functions
 DOLIFARM_BIO_SHOWHelp = Without this option the Organic menu (registers and inspections), the organic status of harvests, organic seeds in operations and empty organic fields in the cards appear only when at least one managed farm is organic: certificate on the third party, control body on the dossier or plots organic or in conversion. Organic status and periods of the plot can always be edited, to start the conversion.
 OrganicFunctionsInUse = Now: at least one managed farm is organic, the functions are shown
 OrganicFunctionsNotInUse = Now: no managed farm is organic, the functions are hidden
+DashWeatherPlanned = Unfavourable forecast for the treatment of %s
+DashWeatherWindow = first suitable window: %s
