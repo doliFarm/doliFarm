@@ -483,17 +483,6 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
 	print '</table>';
 	print '</div>';
-
-	// Weather of the farm: now and the next days (doliField)
-	if (isModEnabled('dolifield') && $object->fk_soc > 0 && dol_include_once('/dolifield/lib/dolifield_farm.lib.php') && function_exists('dolifieldFarmWeatherBox')) {
-		$weatherbox = dolifieldFarmWeatherBox($db, $user, (int) $object->fk_soc);
-		if ($weatherbox !== '') {
-			print '<div class="fichehalfright">';
-			print '<div class="underbanner clearboth"></div>';
-			print $weatherbox;
-			print '</div>';
-		}
-	}
 	print '</div>';
 
 	print '<div class="clearboth"></div>';
