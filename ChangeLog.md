@@ -1,5 +1,11 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.16.1 (2026-12-03)
+
+Da installare con doliTrace 1.12.0. Nessuna riattivazione di doliFarm (si riattiva doliTrace), nessuna modifica al database.
+
+- Icone delle nuove voci del menu del quaderno di campagna: Trattamenti, Fertilizzazioni, Altre operazioni.
+
 ## 1.16.0 (2026-12-03)
 
 Interfaccia, passi 1-3: menu, fascicolo, mezzi tecnici. Da installare con doliTrace 1.11.0 (doliField 0.4.2 invariato). **Riattivare doliFarm e doliTrace** (menu). Nessuna modifica al database.
