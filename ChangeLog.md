@@ -1,5 +1,12 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.15.0 (2026-12-03)
+
+Meteo nella dashboard e nel fascicolo. Da installare con doliTrace 1.10.1 e doliField 0.4.1. Nessuna riattivazione.
+
+- **Avvisi delle previsioni** nel riquadro "Da guardare" della dashboard dell'azienda: trattamenti e fertilizzazioni in bozza o convalidati dei prossimi 3 giorni con previsioni oltre le soglie di doliField (vento, pioggia durante o dopo, temperatura) sugli appezzamenti interessati, con la prima finestra adatta delle 48 ore. Una registrazione senza ora si controlla dalle 7 alle 19. L'avviso non diventa mai la "prossima scadenza" del titolo.
+- **Riquadro "Meteo dell'azienda"** nella scheda del fascicolo, a destra dei dati: adesso (misurato dalla stazione o previsione), prossimi giorni (minima, massima, pioggia, vento massimo; giorni nella configurazione di doliField, predefinito 3), prima finestra adatta ai trattamenti, link alla scheda Meteo dell'appezzamento. Solo con doliField attivo e il permesso di lettura.
+
 ## 1.14.0 (2026-12-02)
 
 Audit 02, fase 1: nome dell'area CAMPO e linguaggio. Da installare con doliTrace 1.9.0 e doliField 0.3.8. Nessuna riattivazione.

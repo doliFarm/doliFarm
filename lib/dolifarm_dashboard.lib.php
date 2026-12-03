@@ -413,6 +413,26 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 		}
 	}
 
+	// Treatments and fertilizations of the next 3 days with a forecast over the thresholds (doliField)
+	if (isModEnabled('dolitrace') && isModEnabled('dolifield') && $user->hasRight('dolitrace', 'dolitracetreatment', 'read')
+		&& dol_include_once('/dolitrace/lib/dolitrace_weather.lib.php') && function_exists('dolitraceWeatherPlannedAlerts')) {
+		dol_include_once('/dolitrace/class/dolitracetreatment.class.php');
+		$langs->load('dolifield@dolifield');
+		foreach (dolitraceWeatherPlannedAlerts($db, $socids, 3) as $alert) {
+			$treatment = new DoliTraceTreatment($db);
+			$treatment->id = $alert['id'];
+			$treatment->ref = $alert['ref'];
+			$treatment->status = $alert['status'];
+			$text = implode('; ', $alert['warnings']);
+			if ($alert['window'] !== null) {
+				$text .= ' - '.$langs->trans('DashWeatherWindow', dol_print_date($alert['window']['from'], '%a %H:%M', 'tzuserrel').'-'.dol_print_date($alert['window']['to'], 'hour', 'tzuserrel'));
+			}
+			$when = ($alert['allday'] ? dol_print_date($alert['date'], '%a %d/%m', 'tzuserrel') : dol_print_date($alert['date'], '%a %d/%m %H:%M', 'tzuserrel'));
+			$add('warning', $langs->trans('DashWeatherPlanned', $when).': '.$text, '', '', $alert['date'], $alert['fk_soc'], $treatment->getNomUrl(1));
+			$rows[count($rows) - 1]['noexpiry'] = 1;	// Not a date to keep: never the "next expiry" of the title
+		}
+	}
+
 	// Things to do and setup to complete of the areas
 	foreach ($areas as $area) {
 		foreach ($area['work'] as $item) {
@@ -457,7 +477,7 @@ function dolifarmDashboardAttentionHtml($rows, $farms, $langs, $visible = 8)
 	$today = dol_get_first_hour(dol_now());
 	foreach ($rows as $row) {
 		$nb[$row['level'] == 'setup' ? 'todo' : $row['level']] = ($nb[$row['level'] == 'setup' ? 'todo' : $row['level']] ?? 0) + 1;
-		if ($row['link'] !== '' && $row['date'] && $row['date'] >= $today && $row['level'] == 'warning' && ($next === null || $row['date'] < $next['date'])) {
+		if ($row['link'] !== '' && $row['date'] && empty($row['noexpiry']) && $row['date'] >= $today && $row['level'] == 'warning' && ($next === null || $row['date'] < $next['date'])) {
 			$next = $row;
 		}
 	}

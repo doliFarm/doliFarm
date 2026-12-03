@@ -1833,3 +1833,5 @@ DOLIFARM_BIO_SHOW = Mostra sempre le funzioni del biologico
 DOLIFARM_BIO_SHOWHelp = Senza questa opzione menu Biologico (registri e ispezioni), stato biologico delle raccolte, sementi biologiche nelle operazioni e campi biologici vuoti nelle schede compaiono solo se almeno un'azienda gestita è biologica: certificato nel soggetto terzo, organismo di controllo nel fascicolo o appezzamenti biologici o in conversione. Stato e periodi biologici dell'appezzamento restano sempre modificabili, per iniziare la conversione.
 OrganicFunctionsInUse = Ora: almeno un'azienda gestita è biologica, le funzioni sono visibili
 OrganicFunctionsNotInUse = Ora: nessuna azienda gestita è biologica, le funzioni sono nascoste
+DashWeatherPlanned = Previsioni sfavorevoli per il trattamento del %s
+DashWeatherWindow = prima finestra adatta: %s
