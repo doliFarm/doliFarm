@@ -65,6 +65,7 @@ dol_include_once('/dolifarm/lib/dolifarm_organic.lib.php');
 dol_include_once('/dolifarm/class/dolifarmpppsync.class.php');
 dol_include_once('/dolifarm/class/dolifarmagrodrug.class.php');
 dol_include_once('/dolifarm/class/dolifarmfertilizer.class.php');
+dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
 
 $langs->loadLangs(array('dolifarm@dolifarm'));
 
@@ -118,13 +119,14 @@ if ($tab == 'ppp') {
 	print ' <input type="submit" class="button small" value="'.$langs->trans('Refresh').'">';
 	print '</form><br>';
 
-	$sql = "SELECT a.rowid, a.reg_number, a.manufacturer, a.active_substance, a.admin_status, a.auth_expiration_date,";
+	$sql = "SELECT a.rowid, a.label, a.reg_number, a.manufacturer, a.active_substance, a.admin_status, a.auth_expiration_date,";
 	$sql .= " (SELECT COUNT(*) FROM ".$db->prefix()."dolifarm_agrodrug_use as u WHERE u.fk_agrodrug = a.rowid) as nbuses";
 	$sql .= " FROM ".$db->prefix()."dolifarm_agrodrug as a WHERE a.entity IN (".getEntity('dolifarmagrodrug').") ORDER BY a.label";
 	$resql = $db->query($sql);
-	print '<div class="div-table-responsive"><table class="noborder centpercent">';
-	print '<tr class="liste_titre"><td>'.$langs->trans('Label').'</td><td>'.$langs->trans('Regnumber').'</td><td>'.$langs->trans('Manufacturer').'</td><td>'.$langs->trans('Activesubstance').'</td>';
-	print '<td>'.$langs->trans('AgroDrugAdminStatus').'</td><td class="center">'.$langs->trans('Authexpirationdate').'</td><td class="center">'.$langs->trans('InputsUses').'</td><td>'.$langs->trans('OrganicResult').'</td></tr>';
+	// Five columns that wrap, so that the table stays in the page also with the left menu (tablet included)
+	print '<div class="div-table-responsive"><table class="noborder centpercent dolifarm-inputs">';
+	print '<tr class="liste_titre"><td>'.$langs->trans('InputsProduct').'</td><td>'.$langs->trans('Activesubstance').'</td>';
+	print '<td>'.$langs->trans('InputsAuthorisation').'</td><td class="center">'.$form->textwithpicto($langs->trans('InputsLabelUses'), $langs->trans('InputsLabelUsesHelp')).'</td><td>'.$langs->trans('OrganicResult').'</td></tr>';
 	$nb = 0;
 	$agrodrug = new DoliFarmAgroDrug($db);
 	while ($resql && ($obj = $db->fetch_object($resql))) {
@@ -134,13 +136,25 @@ if ($tab == 'ppp') {
 		}
 		$agrodrug->fetch((int) $obj->rowid);
 		$nb++;
-		print '<tr class="oddeven"><td class="tdoverflowmax200">'.$agrodrug->getNomUrl(1).'</td>';
-		print '<td>'.dol_escape_htmltag((string) $obj->reg_number).'</td>';
-		print '<td class="tdoverflowmax150">'.dol_escape_htmltag((string) $obj->manufacturer).'</td>';
-		print '<td class="tdoverflowmax200" title="'.dol_escape_htmltag((string) $obj->active_substance).'">'.dol_escape_htmltag((string) $obj->active_substance).'</td>';
-		print '<td>'.dol_escape_htmltag((string) $obj->admin_status).'</td>';
-		print '<td class="center">'.dol_print_date($db->jdate($obj->auth_expiration_date), 'day').'</td>';
-		print '<td class="center">'.((int) $obj->nbuses).'</td>';
+		$cardurl = dol_buildpath('/dolifarm/dolifarmagrodrug_card.php', 1).'?id='.((int) $obj->rowid);
+		// Product: name, then ref, registration number and holder
+		$more = array_filter(array($agrodrug->ref, ((string) $obj->reg_number !== '' ? $langs->trans('InputsRegShort').' '.$obj->reg_number : ''), (string) $obj->manufacturer));
+		print '<tr class="oddeven"><td class="minwidth150"><a href="'.$cardurl.'">'.img_picto('', $agrodrug->picto, 'class="pictofixedwidth"').dol_escape_htmltag((string) ($obj->label !== '' && $obj->label !== null ? $obj->label : $agrodrug->ref)).'</a>';
+		print '<br><span class="opacitymedium small">'.dol_escape_htmltag(implode(' · ', $more)).'</span></td>';
+		print '<td class="small">'.dol_escape_htmltag((string) $obj->active_substance).'</td>';
+		// Authorisation: status at the Ministry and expiry, with the badge when near or past
+		print '<td class="small">'.dol_escape_htmltag((string) $obj->admin_status);
+		if (!empty($obj->auth_expiration_date)) {
+			print ((string) $obj->admin_status !== '' ? '<br>' : '').'<span class="opacitymedium">'.$langs->trans('InputsExpiryShort').'</span> '.dol_print_date($db->jdate($obj->auth_expiration_date), 'day').dolifarmExpiryBadge($db->jdate($obj->auth_expiration_date));
+		}
+		print '</td>';
+		// Uses of the label recorded in the tab Uses of the product: what the field register compares with
+		$usesurl = dol_buildpath('/dolifarm/dolifarmagrodrug_uses.php', 1).'?id='.((int) $obj->rowid);
+		if ((int) $obj->nbuses > 0) {
+			print '<td class="center"><a href="'.$usesurl.'" title="'.dol_escape_htmltag($langs->trans('InputsLabelUsesShow')).'"><span class="badge badge-secondary">'.((int) $obj->nbuses).'</span></a></td>';
+		} else {
+			print '<td class="center nowraponall"><a href="'.$usesurl.'" title="'.dol_escape_htmltag($langs->trans('InputsLabelUsesMissingHelp')).'">'.img_warning('').' '.$langs->trans('InputsLabelUsesMissing').'</a></td>';
+		}
 		print '<td>'.dolifarmOrganicBadge($check['result']);
 		if (count($check['reasons'])) {
 			print '<br><span class="opacitymedium small">'.dol_escape_htmltag(implode('; ', $check['reasons'])).'</span>';
@@ -148,7 +162,7 @@ if ($tab == 'ppp') {
 		print '</td></tr>';
 	}
 	if ($nb == 0) {
-		print '<tr class="oddeven"><td colspan="8"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';
+		print '<tr class="oddeven"><td colspan="5"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';
 	}
 	print '</table></div>';
 
@@ -156,7 +170,7 @@ if ($tab == 'ppp') {
 	print '<br>'.load_fiche_titre($langs->trans('InputsCatalogSearch'), '', '');
 	print '<form method="GET" action="'.$self.'">';
 	print '<input type="hidden" name="tab" value="ppp">';
-	print '<input type="text" name="search" class="minwidth300" value="'.dol_escape_htmltag($search).'" placeholder="'.dol_escape_htmltag($langs->trans('InputsCatalogSearchHelp')).'"> ';
+	print '<input type="text" name="search" class="minwidth300 maxwidth200onsmartphone" value="'.dol_escape_htmltag($search).'" placeholder="'.dol_escape_htmltag($langs->trans('InputsCatalogSearchHelp')).'"> ';
 	print '<label><input type="checkbox" name="onlyannex" value="1"'.($onlyannex ? ' checked' : '').'> '.$langs->trans('InputsOnlyAnnex').'</label> ';
 	print '<input type="submit" class="button small" value="'.$langs->trans('Search').'">';
 	print '</form>';
@@ -171,9 +185,8 @@ if ($tab == 'ppp') {
 		$sql .= " WHERE (label LIKE '%".$db->escape($db->escapeforlike($search))."%' OR substances LIKE '%".$db->escape($db->escapeforlike($search))."%' OR reg_key = '".$db->escape(DoliFarmPppSync::regKey($search))."')";
 		$sql .= " ORDER BY label";
 		$resql = $db->query($sql);
-		print '<div class="div-table-responsive"><table class="noborder centpercent">';
-		print '<tr class="liste_titre"><td>'.$langs->trans('Regnumber').'</td><td>'.$langs->trans('Label').'</td><td>'.$langs->trans('Manufacturer').'</td><td>'.$langs->trans('InputsActivity').'</td>';
-		print '<td>'.$langs->trans('OrganicSubstances').'</td><td class="center">'.$langs->trans('Authexpirationdate').'</td><td></td></tr>';
+		print '<div class="div-table-responsive"><table class="noborder centpercent dolifarm-inputs">';
+		print '<tr class="liste_titre"><td>'.$langs->trans('InputsProduct').'</td><td>'.$langs->trans('OrganicSubstances').'</td><td>'.$langs->trans('Authexpirationdate').'</td><td></td></tr>';
 		$nb = 0;
 		while ($resql && ($obj = $db->fetch_object($resql)) && $nb < 100) {
 			if (DoliFarmPppSync::statusClass($obj->admin_status) != 'authorized') {
@@ -190,8 +203,9 @@ if ($tab == 'ppp') {
 				continue;
 			}
 			$nb++;
-			print '<tr class="oddeven"><td>'.dol_escape_htmltag($obj->reg_number).'</td><td>'.dol_escape_htmltag($obj->label).'</td><td class="tdoverflowmax150">'.dol_escape_htmltag($obj->holder).'</td>';
-			print '<td>'.dol_escape_htmltag($obj->activity).'</td><td>'.implode('<br>', $cells).'</td><td class="center">'.dol_print_date($db->jdate($obj->date_expiry), 'day').'</td><td class="right nowraponall">';
+			$more = array_filter(array($langs->trans('InputsRegShort').' '.$obj->reg_number, (string) $obj->holder, (string) $obj->activity));
+			print '<tr class="oddeven"><td class="minwidth150">'.dol_escape_htmltag($obj->label).'<br><span class="opacitymedium small">'.dol_escape_htmltag(implode(' · ', $more)).'</span></td>';
+			print '<td class="small">'.implode('<br>', $cells).'</td><td class="small nowraponall">'.dol_print_date($db->jdate($obj->date_expiry), 'day').dolifarmExpiryBadge($db->jdate($obj->date_expiry)).'</td><td class="right nowraponall">';
 			if (isset($existing[$obj->reg_key])) {
 				print '<a href="'.dol_buildpath('/dolifarm/dolifarmagrodrug_card.php', 1).'?id='.$existing[$obj->reg_key].'">'.$langs->trans('InputsAlreadyThere').'</a>';
 			} elseif ($user->hasRight('dolifarm', 'dolifarmagrodrug', 'write')) {
@@ -200,7 +214,7 @@ if ($tab == 'ppp') {
 			print '</td></tr>';
 		}
 		if ($nb == 0) {
-			print '<tr class="oddeven"><td colspan="7"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';
+			print '<tr class="oddeven"><td colspan="4"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';
 		}
 		print '</table></div>';
 		if ($nb >= 100) {
@@ -215,8 +229,8 @@ if ($tab == 'ppp') {
 	$sql .= " ORDER BY f.label";
 	$resql = $db->query($sql);
 	$fert = new DoliFarmFertilizer($db);
-	print '<div class="div-table-responsive"><table class="noborder centpercent">';
-	print '<tr class="liste_titre"><td>'.$langs->trans('Label').'</td><td>'.$langs->trans('FertilizerKind').'</td><td>'.$langs->trans('FertilizerManufacturer').'</td><td>'.$langs->trans('FertilizerRegistration').'</td>';
+	print '<div class="div-table-responsive"><table class="noborder centpercent dolifarm-inputs">';
+	print '<tr class="liste_titre"><td>'.$langs->trans('InputsProduct').'</td>';
 	if ($tab == 'fert') {
 		print '<td>'.$langs->trans('FertilizerAnnex2').'</td>';
 	}
@@ -226,12 +240,12 @@ if ($tab == 'ppp') {
 		$fert->fetch((int) $obj->rowid);
 		$check = dolifarmOrganicFertilizerCheck($db, (int) $obj->rowid);
 		$nb++;
-		print '<tr class="oddeven"><td class="tdoverflowmax200">'.$fert->getNomUrl(1).'</td>';
-		print '<td>'.($fert->product_kind ? $langs->trans($fert->fields['product_kind']['arrayofkeyval'][$fert->product_kind]) : '').'</td>';
-		print '<td class="tdoverflowmax150">'.dol_escape_htmltag((string) $fert->manufacturer).'</td>';
-		print '<td>'.dol_escape_htmltag((string) $fert->registration_number).'</td>';
+		// Product: name, then kind, manufacturer and registration
+		$more = array_filter(array(($fert->product_kind ? $langs->trans($fert->fields['product_kind']['arrayofkeyval'][$fert->product_kind]) : ''), (string) $fert->manufacturer, (string) $fert->registration_number));
+		print '<tr class="oddeven"><td class="minwidth150"><a href="'.dol_buildpath('/dolifarm/dolifarmfertilizer_card.php', 1).'?id='.((int) $fert->id).'">'.img_picto('', $fert->picto, 'class="pictofixedwidth"').dol_escape_htmltag((string) ($fert->label ?: $fert->ref)).'</a>';
+		print '<br><span class="opacitymedium small">'.dol_escape_htmltag(implode(' · ', $more)).'</span></td>';
 		if ($tab == 'fert') {
-			print '<td class="tdoverflowmax200" title="'.dol_escape_htmltag(implode("\n", $check['conditions'])).'">'.dol_escape_htmltag($check['annex2']).'</td>';
+			print '<td class="small" title="'.dol_escape_htmltag(implode("\n", $check['conditions'])).'">'.dol_escape_htmltag($check['annex2']).'</td>';
 		}
 		print '<td class="center">'.dol_print_date($fert->organic_check_date, 'day').'</td>';
 		print '<td>'.dolifarmOrganicBadge($check['result']);
@@ -241,7 +255,7 @@ if ($tab == 'ppp') {
 		print '</td></tr>';
 	}
 	if ($nb == 0) {
-		print '<tr class="oddeven"><td colspan="7"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';
+		print '<tr class="oddeven"><td colspan="4"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';
 	}
 	print '</table></div>';
 	print '<br><a href="'.($tab == 'corr' ? 'https://www.sian.it/mimfFitoPub/listaCorroboranti.get' : 'https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/17462').'" target="_blank" rel="noopener noreferrer">'.$langs->trans($tab == 'corr' ? 'InputsLinkCorroborants' : 'InputsLinkMasaf').'</a>';

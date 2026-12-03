@@ -18,6 +18,12 @@ Interfaccia, passo 2: fascicoli aziendali.
 - Intestazione del fascicolo (in tutte le sue schede): con una sola azienda niente "Torna alla lista" né frecce precedente/successivo. Corretto: in tutte le schede della suite (fascicolo, appezzamento, macchina, consistenza zootecnica, fabbricato, operatore, costi standard e, con doliTrace, piano di produzione, trattamento, operazione, raccolta, ispezione bio) le frecce passano solo tra gli oggetti delle aziende che l'utente può vedere: prima potevano aprire un oggetto di un'altra azienda e dare "Accesso negato". Un unico filtro nell'hook di doliFarm, nessuna riattivazione.
 - Corretto: il cestino nel riquadro Documenti delle schede (fascicolo, appezzamento, macchina, fitosanitario, coltura, costi standard) dava "Impossibile rimuovere il file ''": il percorso del file era raddoppiato (difetto del modello di ModuleBuilder).
 
+Interfaccia, passo 3: registro dei mezzi tecnici (`dolifarm_inputs.php`).
+
+- Le tabelle non allargano più la pagina oltre il menu in alto: meno colonne, testi che vanno a capo. Fitofarmaci bio da 8 a 5 colonne (Prodotto, Sostanze attive, Autorizzazione, Usi in etichetta, Esito); ricerca nel catalogo del Ministero da 7 a 4; fertilizzanti e corroboranti da 7 a 4 o 3.
+- La colonna Prodotto mostra il nome commerciale (prima solo il riferimento AGRO-IT-...), con sotto riferimento, numero di registrazione e titolare. Autorizzazione: stato ministeriale e scadenza con il badge quando è vicina o passata.
+- La colonna "Usi" diventa **"Usi in etichetta"**, con spiegazione: numero degli impieghi autorizzati registrati nella scheda Usi del prodotto, con il collegamento a quella scheda; con nessun uso mostra "da inserire" con l'avviso.
+
 ## 1.15.1 (2026-12-03)
 
 Meteo per appezzamento (decisione del 03/12/2026: il meteo si riferisce a un appezzamento, non all'azienda). Nessuna riattivazione.
