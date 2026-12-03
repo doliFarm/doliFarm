@@ -42,7 +42,12 @@ function dolifarm_get_fa_icon($element_type, $full_tag = false) {
         'fertilizer'            => 'fa-tint',               // Alias
 
         // --- DOLITRACE ---
-        'dolitrace'             => 'fa-route',              // Modulo DoliTrace
+        'dolitrace'             => 'fa-book-open',          // Modulo DoliTrace (quaderno di campagna)
+        'traceability'          => 'fa-route',              // Tracciabilità
+        'dolitracetreatment'    => 'fa-spray-can',          // Trattamenti e fertilizzazioni
+        'treatment'             => 'fa-spray-can',          // Alias
+        'inputs'                => 'fa-boxes',              // Mezzi tecnici
+        'organic'               => 'fa-leaf',               // Agricoltura biologica
         'dolitracecropplan'     => 'fa-clipboard-list',     // Piano Colturale
         'cropplan'              => 'fa-clipboard-list',     // Alias
         'dolitraceoperation'    => 'fa-tractor',              // Operazioni
@@ -61,7 +66,8 @@ function dolifarm_get_fa_icon($element_type, $full_tag = false) {
         'default'               => 'fa-clipboard-check' ,               // Icona di fallback
 
         // -- DOLIFIELD --
-         'dolifield'             => 'fas fa-wrench',         // Alias
+        'dolifield'             => 'fa-satellite-dish',     // Modulo DoliField (sensori e meteo)
+        'weather'               => 'fa-cloud-sun',          // Meteo
     );
 
     // Recupera l'icona o usa il default
@@ -74,4 +80,71 @@ function dolifarm_get_fa_icon($element_type, $full_tag = false) {
         return $icon_code;
     }
 }
-?>
+
+
+/**
+ * Icon of an entry of the left menu of the suite (top menu "dolifarm"), by its leftmenu code
+ *
+ * Dolibarr shows the prefix of the entries of level 0 only: the icons of the other levels are added to the title by the
+ * hook menuLeftMenuItems (ActionsDolifarm). The icons are the ones of the objects of the entries.
+ *
+ * @param	string	$leftmenu	Code leftmenu of the entry
+ * @return	string				Font Awesome class 'fa-xxx', '' if none
+ */
+function dolifarm_menu_icon(string $leftmenu): string
+{
+	$objects = array(
+		// Farm dossier (doliFarm)
+		'dolifarmfarmdossier' => 'farmdossier',
+		'dolifarmplot' => 'plot',
+		'dolifarmlivestock' => 'livestock',
+		'dolifarmbuilding' => 'building',
+		'dolifarmmachine' => 'machine',
+		'dolifarminputs' => 'inputs',
+		'dolifarmagrodrug' => 'agrodrug',
+		'dolifarmfertilizer' => 'fertilizer',
+		'dolifarmoperator' => 'operator',
+		'dolifarmcrops' => 'crops',
+		'dolifarmestimatecosts' => 'estimatecosts',
+		// Field notebook (doliTrace)
+		'dolitrace' => 'dolitrace',
+		'dolitrace_notebook' => 'operation',
+		'dolitrace_notebook_register' => 'treatment',
+		'dolitrace_notebook_harvests' => 'harvest',
+		'dolitracecropplan' => 'cropplan',
+		'dolitrace_bio' => 'organic',
+		'dolitrace_trace' => 'traceability',
+		// Field data (doliField)
+		'dolifield' => 'dolifield',
+		'dolifield_weather' => 'weather',
+	);
+	$icons = array(
+		'dolifarm_start' => 'fa-question-circle',
+		'dolitrace_pwa' => 'fa-mobile-alt',
+		'dolifarminputs_register' => 'fa-book',
+		'dolitrace_notebook_all' => 'fa-list',
+		'dolitrace_review' => 'fa-clipboard-check',
+		'dolitrace_bioregister' => 'fa-book',
+		'dolitrace_bioinspection' => 'fa-search',
+		'dolifield_water' => 'fa-water',
+		'dolifield_production' => 'fa-chart-bar',
+		'dolifield_soil' => 'fa-layer-group',
+		'dolifield_energy' => 'fa-solar-panel',
+		'dolifield_satellite' => 'fa-satellite',
+		'dolifield_videocam' => 'fa-video',
+	);
+	if (isset($objects[$leftmenu])) {
+		return dolifarm_get_fa_icon($objects[$leftmenu]);
+	}
+	if (isset($icons[$leftmenu])) {
+		return $icons[$leftmenu];
+	}
+	// Lists and creations of the objects (entries "List" and "New")
+	if (preg_match('/_list$/', $leftmenu)) {
+		return 'fa-list';
+	}
+	if (preg_match('/_new$/', $leftmenu)) {
+		return 'fa-plus-circle';
+	}
+	return '';
+}

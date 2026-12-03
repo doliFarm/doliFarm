@@ -150,6 +150,10 @@ if (!$sortorder) {
 
 // Initialize array of search criteria
 $search_all = trim(GETPOST('search_all', 'alphanohtml'));
+// Technical inputs: tabs, and column and filter of the organic check only when organic farming is in use
+dol_include_once('/dolifarm/lib/dolifarm_inputs.lib.php');
+$bioinuse = dolifarmBioInUse();
+$search_bio = ($bioinuse ? dolifarmInputsBioGetFilter() : array());	// Results ticked: yes, verify, no
 $search = array();
 foreach ($object->fields as $key => $val) {
 	if (GETPOST('search_'.$key, 'alpha') !== '') {
@@ -261,6 +265,7 @@ if (empty($reshook)) {
 			}
 		}
 		$search_all = '';
+		$search_bio = array();
 		$toselect = array();
 		$search_array_options = array();
 	}
@@ -405,6 +410,10 @@ if ($socid) {
 //$sql.= dolSqlDateFilter("t.field", $search_xxxday, $search_xxxmonth, $search_xxxyear);
 // Add where from extra fields
 include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_search_sql.tpl.php';
+// Result of the organic check
+if (!empty($search_bio)) {
+	$sql .= dolifarmInputsBioFilterSql($db, 'agrodrug', $search_bio);
+}
 // Add where from hooks
 $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListWhere', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -549,6 +558,9 @@ include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_search_param.tpl.php';
 $parameters = array('param' => &$param);
 $reshook = $hookmanager->executeHooks('printFieldListSearchParam', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
 $param .= $hookmanager->resPrint;
+foreach ($search_bio as $val) {
+	$param .= '&search_bio[]='.urlencode($val);
+}
 
 // List of mass actions available
 $arrayofmassactions = array(
@@ -565,6 +577,7 @@ if (GETPOSTINT('nomassaction') || in_array($massaction, array('presend', 'predel
 }
 $massactionbutton = $form->selectMassAction('', $arrayofmassactions);
 
+print dolifarmInputsTabs('ppp');
 print '<form method="POST" id="searchFormList" action="'.$_SERVER["PHP_SELF"].'">'."\n";
 if ($optioncss != '') {
 	print '<input type="hidden" name="optioncss" value="'.$optioncss.'">';
@@ -586,6 +599,8 @@ $newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanban'), '', 'fa fa-th-l
 //$newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanbanGroupBy'), '', 'fa fa-grip-vertical imgforviewmode', $_SERVER["PHP_SELF"].'?mode=kanbangroupby&groupby=p.fk_opp_status'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', ($mode == 'kanbangroupby' ? 2 : 1), array('morecss' => 'reposition'));
 //$newcardbutton .= dolGetButtonTitle($langs->trans('HierarchicView'), '', 'fa fa-stream paddingleft imgforviewmode', $_SERVER["PHP_SELF"].'?mode=hierarchy'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', (($mode == 'hierarchy') ? 2 : 1), array('morecss' => 'reposition'));
 $newcardbutton .= dolGetButtonTitleSeparator();
+// Search in the catalogue of the Ministry of Health, to create an agrodrug from the official data
+$newcardbutton .= dolGetButtonTitle($langs->trans('InputsCatalogSearch'), $langs->trans('InputsCatalogHelp'), 'fa fa-landmark', dol_buildpath('/dolifarm/dolifarmagrodrug_catalog.php', 1), '', 1);
 $newcardbutton .= dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/dolifarm/dolifarmagrodrug_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']), '', $permissiontoadd);
 
 print_barre_liste($title, $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, $object->picto, 0, $newcardbutton, '', $limit, 0, 0, 1);
@@ -609,6 +624,9 @@ if ($search_all) {
 }
 
 $moreforfilter = '';
+if ($bioinuse) {
+	$moreforfilter .= dolifarmInputsBioCheckboxes($search_bio);
+}
 /*$moreforfilter.='<div class="divsearchfield">';
 $moreforfilter.= $langs->trans('MyFilter') . ': <input type="text" name="search_myfield" value="'.dol_escape_htmltag($search_myfield).'">';
 $moreforfilter.= '</div>';*/
@@ -692,6 +710,11 @@ foreach ($object->fields as $key => $val) {
 // Extra fields
 include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_search_input.tpl.php';
 
+// Uses of the label and organic check
+print '<td class="liste_titre"></td>';
+if ($bioinuse) {
+	print '<td class="liste_titre"></td>';
+}
 // Fields from hook
 $parameters = array('arrayfields' => $arrayfields);
 $reshook = $hookmanager->executeHooks('printFieldListOption', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -738,6 +761,14 @@ foreach ($object->fields as $key => $val) {
 }
 // Extra fields
 include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_search_title.tpl.php';
+// Uses of the label: what the field register compares each treatment with
+print getTitleFieldOfList($langs->trans('InputsLabelUses'), 0, $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder, 'center ', 0, $langs->trans('InputsLabelUsesHelp'))."\n";
+$totalarray['nbfield']++;
+// Result of the organic check
+if ($bioinuse) {
+	print getTitleFieldOfList($langs->trans('InputsBioResult'), 0, $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder, '')."\n";
+	$totalarray['nbfield']++;
+}
 // Hook fields
 $parameters = array('arrayfields' => $arrayfields, 'param' => $param, 'sortfield' => $sortfield, 'sortorder' => $sortorder, 'totalarray' => &$totalarray);
 $reshook = $hookmanager->executeHooks('printFieldListTitle', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -895,6 +926,18 @@ while ($i < $imaxinloop) {
 		}
 		// Extra fields
 		include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_list_print_fields.tpl.php';
+		// Uses of the label
+		print '<td class="center">'.dolifarmInputsUsesCell($db, (int) $obj->rowid).'</td>';
+		if (!$i) {
+			$totalarray['nbfield']++;
+		}
+		// Result of the organic check
+		if ($bioinuse) {
+			print '<td>'.dolifarmInputsBioCell($db, 'agrodrug', (int) $obj->rowid).'</td>';
+			if (!$i) {
+				$totalarray['nbfield']++;
+			}
+		}
 		// Fields from hook
 		$parameters = array('arrayfields' => $arrayfields, 'object' => $object, 'obj' => $obj, 'i' => $i, 'totalarray' => &$totalarray);
 		$reshook = $hookmanager->executeHooks('printFieldListValue', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -937,6 +980,7 @@ if ($num == 0) {
 			$colspan++;
 		}
 	}
+	$colspan += ($bioinuse ? 1 : 0) + 1;	// Uses of the label, organic check
 	print '<tr><td colspan="'.$colspan.'"><span class="opacitymedium">'.$langs->trans("NoRecordFound").'</span></td></tr>';
 }
 
@@ -951,6 +995,7 @@ print '</table>'."\n";
 print '</div>'."\n";
 
 print '</form>'."\n";
+print dol_get_fiche_end();
 
 if (in_array('builddoc', array_keys($arrayofmassactions)) && ($nbtotalofrecords === '' || $nbtotalofrecords)) {
 	$hidegeneratedfilelistifempty = 1;

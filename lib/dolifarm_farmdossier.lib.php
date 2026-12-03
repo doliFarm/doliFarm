@@ -217,9 +217,18 @@ function dolifarmFarmDossierBanner($object, $onlybanner = 0)
 	global $langs;
 
 	dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
+	dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 	$langs->load('dolifarm@dolifarm');
 
-	$linkback = '<a href="'.dol_buildpath('/dolifarm/dolifarmfarmdossier_list.php', 1).'?restore_lastsearch_values=1">'.$langs->trans('BackToList').'</a>';
+	$shownav = 1;
+	if (dolifarmSingleFarmSocid() > 0) {
+		// Single farm: the menu opens this card, there is no list to go back to and no other dossier to browse
+		$linkback = '';
+		$shownav = 0;
+	} else {
+		// Previous/next only among the dossiers the user can see: hook printFieldListWhere of ActionsDolifarm
+		$linkback = '<a href="'.dol_buildpath('/dolifarm/dolifarmfarmdossier_list.php', 1).'?restore_lastsearch_values=1">'.$langs->trans('BackToList').'</a>';
+	}
 
 	$morehtmlref = '<div class="refidno">';
 	// Farm and its CUAA (tax code, idprof4 of the third party), the key of the dossier at AGEA
@@ -245,5 +254,109 @@ function dolifarmFarmDossierBanner($object, $onlybanner = 0)
 	}
 	$morehtmlref .= '</div>';
 
-	dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref, '', 0, '', '', $onlybanner);
+	dol_banner_tab($object, 'ref', $linkback, $shownav, 'ref', 'ref', $morehtmlref, '', 0, '', '', $onlybanner);
+}
+
+/**
+ * Form to choose the file of a farm dossier to import (XML of doliFarm or PDF of the SIAN validation sheet); it sends
+ * the file to dolifarmfarmdossier_import.php, that shows the preview before saving anything
+ *
+ * @param	int		$id			Dossier to go back to (card), 0 for the list
+ * @param	bool	$compact	True for the box of the card: title and short help, the file field on its own line
+ * @return	string				HTML
+ */
+function dolifarmDossierImportForm(int $id, bool $compact): string
+{
+	global $langs, $form, $db;
+
+	if (!is_object($form)) {
+		$form = new Form($db);
+	}
+	$out = '<form enctype="multipart/form-data" action="'.dol_buildpath('/dolifarm/dolifarmfarmdossier_import.php', 1).'" method="post" class="dolifarm-dossier-import">';
+	$out .= '<input type="hidden" name="token" value="'.newToken().'">';
+	$out .= '<input type="hidden" name="action" value="import_xml">';
+	$out .= '<input type="hidden" name="id" value="'.((int) $id).'">';
+	$out .= '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+	$out .= '<tr class="liste_titre"><td>'.img_picto('', 'fa-file-import', 'class="pictofixedwidth"').$form->textwithpicto($langs->trans($compact ? 'DossierImportXml' : 'DossierImportXmlFile'), $langs->trans('DossierImportFormatHelp')).'</td></tr>';
+	$out .= '<tr class="oddeven"><td>';
+	if ($compact) {
+		$out .= '<div class="opacitymedium small marginbottomonly">'.$langs->trans('DossierImportCardHelp').'</div>';
+	}
+	$out .= '<input type="file" name="file_import" class="maxwidth100onsmartphone" accept=".xml,.pdf,text/xml,application/xml,application/pdf" required> ';
+	$out .= '<input type="submit" class="button smallpaddingimp" value="'.dol_escape_htmltag($langs->trans('DossierImportButton')).'">';
+	$out .= '</td></tr>';
+	$out .= '</table></div>';
+	$out .= '</form>';
+	return $out;
+}
+
+/**
+ * Box "Content of the dossier" of the card: one row per kind of object of the dossier, with its figures and the link
+ * to its tab (in place of the linked objects of Dolibarr, never used by the dossiers). On the phone the tabs become a
+ * drop-down list without the counts: the box shows them.
+ *
+ * @param	DoliDB				$db		Database handler
+ * @param	User				$user	User
+ * @param	DoliFarmFarmDossier	$object	Dossier
+ * @return	string						HTML
+ */
+function dolifarmDossierContentBox($db, $user, $object): string
+{
+	global $langs;
+
+	dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
+	$id = (int) $object->id;
+	$p = $db->prefix();
+	$count = static function (string $sql) use ($db): array {
+		$resql = $db->query($sql);
+		if ($resql && ($obj = $db->fetch_object($resql))) {
+			return (array) $obj;
+		}
+		return array();
+	};
+	$rows = array();
+	// Plots: number, UAA and area farmed
+	$r = $count("SELECT COUNT(rowid) as nb, SUM(size_sau) as sau, SUM(size_conducted) as conducted FROM ".$p."dolifarm_plot WHERE fk_dossier = ".$id);
+	$detail = array();
+	if ((float) ($r['sau'] ?? 0) > 0) {
+		$detail[] = $langs->trans('DossierContentSau', price2num((float) $r['sau'], 2));
+	}
+	if ((float) ($r['conducted'] ?? 0) > 0) {
+		$detail[] = $langs->trans('DossierContentConducted', price2num((float) $r['conducted'], 2));
+	}
+	$rows[] = array('plot', 'Terreni', '/dolifarm/dolifarmfarmdossier_plots.php', (int) ($r['nb'] ?? 0), implode(' · ', $detail), $user->hasRight('dolifarm', 'dolifarmplot', 'read'));
+	// Production plans: in progress out of all
+	if (isModEnabled('dolitrace')) {
+		$r = $count("SELECT COUNT(rowid) as nb, SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) as running FROM ".$p."dolitrace_cropplan WHERE fk_dossier = ".$id);
+		$nb = (int) ($r['nb'] ?? 0);
+		$rows[] = array('cropplan', 'CropPlans', '/dolifarm/farmdossier_cropplans.php', $nb, ($nb > 0 ? $langs->trans('DossierContentRunning', (int) ($r['running'] ?? 0)) : ''), $user->hasRight('dolitrace', 'dolitracecropplan', 'read'));
+	}
+	foreach (array('machine' => array('DoliFarmMachines', '/dolifarm/dolifarmfarmdossier_machines.php'), 'livestock' => array('DoliFarmLivestocks', '/dolifarm/dolifarmfarmdossier_livestock.php'), 'building' => array('DoliFarmBuildings', '/dolifarm/dolifarmfarmdossier_building.php')) as $key => $def) {
+		$r = $count("SELECT COUNT(rowid) as nb FROM ".$p."dolifarm_".$key." WHERE fk_dossier = ".$id);
+		$rows[] = array($key, $def[0], $def[1], (int) ($r['nb'] ?? 0), '', $user->hasRight('dolifarm', 'dolifarm'.$key, 'read'));
+	}
+	// Data read from the SIAN: rows of the graphic plan and documents of the paper dossier
+	$pcg = $count("SELECT COUNT(rowid) as nb FROM ".$p."dolifarm_dossierpcg WHERE fk_dossier = ".$id);
+	$doc = $count("SELECT COUNT(rowid) as nb FROM ".$p."dolifarm_dossierdoc WHERE fk_dossier = ".$id);
+	$nbpcg = (int) ($pcg['nb'] ?? 0);
+	$nbdoc = (int) ($doc['nb'] ?? 0);
+	$rows[] = array('fa-file-alt', 'DossierSianTab', '/dolifarm/dolifarmfarmdossier_sian.php', $nbpcg + $nbdoc, ($nbpcg + $nbdoc > 0 ? $langs->trans('DossierContentSian', $nbpcg, $nbdoc) : ''), true);
+
+	$out = '<div class="div-table-responsive-no-min dolifarm-dossier-content">';
+	$out .= '<table class="noborder centpercent">';
+	$out .= '<tr class="liste_titre"><td colspan="3">'.img_picto('', 'fa-folder-open', 'class="pictofixedwidth"').$langs->trans('DossierContentTitle').'</td></tr>';
+	foreach ($rows as $row) {
+		list($icon, $label, $url, $nb, $detail, $canread) = $row;
+		if (!$canread) {
+			continue;
+		}
+		$picto = (strpos($icon, 'fa-') === 0 ? $icon : dolifarm_get_fa_icon($icon));
+		$out .= '<tr class="oddeven">';
+		$out .= '<td class="tdoverflowmax200"><a href="'.dol_buildpath($url, 1).'?id='.$id.'">'.img_picto('', $picto, 'class="pictofixedwidth opacitymedium"').$langs->trans($label).'</a></td>';
+		$out .= '<td class="right nowraponall"><span class="badge marginleftonlyshort'.($nb > 0 ? '' : ' opacitymedium').'">'.$nb.'</span></td>';
+		$out .= '<td class="small opacitymedium">'.$detail.'</td>';
+		$out .= '</tr>';
+	}
+	$out .= '</table></div>';
+	return $out;
 }

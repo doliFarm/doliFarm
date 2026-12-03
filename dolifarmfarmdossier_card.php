@@ -154,7 +154,8 @@ $permissiontodelete = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'delete
 $permissionnote = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'write'); // Used by the include of actions_setnotes.inc.php
 $permissiondellink = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'write'); // Used by the include of actions_dellink.inc.php
 
-$upload_dir = $conf->dolifarm->multidir_output[isset($object->entity) ? $object->entity : 1].'/dolifarmfarmdossier';
+// Root of the documents of the module: the delete link of the documents box passes the path from here (<element>/<ref>/<file>); with the folder of the element the path was doubled and the file not found
+$upload_dir = $conf->dolifarm->multidir_output[isset($object->entity) ? $object->entity : 1];
 
 // Security check (enable at least one, the most restrictive one)
 //if ($user->socid > 0) accessforbidden();
@@ -483,6 +484,16 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
 	print '</table>';
 	print '</div>';
+
+	// Right column: content of the dossier (figures and links to the tabs), then its import (XML or PDF of the SIAN), in
+	// the card and not in the list, so that it is in view also in single-farm mode, where the menu opens this card
+	print '<div class="fichehalfright">';
+	print '<div class="underbanner clearboth"></div>';
+	print dolifarmDossierContentBox($db, $user, $object);
+	if ($user->hasRight('dolifarm', 'dolifarmfarmdossier', 'write')) {
+		print '<br>'.dolifarmDossierImportForm((int) $object->id, true);
+	}
+	print '</div>';
 	print '</div>';
 
 	print '<div class="clearboth"></div>';
@@ -640,17 +651,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			print $formfile->showdocuments('dolifarm:DoliFarmFarmDossier', $object->element.'/'.$objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
 		}
 
-		// Show links to link elements
-		$tmparray = $form->showLinkToObjectBlock($object, array(), array('dolifarmfarmdossier'), 1);
-		if (is_array($tmparray)) {
-			$linktoelem = $tmparray['linktoelem'];
-			$htmltoenteralink = $tmparray['htmltoenteralink'];
-			print $htmltoenteralink;
-			$somethingshown = $form->showLinkedObjectBlock($object, $linktoelem);
-		} else {
-			// backward compatibility
-			$somethingshown = $form->showLinkedObjectBlock($object, $tmparray);
-		}
+		// No linked objects of Dolibarr: the content of the dossier is in its tabs and in the box "Content of the dossier"
 
 		print '</div><div class="fichehalfright">';
 

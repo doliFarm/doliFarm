@@ -165,7 +165,14 @@ class pdf_fascicolo_dolifarmfarmdossier extends ModelePDFDoliFarmFarmDossier
 		} else {
 			$objectref = dol_sanitizeFileName($object->ref);
 			$dir = $dir_output."/".$objectref;
-			$file = $dir."/".$objectref.".pdf";
+			// File name fascicolo_<farm>_<date of generation>.pdf (the folder stays the one of the ref, so the file is
+			// listed in the documents of the dossier; last_main_doc is updated, so the email of the card attaches it)
+			if (empty($object->thirdparty) && $object->fk_soc > 0) {
+				$object->fetch_thirdparty();
+			}
+			$farm = (!empty($object->thirdparty->name) ? (string) $object->thirdparty->name : $object->ref);
+			$farm = trim(preg_replace('/[^A-Za-z0-9]+/', '-', dol_string_unaccent($farm)), '-');
+			$file = $dir.'/'.dol_sanitizeFileName('fascicolo_'.($farm !== '' ? $farm : $objectref).'_'.dol_print_date(dol_now(), '%Y-%m-%d').'.pdf');
 		}
 		if (!file_exists($dir) && dol_mkdir($dir) < 0) {
 			$this->error = $langs->transnoentities("ErrorCanNotCreateDir", $dir);

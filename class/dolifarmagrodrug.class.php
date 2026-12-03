@@ -132,7 +132,7 @@ class DoliFarmAgroDrug extends CommonObject
 	public $fields = array(
 		"rowid" => array("type" => "int", "label" => "TechnicalID", "enabled" => "1", 'position' => 10, 'notnull' => 1, "visible" => "0",),
 		"ref" => array("type" => "varchar(128)", "label" => "Ref", "enabled" => "1", 'position' => 15, 'notnull' => 0, "visible" => "1", "help" => "RefAutoHelp", "csslist" => "tdoverflowmax150", "showoncombobox" => "1",),
-		"label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "Label", "enabled" => "1", 'position' => 20, 'notnull' => 1, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
+		"label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "Label", "enabled" => "1", 'position' => 20, 'notnull' => 1, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax250",),
 		"fk_product" => array("type" => "integer:Product:product/class/product.class.php:1", "label" => "Fkproduct", "picto" => "product", "enabled" => "1", 'position' => 30, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"reg_number" => array("type" => "varchar(64)", "label" => "Regnumber", "enabled" => "1", 'position' => 35, 'notnull' => 0, "visible" => "-1",),
 		"reg_date" => array("type" => "date", "label" => "Regdate", "enabled" => "1", 'position' => 40, 'notnull' => 0, "visible" => "-1",),

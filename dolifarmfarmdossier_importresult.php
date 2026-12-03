@@ -70,7 +70,7 @@ if ($id <= 0 || $object->fetch($id) <= 0) {
 $object->fetch_thirdparty();
 dolifarmCheckSocAccess($user, $object);
 
-// Figures of the import just done (kept in the session by the list of the dossiers)
+// Figures of the import just done (kept in the session by the page of the import)
 $result = $_SESSION['dolifarm_import_result'] ?? null;
 if (!is_array($result) || (int) ($result['id'] ?? 0) != $object->id) {
 	$result = null;

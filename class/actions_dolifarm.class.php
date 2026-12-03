@@ -193,10 +193,13 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
-	 * Left menu of the suite: only the section of the current page (Farm dossier, Field notebook, Field data) shows its entries
+	 * Left menu of the suite: only the section of the current page (Farm dossier, Field notebook, Field data) shows its
+	 * entries, and every entry has the icon of its object
 	 *
 	 * The three sections are the entries of level 0 of the top menu "dolifarm" (doliFarm, doliTrace and doliField);
 	 * the section of a page is the module of its folder. On the other pages, "Help me" and the area of doliFarm included, the sections are closed.
+	 * Dolibarr shows the prefix of the entries of level 0 only: the icon of the other entries goes at the start of their
+	 * title, in a tag <i> that the tooltip of the entry leaves out.
 	 *
 	 * @param	array<string,mixed>				$parameters	Hook metadatas, with 'mainmenu'
 	 * @param	array<int,array<string,mixed>>	$object		Entries of the left menu
@@ -207,26 +210,48 @@ class ActionsDolifarm extends CommonHookActions
 	public function menuLeftMenuItems($parameters, &$object, &$action, $hookmanager)
 	{
 		$this->results = array();	// With 0, Dolibarr would add the results of a previous hook as a menu entry
-		if (($parameters['mainmenu'] ?? '') !== 'dolifarm' || !is_array($object) || getDolGlobalInt('DOLIFARM_MENU_ALL_OPEN')) {
+		if (($parameters['mainmenu'] ?? '') !== 'dolifarm' || !is_array($object)) {
 			return 0;
 		}
+		dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
 		$sections = array('dolifarm' => 'dolifarmfarmdossier', 'dolitrace' => 'dolitrace', 'dolifield' => 'dolifield');
 		$current = '';
 		if (preg_match('#/(dolifarm|dolitrace|dolifield)/([^/]+)$#', (string) ($_SERVER['PHP_SELF'] ?? ''), $reg) && !in_array($reg[2], array('dolifarm_start.php', 'dolifarmindex.php'), true)) {
 			$current = $sections[$reg[1]];
 		}
+		// Single-farm mode: "Farm dossier" opens the card of the dossier of the farm (the list when it has none yet)
+		$dossierurl = '';
+		dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
+		$singlesocid = dolifarmSingleFarmSocid();
+		if ($singlesocid > 0) {
+			$sql = "SELECT rowid FROM ".$this->db->prefix()."dolifarm_farmdossier";
+			$sql .= " WHERE fk_soc = ".((int) $singlesocid)." AND entity IN (".getEntity('dolifarmfarmdossier').")";
+			$sql .= " ORDER BY rowid DESC".$this->db->plimit(1);
+			$resql = $this->db->query($sql);
+			if ($resql && ($obj = $this->db->fetch_object($resql))) {
+				$dossierurl = '/dolifarm/dolifarmfarmdossier_card.php?id='.((int) $obj->rowid);
+			}
+		}
+		$allopen = getDolGlobalInt('DOLIFARM_MENU_ALL_OPEN');
 		$entries = array();
 		$open = true;
 		foreach ($object as $entry) {
+			$icon = dolifarm_menu_icon((string) ($entry['leftmenu'] ?? ''));
 			if (empty($entry['level'])) {
-				$open = !in_array((string) ($entry['leftmenu'] ?? ''), $sections, true) || $entry['leftmenu'] === $current;
+				$open = $allopen || !in_array((string) ($entry['leftmenu'] ?? ''), $sections, true) || $entry['leftmenu'] === $current;
+				if ($icon !== '') {
+					$entry['prefix'] = '<span class="fas '.$icon.' paddingright pictofixedwidth valignmiddle"></span>';
+				}
+				if ($dossierurl !== '' && ($entry['leftmenu'] ?? '') === 'dolifarmfarmdossier') {
+					$entry['url'] = $dossierurl;
+				}
 				$entries[] = $entry;
 			} elseif ($open) {
+				if ($icon !== '' && strpos((string) $entry['titre'], '<i class="fas') !== 0) {
+					$entry['titre'] = '<i class="fas '.$icon.' paddingright pictofixedwidth opacitymedium" aria-hidden="true"></i>'.$entry['titre'];
+				}
 				$entries[] = $entry;
 			}
-		}
-		if (count($entries) == count($object)) {
-			return 0;
 		}
 		$this->results = $entries;
 		return 1;
@@ -269,6 +294,33 @@ class ActionsDolifarm extends CommonHookActions
 		}
 		dol_include_once('/dolifarm/lib/dolifarm_vies.lib.php');
 		$this->resprints = dolifarmViesFormScript();
+		return 0;
+	}
+
+	/**
+	 * Arrows previous/next of the banner of the cards of the suite (Form::showrefnav): only among the objects of the farms
+	 * the user can see, the same rule of the lists and of the cards, which refuse the others ("Access denied")
+	 *
+	 * @param	array<string,mixed>	$parameters	Hook metadatas, with 'showrefnav' when called by the banner
+	 * @param	?CommonObject		$object		Object of the card
+	 * @param	?string				$action		Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function printFieldListWhere($parameters, &$object, &$action, $hookmanager)
+	{
+		global $user;
+
+		if (empty($parameters['showrefnav']) || !is_object($object) || !in_array($object->module ?? '', array('dolifarm', 'dolitrace', 'dolifield'), true) || empty($object->fields)) {
+			return 0;
+		}
+		dol_include_once('/dolifarm/lib/dolifarm_access.lib.php');
+		dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
+		if (isset($object->fields['fk_soc'])) {
+			$this->resprints = dolifarmSqlSocFilter($user, 'te.fk_soc', true, dolifarmAcceptsProcessors($object));
+		} elseif (isset($object->fields['fk_cropplan']) && isModEnabled('dolitrace') && dol_include_once('/dolitrace/lib/dolitrace_access.lib.php')) {
+			$this->resprints = dolitraceSqlCropplanSocFilter($user, 'te.fk_cropplan');
+		}
 		return 0;
 	}
 }

@@ -149,7 +149,8 @@ $permissiontodelete = $user->hasRight('dolifarm', 'dolifarmagrodrug', 'delete') 
 $permissionnote = $user->hasRight('dolifarm', 'dolifarmagrodrug', 'write'); // Used by the include of actions_setnotes.inc.php
 $permissiondellink = $user->hasRight('dolifarm', 'dolifarmagrodrug', 'write'); // Used by the include of actions_dellink.inc.php
 
-$upload_dir = $conf->dolifarm->multidir_output[isset($object->entity) ? $object->entity : 1].'/dolifarmagrodrug';
+// Root of the documents of the module: the delete link of the documents box passes the path from here (<element>/<ref>/<file>); with the folder of the element the path was doubled and the file not found
+$upload_dir = $conf->dolifarm->multidir_output[isset($object->entity) ? $object->entity : 1];
 
 // Security check (enable at least one, the most restrictive one)
 //if ($user->socid > 0) accessforbidden();

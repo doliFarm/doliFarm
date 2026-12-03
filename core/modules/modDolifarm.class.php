@@ -77,7 +77,7 @@ class modDolifarm extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolifarm'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.15.1';
+		$this->version = '1.16.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -696,9 +696,9 @@ class modDolifarm extends DolibarrModules
 			'target' => '',
 			'user' => 0,
 		);
-		// Field app (PWA) for the phone: under "Help me", in the same section at the bottom of the left menu of the three modules
+		// Field app (PWA) for the phone: main entry right after "Help me", at the bottom of the left menu of the three modules
 		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarm_start',
+			'fk_menu' => 'fk_mainmenu=dolifarm',
 			'type' => 'left',
 			'titre' => 'PwaTitle',
 			'prefix' => img_picto('', 'fa-mobile-alt', 'class="paddingright pictofixedwidth valignmiddle"'),
@@ -706,7 +706,7 @@ class modDolifarm extends DolibarrModules
 			'leftmenu' => 'dolitrace_pwa',
 			'url' => '/dolitrace/dolitrace_pwa.php',
 			'langs' => 'dolitrace@dolitrace',
-			'position' => 9020,	// After "Help me": Dolibarr looks for the parent only among the entries with a lower position; one position for each module (unique key of llx_menu)
+			'position' => 9020,	// After "Help me" (9010); one position for each module (unique key of llx_menu)
 			'enabled' => 'isModEnabled("dolitrace") && isModEnabled("dolifarm")',
 			'perms' => '$user->hasRight("dolitrace", "dolitracepwa", "use") || $user->hasRight("dolitrace", "dolitraceoperation", "write") || $user->hasRight("dolitrace", "dolitraceharvest", "write")',
 			'target' => '',
@@ -900,7 +900,8 @@ class modDolifarm extends DolibarrModules
 			'object' => 'DoliFarmMachine'
 		);
 		 */
-		// Technical inputs: register (organic check), plant protection products, fertilisers, qualified operators
+		// Technical inputs: one entry, whose page has the tabs plant protection products, fertilisers, corroborants and
+		// rules (lib/dolifarm_inputs.lib.php), and below it the qualified operators
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarmfarmdossier',
 			'type' => 'left',
@@ -916,53 +917,9 @@ class modDolifarm extends DolibarrModules
 			'target' => '',
 			'user' => 2,
 		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarminputs',
-			'type' => 'left',
-			'titre' => 'InputsRegister',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolifarminputs_register',
-			'url' => '/dolifarm/dolifarm_inputs.php',
-			'langs' => 'dolifarm@dolifarm',
-			'position' => 1100 + $r,
-			'enabled' => 'isModEnabled("dolifarm")',
-			'perms' => '$user->hasRight("dolifarm", "dolifarmagrodrug", "read") || $user->hasRight("dolifarm", "dolifarmfertilizer", "read")',
-			'target' => '',
-			'user' => 2,
-		);
 		/* BEGIN MODULEBUILDER LEFTMENU DOLIFARMAGRODRUG */
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarminputs',
-			'type' => 'left',
-			'titre' => 'MenuPlantProtectionProducts',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolifarmagrodrug',
-			'url' => '/dolifarm/dolifarmagrodrug_list.php',
-			'langs' => 'dolifarm@dolifarm',
-			'position' => 1100 + $r,
-			'enabled' => 'isModEnabled("dolifarm")',
-			'perms' => '$user->hasRight("dolifarm", "dolifarmagrodrug", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliFarmAgroDrug'
-		);
 		/* END MODULEBUILDER LEFTMENU DOLIFARMAGRODRUG */
 		/* BEGIN MODULEBUILDER LEFTMENU DOLIFARMFERTILIZER */
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolifarminputs',
-			'type' => 'left',
-			'titre' => 'DoliFarmFertilizers',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolifarmfertilizer',
-			'url' => '/dolifarm/dolifarmfertilizer_list.php',
-			'langs' => 'dolifarm@dolifarm',
-			'position' => 1100 + $r,
-			'enabled' => 'isModEnabled("dolifarm")',
-			'perms' => '$user->hasRight("dolifarm", "dolifarmfertilizer", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliFarmFertilizer'
-		);
 		/* END MODULEBUILDER LEFTMENU DOLIFARMFERTILIZER */
 		/* BEGIN MODULEBUILDER LEFTMENU DOLIFARMOPERATOR */
 		$this->menu[$r++] = array(
