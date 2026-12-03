@@ -274,6 +274,10 @@ function dolifarm_plot_print_fields($object, $layout, $mode)
 		print '<div class="underbanner clearboth"></div>';
 	}
 	dolifarmPrintFieldsTable($object, $layout['general_right'], $mode, '', $options);
+	// Weather of the plot: now, next days, window suited to the treatments (doliField)
+	if ($mode == 'view' && $object->id > 0 && isModEnabled('dolifield') && dol_include_once('/dolifield/lib/dolifield_plotweather.lib.php') && function_exists('dolifieldPlotWeatherBox')) {
+		print '<br>'.dolifieldPlotWeatherBox($db, $user, (int) $object->id);
+	}
 	print '</div>';
 	print '</div>';
 	print '<div class="clearboth"></div>';

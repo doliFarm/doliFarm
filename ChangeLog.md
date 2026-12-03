@@ -1,5 +1,12 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.15.1 (2026-12-03)
+
+Meteo per appezzamento (decisione del 03/12/2026: il meteo si riferisce a un appezzamento, non all'azienda). Nessuna riattivazione.
+
+- Tolto il riquadro "Meteo dell'azienda" dalla scheda del fascicolo (1.15.0). Gli avvisi delle previsioni nella dashboard restano.
+- **Scheda dell'appezzamento**: riquadro Meteo sotto i dati della colonna destra (adesso, prossimi giorni, prima finestra adatta ai trattamenti, "Dettagli" verso la scheda Meteo).
+
 ## 1.15.0 (2026-12-03)
 
 Meteo nella dashboard e nel fascicolo. Da installare con doliTrace 1.10.1 e doliField 0.4.1. Nessuna riattivazione.
