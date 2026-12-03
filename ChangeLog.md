@@ -1,6 +1,8 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciata
+## 1.16.0 (2026-12-03)
+
+Interfaccia, passi 1-3: menu, fascicolo, mezzi tecnici. Da installare con doliTrace 1.11.0 (doliField 0.4.2 invariato). **Riattivare doliFarm e doliTrace** (menu). Nessuna modifica al database.
 
 Interfaccia, passo 1: menu di sinistra. **Riattivare doliFarm** (voce App di campo).
 
