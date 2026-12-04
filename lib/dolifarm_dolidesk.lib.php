@@ -155,3 +155,34 @@ function dolifarmDoliDeskDifferences($db, $limit = 20)
 	}
 	return $out;
 }
+
+/**
+ * Roles of the farming world (contractor, CAA, control body, processor) in the tree "Roles" of doliDesk, added once: a role
+ * deleted or renamed afterwards by the administrator is not created again
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	User	$user	User creating the tags
+ * @return	int				1 if added now, 0 if nothing to do, <0 if KO
+ */
+function dolifarmDoliDeskRoles($db, $user)
+{
+	global $conf, $langs;
+
+	if (!isModEnabled('dolidesk') || !isModEnabled('category') || getDolGlobalInt('DOLIFARM_DOLIDESK_ROLES')) {
+		return 0;
+	}
+	if (!dol_include_once('/dolidesk/lib/dolidesk_roles.lib.php') || !function_exists('dolideskRolesEnsure')) {
+		return 0;
+	}
+	$langs->load('dolifarm@dolifarm');
+	$labels = array();
+	foreach (array('DolifarmRoleContractor', 'DolifarmRoleCaa', 'DolifarmRoleControlBody', 'DolifarmRoleProcessor') as $key) {
+		$labels[] = $langs->transnoentities($key);
+	}
+	if (dolideskRolesEnsure($db, $user, $labels) <= 0) {
+		return -1;
+	}
+	require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+	dolibarr_set_const($db, 'DOLIFARM_DOLIDESK_ROLES', '1', 'chaine', 0, '', $conf->entity);
+	return 1;
+}

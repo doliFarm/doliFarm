@@ -1229,6 +1229,9 @@ class modDolifarm extends DolibarrModules
 		// enabled, the values of the old fields dolifarm_pec/dolifarm_sdi go to its fields and the old fields are deleted
 		dol_include_once('/dolifarm/lib/dolifarm_dolidesk.lib.php');
 		$migration = dolifarmDoliDeskMigratePecSdi($this->db);
+		// Roles of the farming world in the tree "Roles" of doliDesk (contact list and page "Add contact")
+		global $user;
+		dolifarmDoliDeskRoles($this->db, $user);
 		if ($migration['error'] !== '') {
 			$this->error = $migration['error'];
 			return -1;

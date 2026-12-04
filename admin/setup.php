@@ -305,6 +305,7 @@ if ($pecsdimove['error'] !== '') {
 	setEventMessages($langs->trans('DolifarmPecSdiMoved', $pecsdimove['copied']), null, 'mesgs');
 }
 $pecsdioldfields = dolifarmDoliDeskOldFields($db);
+dolifarmDoliDeskRoles($db, $user);	// doliDesk enabled after doliFarm: roles of the farming world added once
 // Organic farming in use: computed again here too, as the mode and the managed farms change in this page
 dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
 $bioinuse = dolifarmBioRefreshInUse($db);
