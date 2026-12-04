@@ -258,46 +258,6 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
-	 * Card of a third party, before its actions: SDI recipient code saved in capitals without spaces
-	 *
-	 * @param	array<string,mixed>	$parameters	Hook metadatas, with 'currentcontext'
-	 * @param	?CommonObject		$object		Third party
-	 * @param	?string				$action		Current action
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									0
-	 */
-	public function doActions($parameters, &$object, &$action, $hookmanager)
-	{
-		if (($parameters['currentcontext'] ?? '') !== 'thirdpartycard' || !in_array($action, array('add', 'update'), true) || !GETPOSTISSET('options_dolifarm_sdi')) {
-			return 0;
-		}
-		dol_include_once('/dolifarm/lib/dolifarm_vies.lib.php');
-		$_POST['options_dolifarm_sdi'] = dolifarmSdiNormalize(GETPOST('options_dolifarm_sdi', 'alphanohtml'));
-		return 0;
-	}
-
-	/**
-	 * Card of a third party, create and edit forms: button "Fill from VAT number" (VIES) next to the VAT number
-	 *
-	 * @param	array<string,mixed>	$parameters	Hook metadatas, with 'currentcontext'
-	 * @param	?CommonObject		$object		Third party
-	 * @param	?string				$action		Current action
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									0
-	 */
-	public function formObjectOptions($parameters, &$object, &$action, $hookmanager)
-	{
-		global $user;
-
-		if (($parameters['currentcontext'] ?? '') !== 'thirdpartycard' || !in_array($action, array('create', 'edit', 'add', 'update'), true) || !$user->hasRight('societe', 'creer')) {
-			return 0;
-		}
-		dol_include_once('/dolifarm/lib/dolifarm_vies.lib.php');
-		$this->resprints = dolifarmViesFormScript();
-		return 0;
-	}
-
-	/**
 	 * Arrows previous/next of the banner of the cards of the suite (Form::showrefnav): only among the objects of the farms
 	 * the user can see, the same rule of the lists and of the cards, which refuse the others ("Access denied")
 	 *

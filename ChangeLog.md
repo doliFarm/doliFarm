@@ -1,5 +1,13 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.17.0 (in sviluppo)
+
+Da installare **dopo** doliDesk 0.1.0 (nuovo modulo facoltativo). Riattivare doliFarm.
+
+- PEC, codice destinatario SDI e pulsante "Compila dalla P.IVA" (VIES) passano al modulo doliDesk (audit 03 CONTATTI, piano doliDesk fase 1). Tolti da doliFarm: `lib/dolifarm_vies.lib.php`, `ajax/vies.php`, gli hook della scheda terzi (contesto `thirdpartycard`), il controllo PEC/SDI nel trigger, le chiavi di lingua di VIES.
+- Migrazione (`lib/dolifarm_dolidesk.lib.php`), all'attivazione e all'apertura del setup: con doliDesk attivo i valori di `dolifarm_pec`/`dolifarm_sdi` vanno nei campi `dolidesk_pec`/`dolidesk_sdi` dove sono vuoti; un vecchio campo viene eliminato solo se tutti i suoi valori sono già in doliDesk. Se qualche terzo ha valori diversi, il vecchio campo resta nascosto e il setup ne mostra l'elenco con il pulsante "Tieni i valori di doliDesk".
+- Senza doliDesk i vecchi campi restano con i loro dati e il setup invita a installarlo; doliFarm funziona anche senza doliDesk.
+
 ## 1.16.2 (2026-12-03)
 
 Da installare con doliTrace 1.12.1 e doliField 0.4.3. Nessuna riattivazione, nessuna modifica al database.

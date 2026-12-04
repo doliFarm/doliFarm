@@ -295,6 +295,16 @@ if (isset($farmsocitem)) {
 dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 // Menu titles in the singular or in the plural according to the mode (the switch reloads this page)
 dolifarmSyncMenuTitles($db);
+// PEC and SDI recipient code moved to doliDesk (1.17.0): with doliDesk enabled, the values of the old fields go to its fields.
+// "Keep the values of doliDesk" deletes the old fields also when some values differ.
+dol_include_once('/dolifarm/lib/dolifarm_dolidesk.lib.php');
+$pecsdimove = dolifarmDoliDeskMigratePecSdi($db, ($action == 'pecsdikeepdolidesk'));
+if ($pecsdimove['error'] !== '') {
+	setEventMessages($pecsdimove['error'], null, 'errors');
+} elseif ($pecsdimove['copied'] || $pecsdimove['deleted']) {
+	setEventMessages($langs->trans('DolifarmPecSdiMoved', $pecsdimove['copied']), null, 'mesgs');
+}
+$pecsdioldfields = dolifarmDoliDeskOldFields($db);
 // Organic farming in use: computed again here too, as the mode and the managed farms change in this page
 dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
 $bioinuse = dolifarmBioRefreshInUse($db);
@@ -512,6 +522,25 @@ print dol_get_fiche_head($head, 'settings', $langs->trans($title), -1, "dolifarm
 
 // Setup page goes here
 echo '<span class="opacitymedium">'.$langs->trans("DolifarmSetupPage").'</span><br><br>';
+
+// PEC, SDI recipient code and VIES: in doliDesk from 1.17.0; old fields still to move
+if (!empty($pecsdioldfields)) {
+	print '<div class="warning">';
+	if (!isModEnabled('dolidesk')) {
+		print $langs->trans('DolifarmPecSdiInstallDoliDesk');
+	} else {
+		print $langs->trans('DolifarmPecSdiDifferent').'<ul>';
+		foreach (dolifarmDoliDeskDifferences($db) as $diff) {
+			print '<li><a href="'.DOL_URL_ROOT.'/societe/card.php?socid='.((int) $diff['socid']).'">'.dol_escape_htmltag($diff['name']).'</a>: ';
+			print dol_escape_htmltag($diff['old']).' &rarr; '.($diff['new'] !== '' ? dol_escape_htmltag($diff['new']) : '<span class="opacitymedium">'.$langs->trans('DolifarmPecSdiEmpty').'</span>').'</li>';
+		}
+		print '</ul>';
+		print '<a class="butActionSmall" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=pecsdikeepdolidesk&token='.newToken()).'">'.$langs->trans('DolifarmPecSdiKeepDoliDesk').'</a>';
+	}
+	print '</div><br>';
+} elseif (!isModEnabled('dolidesk')) {
+	print '<div class="info">'.$langs->trans('DolifarmSuggestDoliDesk').'</div><br>';
+}
 
 
 /*if ($action == 'edit') {

@@ -128,7 +128,6 @@ class modDolifarm extends DolibarrModules
 				       'main',	// First page after the login: open the page "Getting started"
 				       'index',	// Home page: farm group of the dashboard of open elements
 				       'leftblock',	// Left menu: only the section of the current page is open (menuLeftMenuItems)
-				       'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals
 				   ),
 				   'entity' => '0',
 			),
@@ -1218,15 +1217,20 @@ class modDolifarm extends DolibarrModules
 			array('dolifarm_bio_body', 'DolifarmBioBody', 'varchar', 1002, '128', 'DolifarmBioBodyHelp'),
 			array('dolifarm_bio_cert_end', 'DolifarmBioCertEnd', 'date', 1003, '', 'DolifarmBioCertEndHelp'),
 		);
-		// Italian e-invoicing: PEC address and SDI recipient code of the third party (Dolibarr has no field for them)
-		$bioextrafields[] = array('dolifarm_pec', 'DolifarmPec', 'mail', 990, '255', 'DolifarmPecHelp');
-		$bioextrafields[] = array('dolifarm_sdi', 'DolifarmSdi', 'varchar', 991, '7', 'DolifarmSdiHelp');
 		foreach ($bioextrafields as $def) {
 			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', '1', $def[5], '', '', 'dolifarm@dolifarm', 'isModEnabled("dolifarm")');
 			if ($result < 0) {
 				$this->error = $extrafields->error;
 				return -1;
 			}
+		}
+		// PEC and SDI recipient code (and the button "Fill from VAT number") belong to doliDesk from 1.17.0: with doliDesk
+		// enabled, the values of the old fields dolifarm_pec/dolifarm_sdi go to its fields and the old fields are deleted
+		dol_include_once('/dolifarm/lib/dolifarm_dolidesk.lib.php');
+		$migration = dolifarmDoliDeskMigratePecSdi($this->db);
+		if ($migration['error'] !== '') {
+			$this->error = $migration['error'];
+			return -1;
 		}
 		// Organic control body of the certificate (and code of a third party that is a body): from the official list
 		// (dictionary dolifarm_c_biocontrolbody). The free texts of older versions get the matching code first.

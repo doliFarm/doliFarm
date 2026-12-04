@@ -1384,23 +1384,17 @@ LoginPageStart = Aidez-moi
 LoginPageArea = Espace doliFarm (encadrés Dossier, Cahier de campagne, Capteurs et météo)
 LoginPageAuto = Aidez-moi tant que la configuration n'est pas terminée, puis Espace doliFarm
 
-# Tiers : PEC, code SDI, données depuis le numéro de TVA (30/11/2026)
+# Third parties: labels of the old fields PEC and SDI, moved to doliDesk in 1.17.0 (used until the move of the data)
 DolifarmPec = PEC (courriel certifié)
 DolifarmPecHelp = Adresse de courrier électronique certifié (Italie), pour la facture électronique et les communications officielles.
 DolifarmSdi = Code destinataire SDI
 DolifarmSdiHelp = Code de 7 caractères (6 pour l'administration publique) pour recevoir les factures électroniques italiennes. « 0000000 » si le client reçoit par PEC ou n'a pas de code.
-ErrorDolifarmSdiFormat = Code destinataire SDI « %s » non valide : 7 caractères, lettres et chiffres (6 pour l'administration publique).
-ErrorDolifarmPecFormat = Adresse PEC « %s » non valide.
-DolifarmViesFill = Remplir depuis le n° de TVA
-DolifarmViesFillHelp = Demande au service VIES de la Commission européenne le nom et l'adresse enregistrés pour le numéro de TVA et remplit les champs vides. Pour certains numéros italiens VIES ne donne pas l'adresse.
-DolifarmViesWait = Demande à VIES en cours...
-DolifarmViesFound = Numéro de TVA valide
-DolifarmViesValidNoData = Numéro de TVA valide, mais VIES ne donne ni nom ni adresse
-DolifarmViesFilled = Remplis :
-DolifarmViesNothingFilled = Aucun champ rempli : les champs n'étaient pas vides.
-DolifarmViesInvalid = Le numéro de TVA %s n'est pas actif dans VIES.
-DolifarmViesUnavailable = Le service VIES ne répond pas, réessayer plus tard.
-DolifarmViesNoEuVat = Indiquer un numéro de TVA d'un pays de l'Union européenne (avec le code du pays ou en choisissant d'abord le pays).
+DolifarmPecSdiMoved = PEC et code SDI déplacés dans les champs de doliDesk (%s valeurs copiées).
+DolifarmPecSdiInstallDoliDesk = La PEC, le code destinataire SDI et le bouton « Remplir depuis le n° de TVA » sont maintenant dans le module doliDesk. Installer et activer doliDesk : les PEC et codes SDI déjà saisis passent tout seuls dans ses champs, sans les ressaisir.
+DolifarmPecSdiDifferent = Certains tiers ont dans l'ancien champ de doliFarm une PEC ou un code SDI différents de ceux de doliDesk. Les vérifier ; le bouton garde les valeurs de doliDesk et supprime les anciens champs.
+DolifarmPecSdiKeepDoliDesk = Garder les valeurs de doliDesk
+DolifarmPecSdiEmpty = (vide)
+DolifarmSuggestDoliDesk = Module facultatif doliDesk : bouton « Remplir depuis le n° de TVA » (VIES), PEC et code SDI sur les tiers, pages simples pour les contacts et la logistique.
 
 # Cadastre : recherche guidée de la parcelle et polygone (30/11/2026)
 CadastralFillWithShape = Remplir les données cadastrales et le dessin

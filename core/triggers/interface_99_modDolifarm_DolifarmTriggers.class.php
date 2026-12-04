@@ -56,18 +56,6 @@ class InterfaceDolifarmTriggers extends DolibarrTriggers
 	 */
 	public function runTrigger($action, $object, User $user, Translate $langs, Conf $conf)
 	{
-		// PEC and SDI recipient code of the third party: a wrong value cancels the save (card, API, import)
-		if (($action == 'COMPANY_CREATE' || $action == 'COMPANY_MODIFY') && isModEnabled('dolifarm')) {
-			dol_include_once('/dolifarm/lib/dolifarm_vies.lib.php');
-			$langs->load('dolifarm@dolifarm');
-			$error = dolifarmCheckPecSdi($object, $langs);
-			if ($error !== '') {
-				$this->error = $error;
-				$this->errors[] = $error;
-				return -1;
-			}
-		}
-
 		// Organic farming in use: a managed farm with a certificate, a control body or organic plots (audit 02, CAMPO-18)
 		if (isModEnabled('dolifarm') && preg_match('/^(COMPANY|DOLIFARMFARMDOSSIER|DOLIFARM_FARMDOSSIER|DOLIFARMPLOT|DOLIFARM_PLOT)_(CREATE|MODIFY|DELETE|CANCEL|REOPEN|VALIDATE|UNVALIDATE)$/', $action)) {
 			dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
