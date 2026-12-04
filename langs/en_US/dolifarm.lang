@@ -900,6 +900,7 @@ TourBio3Title = Prints
 TourBio3 = PDF and CSV of the register, and the annual organic dossier with all the sections for the control body.
 DolifarmAffiliatedNotFarmType = %s has the flag "Affiliated farm" but is not of type "Farm" or "Processor": it is not managed. Change its type to manage it.
 DolifarmManagedFarms = Managed farms
+DolifarmManagedFarmRole = Managed farm
 DolifarmManagedFarmsHelp = The farm drop-downs offer only the managed farms; lists, registers and field register hide the objects of the other third parties, which cannot be saved.
 DolifarmManagedFarmsCount = Total %s
 DolifarmManagedFarmsNoneMulti = No farm available: ask the administrator

@@ -876,6 +876,7 @@ TourBio3Title = Impressions
 TourBio3 = PDF et CSV du registre, et le dossier bio annuel avec toutes les sections pour l'organisme de contrôle.
 DolifarmAffiliatedNotFarmType = %s a l'indicateur « Exploitation affiliée » mais n'est pas du type « Exploitation agricole » ou « Transformateur » : elle n'est pas gérée. Changer son type pour la gérer.
 DolifarmManagedFarms = Exploitations gérées
+DolifarmManagedFarmRole = Exploitation gérée
 DolifarmManagedFarmsHelp = Les listes déroulantes de l'exploitation ne proposent que les exploitations gérées ; listes, registres et cahier de culture masquent les objets des autres tiers, qui ne peuvent pas être enregistrés.
 DolifarmManagedFarmsCount = Total %s
 DolifarmManagedFarmsNoneMulti = Aucune exploitation disponible : demander à l'administrateur

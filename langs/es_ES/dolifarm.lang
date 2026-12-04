@@ -946,6 +946,7 @@ TourBio3Title = Impresiones
 TourBio3 = PDF y CSV del registro, y el expediente ecológico anual con todas las secciones que se entregan al organismo de control.
 DolifarmAffiliatedNotFarmType = %s tiene la marca "Explotación asociada" pero no es de tipo "Explotación agrícola" o "Transformador": no es una explotación gestionada. Cambiar su tipo para gestionarla.
 DolifarmManagedFarms = Explotaciones gestionadas
+DolifarmManagedFarmRole = Explotación gestionada
 DolifarmManagedFarmsHelp = Las listas desplegables de la explotación solo proponen las explotaciones gestionadas; listas, registros y cuaderno de campo ocultan los objetos de los demás terceros, que no se pueden guardar.
 DolifarmManagedFarmsCount = Total %s
 DolifarmManagedFarmsNoneMulti = Ninguna explotación disponible: preguntar al administrador

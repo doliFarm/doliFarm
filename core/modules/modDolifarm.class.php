@@ -128,6 +128,7 @@ class modDolifarm extends DolibarrModules
 				       'main',	// First page after the login: open the page "Getting started"
 				       'index',	// Home page: farm group of the dashboard of open elements
 				       'leftblock',	// Left menu: only the section of the current page is open (menuLeftMenuItems)
+				       'dolideskcontactlist',	// One list of contacts of doliDesk (optional module): role "Managed farm"
 				   ),
 				   'entity' => '0',
 			),

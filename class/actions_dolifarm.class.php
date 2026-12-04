@@ -193,6 +193,30 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
+	 * One list of contacts of doliDesk (optional module): role "Managed farm" for the farms managed by the suite
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context'
+	 * @param	mixed				$object			Not used
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function dolideskContactRoles($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs;
+
+		$this->results = array();
+		// Dolibarr runs a module once per call, in the first of the contexts of the page: the list of contexts is in 'context'
+		if (!in_array('dolideskcontactlist', explode(':', (string) ($parameters['context'] ?? '')), true) || !isModEnabled('dolifarm')) {
+			return 0;
+		}
+		dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
+		$langs->load('dolifarm@dolifarm');
+		$this->results['dolifarm_managed'] = array('label' => $langs->trans('DolifarmManagedFarmRole'), 'socids' => dolifarmManagedFarmIds());
+		return 0;
+	}
+
+	/**
 	 * Left menu of the suite: only the section of the current page (Farm dossier, Field notebook, Field data) shows its
 	 * entries, and every entry has the icon of its object
 	 *
