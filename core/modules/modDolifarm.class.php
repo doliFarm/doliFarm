@@ -131,6 +131,7 @@ class modDolifarm extends DolibarrModules
 				       'dolideskcontactlist',	// One list of contacts of doliDesk (optional module): role "Managed farm"
 				       'dolideskcontactcard',	// Simple card of doliDesk (optional module): role "Managed farm", box "Farm"
 				       'dolideskstock',	// Stock and lots of doliDesk (optional module): organic status, organic premises, rows to regularize
+				       'dolideskproduct',	// Typology of the products of doliDesk (optional module): fields of the suite folded by typology
 				   ),
 				   'entity' => '0',
 			),

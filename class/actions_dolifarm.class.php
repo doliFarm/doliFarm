@@ -217,6 +217,37 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
+	 * Typology of the products of doliDesk (optional module): the fields of the suite that do not fit a typology are
+	 * folded in the card of the product (seed status only for the inputs, expected yield only for what comes from a
+	 * processing, public story only for what is sold)
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context'
+	 * @param	mixed				$object			Not used
+	 * @param	?string				$action			Not used
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function dolideskProductFields($parameters, &$object, &$action, $hookmanager)
+	{
+		$this->results = array();
+		if (!in_array('dolideskproduct', explode(':', (string) ($parameters['context'] ?? '')), true) || !isModEnabled('dolifarm')) {
+			return 0;
+		}
+		$seed = 'options_dolifarm_seed_status';
+		$yield = 'options_dolitrace_yield_expected';
+		$story = 'options_dolitrace_public_story';
+		$this->results['fold'] = array(
+			'input' => array($yield, $story),
+			'raw' => array($seed, $yield),
+			'semi' => array($seed, $story),
+			'finished' => array($seed),
+			'packaging' => array($seed, $yield, $story),
+			'service' => array($seed, $yield, $story),
+		);
+		return 0;
+	}
+
+	/**
 	 * Page "Stock and lots" of doliDesk (optional module): organic status of the lots, warehouses dedicated to an organic
 	 * status (separate premises, decision D6 of audit 03/04), rows of treatments and operations of doliTrace to regularize
 	 * (stock not enough: they do not block the register, decision D5)
