@@ -49,7 +49,13 @@ function dolifarmStandardModules()
  */
 function dolifarmStandardModuleObject($db, $class)
 {
-	foreach (dolGetModulesDirs() as $dir) {
+	static $dirs = null;
+
+	// Directories of the descriptors read once: dolGetModulesDirs() scans the custom directories at every call
+	if ($dirs === null) {
+		$dirs = dolGetModulesDirs();
+	}
+	foreach ($dirs as $dir) {
 		$file = $dir.$class.'.class.php';
 		if (is_readable($file)) {
 			include_once $file;
