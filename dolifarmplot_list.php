@@ -176,6 +176,9 @@ if ($reshook > 0) {
 	$fieldstosearchall = array_merge($fieldstosearchall, empty($hookmanager->resArray['fieldstosearchall']) ? array() : $hookmanager->resArray['fieldstosearchall']);
 }
 
+// Search box of the page (look of the suite): also label, farm and the other main data
+$fieldstosearchall = array_merge($fieldstosearchall, array('t.label' => 'Label', 't.cadastral_comune' => 'Cadastralcomune', 't.cadastral_sheet' => 'Cadastralsheet', 't.cadastral_parcel' => 'Cadastralparcel', 't.iacs_parcel' => 'IacsParcel', 'lsoc.nom' => 'ThirdParty'));
+
 // Definition of array of fields for columns from ->fields
 $tableprefix = 't';
 $arrayfields = array();
@@ -326,6 +329,8 @@ $sql .= " FROM ".$db->prefix().$object->table_element." as t";
 if (isset($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) {
 	$sql .= " LEFT JOIN ".$db->prefix().$object->table_element."_extrafields as ef on (t.rowid = ef.fk_object)";
 }
+// Tables of the search box of the page (look of the suite)
+$sql .= " LEFT JOIN ".$db->prefix()."societe as lsoc ON lsoc.rowid = t.fk_soc";
 // Add table from hooks
 $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListFrom', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -583,10 +588,17 @@ $newcardbutton .= dolGetButtonTitle($langs->trans('ViewList'), '', 'fa fa-bars i
 $newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanban'), '', 'fa fa-th-list imgforviewmode', $_SERVER["PHP_SELF"].'?mode=kanban'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', ($mode == 'kanban' ? 2 : 1), array('morecss' => 'reposition'));
 //$newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanbanGroupBy'), '', 'fa fa-grip-vertical imgforviewmode', $_SERVER["PHP_SELF"].'?mode=kanbangroupby&groupby=p.fk_opp_status'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', ($mode == 'kanbangroupby' ? 2 : 1), array('morecss' => 'reposition'));
 //$newcardbutton .= dolGetButtonTitle($langs->trans('HierarchicView'), '', 'fa fa-stream paddingleft imgforviewmode', $_SERVER["PHP_SELF"].'?mode=hierarchy'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', (($mode == 'hierarchy') ? 2 : 1), array('morecss' => 'reposition'));
-$newcardbutton .= dolGetButtonTitleSeparator();
-$newcardbutton .= dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/dolifarm/dolifarmplot_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']), '', $permissiontoadd);
 
-print_barre_liste($title, $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, $object->picto, 0, $newcardbutton, '', $limit, 0, 0, 1);
+// Header and filters with the look of the suite (the same of the page "Contatti")
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+$lookactions = array();
+if ($permissiontoadd) {
+	$lookactions[] = dolifarmLookButton($langs->trans('DolifarmLookPlotsNew'), dol_buildpath('/dolifarm/dolifarmplot_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']));
+}
+print dolifarmLookHeader($title, $langs->trans('DolifarmLookPlotsSub', (int) $nbtotalofrecords), $lookactions);
+print dolifarmLookListFilters($search_all, $langs->trans('DolifarmLookPlotsSearch'), $langs->trans('DolifarmLookPlotsExample'), array(dolifarmLookStatusChips($object, (string) ($search['status'] ?? ''), $param, $search_all)));
+
+print_barre_liste('', $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, '', 0, $newcardbutton, '', $limit, 0, 0, 1);
 
 // Add code for pre mass action (confirmation or email presend form)
 $topicmail = "SendDoliFarmPlotRef";

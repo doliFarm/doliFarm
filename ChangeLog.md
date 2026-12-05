@@ -2,6 +2,8 @@
 
 ## 1.17.0 (in sviluppo)
 
+- Grafica come la pagina Contatti di doliDesk (senza dipendere da doliDesk): stile comune in `css/dolifarm.css` per tutte le pagine di doliFarm e doliTrace (schede, tabelle, bottoni, link) e `lib/dolifarm_look.lib.php` (intestazione con bottone verde, riquadro di ricerca e chip). Applicato agli elenchi Appezzamenti e Fascicoli aziendali (ricerca anche per comune, foglio, particella, azienda, P.IVA, CF).
+
 - Scadenze nell'agenda solo per le aziende gestite: in modalità azienda singola i fascicoli, i documenti e gli appezzamenti importati di altre aziende non creano più eventi (quelli già creati si tolgono con "Allinea le scadenze" nelle impostazioni); cambiando modalità o azienda propria, o con "Allinea aziende affiliate", gli eventi si riallineano da soli.
 
 Da installare **dopo** doliDesk 0.1.0 (nuovo modulo facoltativo). Riattivare doliFarm.

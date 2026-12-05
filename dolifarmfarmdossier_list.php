@@ -177,6 +177,9 @@ if ($reshook > 0) {
 	$fieldstosearchall = array_merge($fieldstosearchall, empty($hookmanager->resArray['fieldstosearchall']) ? array() : $hookmanager->resArray['fieldstosearchall']);
 }
 
+// Search box of the page (look of the suite): also label, farm and the other main data
+$fieldstosearchall = array_merge($fieldstosearchall, array('t.sheet_number' => 'ValidationSheetNumber', 't.protocol' => 'ValidationProtocol', 'lsoc.nom' => 'ThirdParty', 'lsoc.tva_intra' => 'VATIntra', 'lsoc.idprof4' => 'ProfId4'));
+
 // Definition of array of fields for columns from ->fields
 $tableprefix = 't';
 $arrayfields = array();
@@ -330,6 +333,8 @@ $sql .= " FROM ".$db->prefix().$object->table_element." as t";
 if (isset($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) {
 	$sql .= " LEFT JOIN ".$db->prefix().$object->table_element."_extrafields as ef on (t.rowid = ef.fk_object)";
 }
+// Tables of the search box of the page (look of the suite)
+$sql .= " LEFT JOIN ".$db->prefix()."societe as lsoc ON lsoc.rowid = t.fk_soc";
 // Add table from hooks
 $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListFrom', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -589,9 +594,17 @@ $newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanban'), '', 'fa fa-th-l
 //$newcardbutton .= dolGetButtonTitle($langs->trans('HierarchicView'), '', 'fa fa-stream paddingleft imgforviewmode', $_SERVER["PHP_SELF"].'?mode=hierarchy'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', (($mode == 'hierarchy') ? 2 : 1), array('morecss' => 'reposition'));
 $newcardbutton .= dolGetButtonTitleSeparator();
 $newcardbutton .= dolGetButtonTitle($langs->trans('DossierImportButton'), $langs->trans('DossierImportFormatHelp'), 'fa fa-file-import', dol_buildpath('/dolifarm/dolifarmfarmdossier_import.php', 1), '', $permissiontoadd);
-$newcardbutton .= dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/dolifarm/dolifarmfarmdossier_card.php', 1).'?action=create', '', $permissiontoadd);
 
-print_barre_liste($title, $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, $object->picto, 0, $newcardbutton, '', $limit, 0, 0, 1);
+// Header and filters with the look of the suite (the same of the page "Contatti")
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+$lookactions = array();
+if ($permissiontoadd) {
+	$lookactions[] = dolifarmLookButton($langs->trans('DolifarmLookDossiersNew'), dol_buildpath('/dolifarm/dolifarmfarmdossier_card.php', 1).'?action=create');
+}
+print dolifarmLookHeader($title, $langs->trans('DolifarmLookDossiersSub', (int) $nbtotalofrecords), $lookactions);
+print dolifarmLookListFilters($search_all, $langs->trans('DolifarmLookDossiersSearch'), $langs->trans('DolifarmLookDossiersExample'), array(dolifarmLookStatusChips($object, (string) ($search['status'] ?? ''), $param, $search_all)));
+
+print_barre_liste('', $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, '', 0, $newcardbutton, '', $limit, 0, 0, 1);
 
 // Add code for pre mass action (confirmation or email presend form)
 $topicmail = "SendDoliFarmFarmDossierRef";
