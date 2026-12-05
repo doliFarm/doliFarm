@@ -84,7 +84,7 @@ $form = new Form($db);
 $title = $object->ref . " - " . $langs->trans('Terreni');
 $help_url = '';
 
-llxHeader('', $title, $help_url);
+llxHeader('', $title, $help_url, '', 0, 0, '', '', '', 'mod-dolifarm page-card_plots');
 
 if ($id > 0) {
     // 1. HEADER DEL FASCICOLO (Visualizzazione coerente)

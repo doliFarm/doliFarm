@@ -151,9 +151,10 @@
 .dolifarm-dash *::after {
 	box-sizing: border-box;
 }
-/* Boxes of the page: not movable nor closable, a wide table scrolls inside its box */
-.dolifarm-dash .boxhandle,
-.dolifarm-dash .boxclose {
+/* Boxes of the page: not movable nor closable, a wide table scrolls inside its box (the widgets of the area of the
+ * supporting information are, they are widgets of Dolibarr) */
+.dolifarm-dash .boxhandle:not(.dolifarm-dashboxes *),
+.dolifarm-dash .boxclose:not(.dolifarm-dashboxes *) {
 	display: none !important;
 }
 .dolifarm-dash .box {
@@ -882,4 +883,229 @@ a.dolifarm-farmnav-back {
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+/*
+ * Look of the suite (doliFarm, doliTrace), the same of the pages "Contatti" of doliDesk without depending on it:
+ * green palette, white cards with round corners, light table headers. Only on the pages of the modules (classes
+ * mod-dolifarm, mod-dolitrace and mod-dolifield of the body); the pages of Dolibarr do not change.
+ */
+body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield {
+	--df-green: #2e6b3f;
+	--df-green-dark: #1f4c2c;
+	--df-green-light: #e7f0e8;
+	--df-text: #1d2521;
+	--df-text2: #33403a;
+	--df-muted: #5b6660;
+	--df-border: #dfe3dc;
+	--df-border2: #c9d0c6;
+	--df-head: #f0f3ee;
+	--df-head-text: #33403a;
+	--df-warn: #8a4b0b;
+}
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) #id-right a:not(.butAction):not(.butActionDelete):not(.butActionRefused):not(.df-button):not(.df-chip):not(.tabTitle) { color: var(--df-green); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) #id-right a:not(.butAction):not(.butActionDelete):not(.df-button):not(.df-chip):hover { color: var(--df-green-dark); }
+
+/* Title of the page */
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) table.table-fiche-title div.titre { font-size: 1.5em; font-weight: 700; color: var(--df-text); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) table.table-fiche-title .opacitymedium.colorblack { font-size: 0.6em; }
+
+/* Tabs and card of the object */
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabs a.tab { color: var(--df-text2) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabs a.tabactive, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabs a.tab.tabactive { color: var(--df-green) !important; border-bottom: 3px solid var(--df-green) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar {
+	background: #ffffff; border: 1px solid var(--df-border); border-radius: 10px; padding: 16px 18px;
+}
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar .arearef .refid, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar .refidno .refid { color: var(--df-text); font-weight: 700; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield td.titlefield,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield td.titlefieldmiddle,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield tr > td:first-child { color: var(--df-muted); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield > tbody > tr > td { border-bottom: 1px solid #eef0ec; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield > tbody > tr:last-child > td { border-bottom: 0; }
+
+/* Lists and tables: white card, light header */
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.div-table-responsive,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.div-table-responsive-no-min {
+	background: #ffffff; border: 1px solid var(--df-border); border-radius: 10px;
+}
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.div-table-responsive > table,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.div-table-responsive-no-min > table { border: 0 !important; margin: 0; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre th, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre td,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre_filter td { background: var(--df-head) !important; color: var(--df-head-text, var(--df-text2)); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre th, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre td { font-weight: 600; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre th a, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre td a { color: var(--df-head-text, var(--df-text2)) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) table.liste tr.oddeven > td, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) table.noborder tr.oddeven > td { padding-top: 9px; padding-bottom: 9px; }
+
+/* Buttons: green like "Aggiungi contatto"; the "+" of the lists too */
+/* Actions of a card: light buttons with green border (the green one is the main button of the header), delete in red */
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butAction:not(.butActionDelete) {
+	background: #ffffff !important; color: var(--df-green) !important; border: 1px solid var(--df-border2) !important; border-radius: 8px; font-weight: 600; text-transform: none;
+}
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butAction:not(.butActionDelete):hover { background: var(--df-green-light) !important; border-color: var(--df-green) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butAction:not(.butActionDelete) .fa, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butAction:not(.butActionDelete) .fas { color: var(--df-green) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butActionDelete {
+	background: #ffffff !important; color: #a1241a !important; border: 1px solid #e3b9b4 !important; border-radius: 8px; font-weight: 600; text-transform: none;
+}
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butActionDelete:hover { background: #fdecea !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar .arearef .refid { font-size: 1.6em; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butActionRefused { border-radius: 8px; text-transform: none; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) a.btnTitle.btnTitlePlus .fa-plus-circle { color: var(--df-green) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) input.button:not(.button-cancel):not(.button-delete) {
+	background: var(--df-green) !important; color: #ffffff !important; border: 0; border-radius: 8px; text-transform: none;
+}
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) input.button.button-cancel { border-radius: 8px; text-transform: none; }
+
+/* Header of a page, main button, card of the filters with search box and chips (lib/dolifarm_look.lib.php) */
+.df-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 18px; }
+.df-header h1 { margin: 0; font-size: 26px; font-weight: 700; color: var(--df-text, #1d2521); }
+.df-header p { margin: 4px 0 0; color: var(--df-muted, #5b6660); font-size: 14px; }
+.df-header .df-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+a.df-button, button.df-button, input.df-button {
+	display: inline-block; background: var(--df-green, #2e6b3f); color: #ffffff !important; text-decoration: none; border: 0; cursor: pointer;
+	padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; font-family: inherit;
+}
+a.df-button:hover, button.df-button:hover { background: var(--df-green-dark, #1f4c2c); }
+button.df-button.df-button-small, a.df-button.df-button-small { padding: 10px 14px; font-size: 14px; }
+.df-card { background: #ffffff; border: 1px solid var(--df-border, #dfe3dc); border-radius: 10px; }
+.df-filters { padding: 16px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+.df-filters label.df-search { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--df-text2, #33403a); }
+.df-filters .df-search-row { display: flex; gap: 10px; }
+.df-filters .df-search-row input {
+	flex: 1 1 auto; min-width: 0; font: inherit; font-size: 15px; padding: 11px 12px; border: 1px solid var(--df-border2, #c9d0c6); border-radius: 8px; box-sizing: border-box; max-width: none;
+}
+.df-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.df-chips .df-chips-label { font-size: 13px; color: var(--df-muted, #5b6660); margin-right: 4px; }
+.df-chips .df-gap { width: 16px; }
+a.df-chip {
+	display: inline-flex; align-items: center; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--df-border2, #c9d0c6);
+	background: #ffffff; color: var(--df-text2, #33403a) !important; text-decoration: none; line-height: 1.2;
+}
+a.df-chip:hover { border-color: var(--df-green, #2e6b3f); }
+a.df-chip.df-on { border-color: var(--df-green, #2e6b3f); background: var(--df-green, #2e6b3f); color: #ffffff !important; }
+/* Bar of the list under the filters: only pages, view mode and mass actions */
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .df-filters + table.table-fiche-title { margin-bottom: 6px; }
+/* Boxes of the dashboards: white card, title with the icon, small link on the right */
+.df-box { padding: 14px 16px; }
+.df-box-head {
+	display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: -14px -16px 12px; padding: 10px 16px;
+	background: var(--df-head, #f0f3ee); border-radius: 10px 10px 0 0; border-bottom: 1px solid var(--df-border, #dfe3dc);
+}
+.df-box-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--df-head-text, var(--df-text, #1d2521)); }
+.df-box-head a { text-decoration: none; }
+.df-box .box-content > p.opacitymedium { margin: 0 0 10px; }
+.df-header > div:first-child { flex: 1 1 320px; min-width: 0; }
+/* Lists with many columns: the right column of Dolibarr (a table cell) grows with the table and the whole page scrolls;
+   so it takes the free space and the table scrolls inside its card */
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield):is(.bodyforlist, .page-review, .page-bioregister, .page-bioinspection-list) #id-right { width: 100%; max-width: 0; }
+/* Titles of the boxes of the dashboards (boxes of Dolibarr) with the colour of the headers of the suite */
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .box_titre, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre.box_titre td { background: var(--df-head) !important; color: var(--df-head-text) !important; }
+/* Filters of a page as fields on one row (farm, year, ...) */
+.df-filters .df-filter-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 13px; color: var(--df-text2, #33403a); }
+.df-filters .df-filter-row label { display: inline-flex; align-items: center; gap: 8px; }
+/* Secondary link of a header (icon and text, next to the main button) */
+.df-header a.df-link { font-size: 14px; font-weight: 600; color: var(--df-green, #2e6b3f); text-decoration: none; }
+.df-header a.df-link:hover { text-decoration: underline; }
+/* Widgets of the dashboard (standard area of Dolibarr): the rows of a box stay inside its column */
+.dolifarm-dashboxes .boxhalfleft, .dolifarm-dashboxes .boxhalfright { min-width: 0; }
+.dolifarm-dashboxes .divboxtable { overflow: hidden; }
+.dolifarm-dashboxes .divboxtable > table:has(table.dolifarm-dashbox) { table-layout: fixed; }
+table.dolifarm-dashbox { table-layout: fixed; width: 100%; margin: 0 !important; border: 0 !important; }
+table.dolifarm-dashbox td { overflow: hidden; text-overflow: ellipsis; }
+table.dolifarm-dashbox .dolifarm-planned-date { width: 6.5em; }
+/* Icons to move and close a widget: visible, a little stronger on the title of the box */
+.dolifarm-dashboxes .box_titre .boxclose .boxhandle, .dolifarm-dashboxes .box_titre .boxclose .boxclose { opacity: 0.6; }
+.dolifarm-dashboxes .box_titre .boxclose .boxhandle:hover, .dolifarm-dashboxes .box_titre .boxclose .boxclose:hover { opacity: 1; }
+/* Widgets with wide tables (Expiry, Plots, ...): the cells shrink with ellipsis, so the box and its icons stay in the column */
+.dolifarm-dashboxes .divboxtable > table { width: 100%; }
+.dolifarm-dashboxes .divboxtable > table > tbody > tr:not(.box_titre) > td[class*="tdoverflowmax"] { max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dolifarm-dashboxes .divboxtable > table > tbody > tr:not(.box_titre) > td.nowraponall { width: 1%; }
+
+/* Dashboard: zones with the same title (Today, Supply chain, Supporting information), regular spaces */
+.dolifarm-zone-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: 28px 0 12px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--dfd-border, #d9ded6);
+}
+.dolifarm-zone-head h2.dolifarm-zone-title {
+	margin: 0;
+	padding: 0;
+	font-size: 0.95em;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--df-head-text, #33403a);
+}
+.dolifarm-zone-head h2.dolifarm-zone-title .pictofixedwidth {
+	color: var(--df-green, #2e6b3f) !important;
+}
+.dolifarm-zone-more {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.dolifarm-zone-more form {
+	margin: 0;
+}
+/* State of the farm under the heading */
+.dolifarm-dash .dolifarm-dash-sub {
+	margin-bottom: 10px;
+}
+.dolifarm-status-strip {
+	overflow: hidden;
+}
+/* Today: needs attention (2/3) and quick actions (1/3), one under the other on a narrow screen */
+.dolifarm-today {
+	display: grid;
+	grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.25fr);
+	gap: 16px;
+	align-items: stretch;
+}
+.dolifarm-today.dolifarm-today-one {
+	grid-template-columns: minmax(0, 1fr);
+}
+.dolifarm-today > div {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.dolifarm-dash .dolifarm-today .box {
+	margin-bottom: 0 !important;
+	flex: 1 1 auto;
+}
+.dolifarm-dash .dolifarm-today .box > table {
+	margin-bottom: 0 !important;
+}
+.dolifarm-today-side .dolifarm-quick {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0;
+}
+.dolifarm-today .dolifarm-quick-box td {
+	padding: 10px !important;
+}
+.dolifarm-today .dolifarm-quick a.dolifarm-quick-action {
+	min-height: 38px;
+	padding: 0 10px;
+	font-size: 0.92em;
+}
+.dolifarm-today .dolifarm-quick a.dolifarm-quick-action > span {
+	overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+	.dolifarm-today {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.dolifarm-today-side .dolifarm-quick {
+		grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+	}
+}
+/* Supply chain under the title of its zone: no own head, no extra space */
+.dolifarm-dash .dolifarm-chain-band.dolifarm-dash-section {
+	margin: 0;
 }

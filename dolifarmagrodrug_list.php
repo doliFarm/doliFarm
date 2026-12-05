@@ -180,6 +180,10 @@ if ($reshook > 0) {
 	$fieldstosearchall = array_merge($fieldstosearchall, empty($hookmanager->resArray['fieldstosearchall']) ? array() : $hookmanager->resArray['fieldstosearchall']);
 }
 
+// Search box of the page (look of the suite): also the main data, the farm, the plan, the product
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+$fieldstosearchall = array_merge($fieldstosearchall, dolifarmLookSearchFields($object, array('label', 'local_name', 'scientific_name', 'variety', 'eppo_code', 'reg_number', 'manufacturer', 'registration_number', 'bdn_code', 'town', 'cadastral_comune', 'tax_code', 'license_number', 'batch_number', 'brand', 'model', 'serial_number', 'plate_number', 'sprayer_cert_ref', 'building_use')));
+
 // Definition of array of fields for columns from ->fields
 $tableprefix = 't';
 $arrayfields = array();
@@ -326,6 +330,8 @@ $sql .= " FROM ".$db->prefix().$object->table_element." as t";
 if (isset($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) {
 	$sql .= " LEFT JOIN ".$db->prefix().$object->table_element."_extrafields as ef on (t.rowid = ef.fk_object)";
 }
+// Tables of the search box of the page (look of the suite)
+$sql .= dolifarmLookSearchJoins($db, $object);
 // Add table from hooks
 $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListFrom', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -601,9 +607,20 @@ $newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanban'), '', 'fa fa-th-l
 $newcardbutton .= dolGetButtonTitleSeparator();
 // Search in the catalogue of the Ministry of Health, to create an agrodrug from the official data
 $newcardbutton .= dolGetButtonTitle($langs->trans('InputsCatalogSearch'), $langs->trans('InputsCatalogHelp'), 'fa fa-landmark', dol_buildpath('/dolifarm/dolifarmagrodrug_catalog.php', 1), '', 1);
-$newcardbutton .= dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/dolifarm/dolifarmagrodrug_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']), '', $permissiontoadd);
 
-print_barre_liste($title, $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, $object->picto, 0, $newcardbutton, '', $limit, 0, 0, 1);
+// Header and filters with the look of the suite (the same of the page "Contatti")
+$lookactions = array();
+if ($permissiontoadd) {
+	$lookactions[] = dolifarmLookButton($langs->trans('DolifarmLookAgroDrugsNew'), dol_buildpath('/dolifarm/dolifarmagrodrug_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']));
+}
+$lookgroups = array();
+if (isset($object->fields['status']['arrayofkeyval'])) {
+	$lookgroups[] = dolifarmLookStatusChips($object, (string) ($search['status'] ?? ''), $param, $search_all);
+}
+print dolifarmLookHeader($title, $langs->trans('DolifarmLookAgroDrugsSub', (int) $nbtotalofrecords), $lookactions);
+print dolifarmLookListFilters($search_all, dolifarmLookSearchLabel($fieldstosearchall), '', $lookgroups);
+
+print_barre_liste('', $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, '', 0, $newcardbutton, '', $limit, 0, 0, 1);
 
 // Add code for pre mass action (confirmation or email presend form)
 $topicmail = "SendDoliFarmAgroDrugRef";

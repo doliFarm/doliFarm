@@ -39,7 +39,7 @@ dolifarmCheckSocAccess($user, $object);
 
 /* View */
 $title = $object->ref . " - " . $langs->trans("CropPlans");
-llxHeader('', $title);
+llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolifarm page-card_cropplans');
 
 // Prepare Head (Tabs)
 $head = dolifarmfarmdossierPrepareHead($object);

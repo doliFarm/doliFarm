@@ -131,7 +131,27 @@ function dolifarmDashboardForcedUsers($db)
  */
 function dolifarmDashboardSection($title, $picto, $more = '')
 {
-	return '<div class="dolifarm-dash-section">'.load_fiche_titre(dol_escape_htmltag($title), $more, $picto, 0, '', 'dolifarm-dash-title').'</div>';
+	// Title of a zone of the dashboard (Today, Supply chain, Supporting information): the same for all the zones
+	$out = '<div class="dolifarm-zone-head"><h2 class="dolifarm-zone-title">'.img_picto('', $picto, 'class="pictofixedwidth"').dol_escape_htmltag($title).'</h2>';
+	if ($more !== '') {
+		$out .= '<div class="dolifarm-zone-more">'.$more.'</div>';
+	}
+	return $out.'</div>';
+}
+
+/**
+ * Line of the state of the farm under the heading: one card for each area (situation), the whole card is the link
+ *
+ * @param	array<string,array<string,mixed>>	$areas	Result of dolifarmAreaSituation()
+ * @param	Translate							$langs	Languages
+ * @return	string
+ */
+function dolifarmDashboardStatusStripHtml($areas, $langs)
+{
+	if (empty($areas)) {
+		return '';
+	}
+	return '<div class="dolifarm-dash-card dolifarm-status-strip" aria-label="'.dol_escape_htmltag($langs->trans('DashSectionFarm')).'"><div class="dolifarm-area-grid">'.dolifarmAreaCardsHtml($areas, $langs).'</div></div>';
 }
 
 /**
@@ -194,12 +214,8 @@ function dolifarmDashboardFarmHeader($db, $user, $langs, $socid, array $areas)
 		}
 	}
 
-	$state = dolifarmAreaOverallState($areas);
-	$chips = array('done' => array('ok', 'AreaStateDone'), 'warn' => array('warn', 'AreaStateWarn'), 'todo' => array('err', 'AreaStateTodo'));
+	// No overall state next to the name: the line of the areas under the heading shows the state area by area
 	$title = dol_escape_htmltag($name);
-	if (isset($chips[$state])) {
-		$title .= ' <span class="dolifarm-dash-chip '.$chips[$state][0].' dolifarm-dash-state" title="'.dol_escape_htmltag($langs->trans('AreaOverall')).'">'.$langs->trans($chips[$state][1]).'</span>';
-	}
 	return array('title' => $title, 'sub' => '<div class="dolifarm-dash-sub opacitymedium">'.implode(' · ', $facts).'</div>');
 }
 
@@ -581,20 +597,20 @@ function dolifarmDashboardQuickActions($user, $langs, $socid)
  * @param	array<int,array{0:string,1:string,2:string}>	$actions	Result of dolifarmDashboardQuickActions()
  * @return	string
  */
-function dolifarmDashboardQuickActionsHtml($actions)
+function dolifarmDashboardQuickActionsHtml($actions, $boxed = false)
 {
 	if (empty($actions)) {
 		return '';
 	}
 	global $langs;
-	// Light buttons with their icon, in a grid that wraps (phase G3)
-	$out = dolifarmDashboardSection($langs->trans('DashPartQuick'), 'fa-bolt');
+	// Light buttons with their icon, in a grid that wraps (phase G3); in a box next to "Needs attention" (zone Today)
+	$out = ($boxed ? dolifarmAreaBoxStart($langs->trans('DashPartQuick'), 'fa-bolt', 1, '', 'dolifarm-quick-box').'<tr class="nohover"><td>' : dolifarmDashboardSection($langs->trans('DashPartQuick'), 'fa-bolt'));
 	$out .= '<div class="dolifarm-quick">';
 	foreach ($actions as $action) {
 		$out .= '<a class="dolifarm-quick-action" href="'.dol_escape_htmltag($action[1]).'">'.img_picto('', $action[2], 'class="pictofixedwidth"').'<span>'.dol_escape_htmltag($action[0]).'</span></a>';
 	}
 	$out .= '</div>';
-	return $out;
+	return $out.($boxed ? '</td></tr>'.dolifarmAreaBoxEnd() : '');
 }
 
 /**
@@ -919,23 +935,14 @@ function dolifarmDashboardSections($langs, $context = 'farm')
 			'portexpiries' => $langs->trans('PortExpiriesTitle'),
 			'porttech' => $langs->trans('PortTechTitle'),
 			'portchain' => $langs->trans('PortChainTitle'),
-			'portweather' => $langs->trans('DashPartWeather'),
-			'portactivity' => $langs->trans('AreaBoxActivity'),
-			'portstock' => $langs->trans('BoxStockSales'),
-			'portplans' => $langs->trans('AreaPlansArea'),
 			'portexternal' => $langs->trans('AreaBoxExternal'),
 		);
 	}
 	return array(
 		'attention' => $langs->trans('DashSectionAttention'),
+		'quick' => $langs->trans('DashPartQuick'),
 		'situation' => $langs->trans('DashSectionFarm'),
 		'chain' => $langs->trans('ChainTitle'),
-		'quick' => $langs->trans('DashPartQuick'),
-		'planned' => $langs->trans('DashPlannedTitle', 7),
-		'weather' => $langs->trans('DashPartWeather'),
-		'activity' => $langs->trans('AreaBoxActivity'),
-		'stock' => $langs->trans('BoxStockSales'),
-		'plans' => $langs->trans('AreaPlansArea'),
 		'external' => $langs->trans('AreaBoxExternal'),
 	);
 }

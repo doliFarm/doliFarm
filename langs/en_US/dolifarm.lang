@@ -900,6 +900,11 @@ TourBio3Title = Prints
 TourBio3 = PDF and CSV of the register, and the annual organic dossier with all the sections for the control body.
 DolifarmAffiliatedNotFarmType = %s has the flag "Affiliated farm" but is not of type "Farm" or "Processor": it is not managed. Change its type to manage it.
 DolifarmManagedFarms = Managed farms
+DolifarmManagedFarmRole = Managed farm
+DolifarmRoleContractor = Agricultural contractor
+DolifarmRoleCaa = Agricultural assistance centre (CAA)
+DolifarmRoleControlBody = Control body
+DolifarmRoleProcessor = Processor
 DolifarmManagedFarmsHelp = The farm drop-downs offer only the managed farms; lists, registers and field register hide the objects of the other third parties, which cannot be saved.
 DolifarmManagedFarmsCount = Total %s
 DolifarmManagedFarmsNoneMulti = No farm available: ask the administrator
@@ -1310,7 +1315,7 @@ PlotSignParcel = Parcel %s
 PlotSignScan = Scan the QR code to open the card of the plot
 
 # Menu of the suite (24/11/2026)
-DolifarmTopMenu = FIELD
+DolifarmTopMenu = Field
 
 # Area of doliFarm: dashboard (24/11/2026)
 BoxAreaSituation = Situation of the farms (doliFarm)
@@ -1408,23 +1413,17 @@ LoginPageStart = Help me
 LoginPageArea = doliFarm area (boxes Farm dossier, Field notebook, Sensors and weather)
 LoginPageAuto = Help me until the setup is complete, then doliFarm area
 
-# Third parties: PEC, SDI code, data from the VAT number (30/11/2026)
+# Third parties: labels of the old fields PEC and SDI, moved to doliDesk in 1.17.0 (used until the move of the data)
 DolifarmPec = PEC (certified email)
 DolifarmPecHelp = Certified email address (Italy), for e-invoicing and official communications.
 DolifarmSdi = SDI recipient code
 DolifarmSdiHelp = Code of 7 characters (6 for the public administration) to receive Italian e-invoices. "0000000" if the customer receives by PEC or has no code.
-ErrorDolifarmSdiFormat = SDI recipient code "%s" not valid: 7 characters, letters and digits (6 for the public administration).
-ErrorDolifarmPecFormat = PEC address "%s" not valid.
-DolifarmViesFill = Fill from VAT number
-DolifarmViesFillHelp = Asks the VIES service of the European Commission for the name and address registered for the VAT number and fills the empty fields. For some Italian VAT numbers VIES gives no address.
-DolifarmViesWait = Asking VIES...
-DolifarmViesFound = Valid VAT number
-DolifarmViesValidNoData = Valid VAT number, but VIES gives no name and address
-DolifarmViesFilled = Filled:
-DolifarmViesNothingFilled = No field filled: the fields were not empty.
-DolifarmViesInvalid = The VAT number %s is not active in VIES.
-DolifarmViesUnavailable = The VIES service does not answer, try again later.
-DolifarmViesNoEuVat = Enter a VAT number of a country of the European Union (with the code of the country or choosing the country first).
+DolifarmPecSdiMoved = PEC and SDI recipient code moved to the fields of doliDesk (%s values copied).
+DolifarmPecSdiInstallDoliDesk = PEC, SDI recipient code and the button "Fill from VAT number" are now in the module doliDesk. Install and enable doliDesk: the PEC and SDI codes already entered move to its fields by themselves, with nothing to type again.
+DolifarmPecSdiDifferent = Some third parties have a PEC or SDI code in the old field of doliFarm that differs from the field of doliDesk. Check them; the button keeps the values of doliDesk and deletes the old fields.
+DolifarmPecSdiKeepDoliDesk = Keep the values of doliDesk
+DolifarmPecSdiEmpty = (empty)
+DolifarmSuggestDoliDesk = Optional module doliDesk: button "Fill from VAT number" (VIES), PEC and SDI recipient code on the third parties, simple pages for contacts and logistics.
 
 # Cadastre: guided search of the parcel and polygon (30/11/2026)
 CadastralFillWithShape = Fill the cadastral data and the drawing
@@ -1806,3 +1805,75 @@ InputsCatalogAskAdmin = Ask the administrator to sync it.
 InputsBioResult = Organic check
 FertilizerNpk = N-P-K
 FertilizerNpkHelp = Grade of the fertiliser: percentages of nitrogen (N), phosphorus (P₂O₅) and potassium (K₂O). The three columns can also be shown one by one
+
+# Simple card of doliDesk
+DolifarmFarmBox = Farm
+DolifarmValidUntil = valid until %s
+DolifarmExpiresOn = expires on %s
+DolifarmProductionPlansInProgress = Production plans in progress
+
+# Stock and lots of doliDesk
+DolifarmLotBioStatus = Organic status
+DolifarmWarehouseDedicatedTo = Dedicated premises: %s
+DolifarmRegisterPurchase = Record the purchase
+DolifarmMenuManagedFarms = Managed farms
+DolifarmLookPlotsSub = Land of the farms with cadastral data, areas and tenure · %s plots
+DolifarmLookPlotsSearch = Search by reference, title, municipality, sheet, parcel or farm
+DolifarmLookPlotsExample = e.g. Noto, 12, 46, Airone
+DolifarmLookPlotsNew = New plot
+DolifarmLookDossiersSub = Farm dossiers (AGEA and paying agencies) of the farms · %s dossiers
+DolifarmLookDossiersSearch = Search by reference, farm, VAT number, tax code, validation sheet or protocol
+DolifarmLookDossiersExample = e.g. Airone, 01234567890, FASC
+DolifarmLookDossiersNew = New dossier
+DolifarmLookCropPlansSub = Crop, plot and season of each production · %s plans
+DolifarmLookCropPlansSearch = Search by reference, title, crop, plot, farm or PCG reference
+DolifarmLookCropPlansExample = e.g. wheat, APPEZ, 2026
+DolifarmLookCropPlansNew = New production plan
+DolifarmLookSearchBy = Search by %s
+DolifarmLookPlan = Production plan
+DolifarmLookProductRef = Product ref.
+DolifarmLookProductLabel = Product
+DolifarmLookAgroDrugsSub = Catalogue of the plant protection products with registration, manufacturer and status of the authorization · %s products
+DolifarmLookAgroDrugsNew = New plant protection product
+DolifarmLookBuildingsSub = Buildings of the farms with use, tenure and cadastral data · %s buildings
+DolifarmLookBuildingsNew = New building
+DolifarmLookCropsSub = Crops with local name, scientific name, EPPO code and variety · %s crops
+DolifarmLookCropsNew = New crop
+DolifarmLookCostsSub = Standard costs by kind of operation, used in the estimates of the plans · %s costs
+DolifarmLookCostsNew = New cost
+DolifarmLookFertilizersSub = Catalogue of the fertilizers with kind, manufacturer and registration · %s products
+DolifarmLookFertilizersNew = New fertilizer
+DolifarmLookLivestockSub = Livestock farms with species, BDN code and address · %s farms
+DolifarmLookLivestockNew = New livestock farm
+DolifarmLookMachinesSub = Machines and equipment of the farms, with the checks of the sprayers · %s machines
+DolifarmLookMachinesNew = New machine
+DolifarmLookOperatorsSub = People licensed for the treatments, with licence and expiry · %s operators
+DolifarmLookOperatorsNew = New operator
+DolifarmLookHarvestsSub = Harvests of the production plans with lot and quantity put in stock · %s harvests
+DolifarmLookHarvestsNew = New harvest
+DolifarmLookOperationsSub = Crop operations of the production plans: tillage, sowing, irrigation and more · %s operations
+DolifarmLookOperationsNew = New operation
+DolifarmLookTreatmentsSub = Treatments and fertilizations of the register, with products, doses and areas · %s records
+DolifarmLookTreatmentsNew = New treatment
+DolifarmLookBioInspectionsCount = %s inspections
+BoxDashPlanned = Planned in the next 7 days
+DolifarmBoxTotDossiers = Farm dossiers
+DolifarmBoxTotPlots = Plots
+DolifarmBoxTotMachines = Farm machines
+DashZoneToday = Today
+DolifarmStdTab = Modules
+DolifarmStdHelp = Standard modules of a doliFarm instance: the modules of the suite and the Dolibarr modules the suite uses (third parties, products, stock and lots, manufacturing, sales and purchases, invoices, agenda, resources, scheduled jobs). Other modules can be enabled, but the instance is no longer the standard one.
+DolifarmStdSuite = Modules of the doliFarm suite
+DolifarmStdDolibarr = Dolibarr modules
+DolifarmStdActive = Enabled
+DolifarmStdMissing = To enable
+DolifarmStdNotInstalled = Not installed
+DolifarmStdExtra = Other enabled modules, outside the standard
+DolifarmStdExtraHelp = Enabled in this instance but not in the doliFarm standard: not an error, but to be considered in upgrades and tests.
+DolifarmStdNoExtra = None
+DolifarmStdAllOk = All the modules of the doliFarm standard are enabled.
+DolifarmStdMissingNb = %s modules of the doliFarm standard are not enabled.
+DolifarmStdNotInstalledNb = %s modules of the suite are not installed: %s (copy them into htdocs/custom).
+DolifarmStdActivate = Enable the missing modules
+DolifarmStdActivated = Modules enabled: %s
+DolifarmStdSetupWarning = %s modules of the doliFarm standard are not enabled or installed: see the tab

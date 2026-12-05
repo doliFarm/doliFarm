@@ -261,7 +261,18 @@ if (versioncompare(explode('.', DOL_VERSION), array(15)) < 0 && $action == 'upda
 	$formSetup->saveConfFromPost();
 }
 
+$farmsbefore = getDolGlobalInt('DOLIFARM_MULTIFARM').'-'.getDolGlobalInt('DOLIFARM_FARM_SOCID');
 include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
+
+// Managed farms changed (mode or own farm): the agenda events of the expiry dates follow them
+if ($action == 'update' && $farmsbefore != getDolGlobalInt('DOLIFARM_MULTIFARM').'-'.getDolGlobalInt('DOLIFARM_FARM_SOCID')) {
+	dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
+	dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
+	dolifarmManagedFarmIds(true);
+	if (dolifarmExpirySyncAll($db, $user) < 0) {
+		setEventMessages($langs->trans('ExpirySyncError'), null, 'errors');
+	}
+}
 
 // The expiry threshold must be a number of days
 if ($action == 'update' && GETPOSTISSET('DOLIFARM_EXPIRY_DAYS')) {
@@ -295,6 +306,17 @@ if (isset($farmsocitem)) {
 dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 // Menu titles in the singular or in the plural according to the mode (the switch reloads this page)
 dolifarmSyncMenuTitles($db);
+// PEC and SDI recipient code moved to doliDesk (1.17.0): with doliDesk enabled, the values of the old fields go to its fields.
+// "Keep the values of doliDesk" deletes the old fields also when some values differ.
+dol_include_once('/dolifarm/lib/dolifarm_dolidesk.lib.php');
+$pecsdimove = dolifarmDoliDeskMigratePecSdi($db, ($action == 'pecsdikeepdolidesk'));
+if ($pecsdimove['error'] !== '') {
+	setEventMessages($pecsdimove['error'], null, 'errors');
+} elseif ($pecsdimove['copied'] || $pecsdimove['deleted']) {
+	setEventMessages($langs->trans('DolifarmPecSdiMoved', $pecsdimove['copied']), null, 'mesgs');
+}
+$pecsdioldfields = dolifarmDoliDeskOldFields($db);
+dolifarmDoliDeskRoles($db, $user);	// doliDesk enabled after doliFarm: roles of the farming world added once
 // Organic farming in use: computed again here too, as the mode and the managed farms change in this page
 dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
 $bioinuse = dolifarmBioRefreshInUse($db);
@@ -313,6 +335,10 @@ if ($action == 'syncaffiliated' && getDolGlobalInt('DOLIFARM_MULTIFARM')) {
 		}
 	}
 	setEventMessages($langs->trans($syncerror ? 'DolifarmAffiliatedSyncError' : 'DolifarmAffiliatedSyncDone'), $syncmessages, $syncerror ? 'errors' : 'mesgs');
+	dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
+	if (dolifarmExpirySyncAll($db, $user) < 0) {
+		setEventMessages($langs->trans('ExpirySyncError'), null, 'errors');
+	}
 }
 $managedids = dolifarmManagedFarmIds(true, true);	// Farms and processors
 $managedhtml = '';
@@ -512,6 +538,32 @@ print dol_get_fiche_head($head, 'settings', $langs->trans($title), -1, "dolifarm
 
 // Setup page goes here
 echo '<span class="opacitymedium">'.$langs->trans("DolifarmSetupPage").'</span><br><br>';
+
+// Standard modules of the instance: a warning when some are not enabled, the details in the tab Modules
+dol_include_once('/dolifarm/lib/dolifarm_standard.lib.php');
+$stdcheck = dolifarmStandardCheck($db);
+if ($stdcheck['missing'] || $stdcheck['notinstalled']) {
+	print '<div class="warning">'.$langs->trans('DolifarmStdSetupWarning', count($stdcheck['missing']) + count($stdcheck['notinstalled'])).' <a href="'.dol_buildpath('/dolifarm/admin/modules.php', 1).'">'.$langs->trans('DolifarmStdTab').'</a></div><br>';
+}
+
+// PEC, SDI recipient code and VIES: in doliDesk from 1.17.0; old fields still to move
+if (!empty($pecsdioldfields)) {
+	print '<div class="warning">';
+	if (!isModEnabled('dolidesk')) {
+		print $langs->trans('DolifarmPecSdiInstallDoliDesk');
+	} else {
+		print $langs->trans('DolifarmPecSdiDifferent').'<ul>';
+		foreach (dolifarmDoliDeskDifferences($db) as $diff) {
+			print '<li><a href="'.DOL_URL_ROOT.'/societe/card.php?socid='.((int) $diff['socid']).'">'.dol_escape_htmltag($diff['name']).'</a>: ';
+			print dol_escape_htmltag($diff['old']).' &rarr; '.($diff['new'] !== '' ? dol_escape_htmltag($diff['new']) : '<span class="opacitymedium">'.$langs->trans('DolifarmPecSdiEmpty').'</span>').'</li>';
+		}
+		print '</ul>';
+		print '<a class="butActionSmall" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=pecsdikeepdolidesk&token='.newToken()).'">'.$langs->trans('DolifarmPecSdiKeepDoliDesk').'</a>';
+	}
+	print '</div><br>';
+} elseif (!isModEnabled('dolidesk')) {
+	print '<div class="info">'.$langs->trans('DolifarmSuggestDoliDesk').'</div><br>';
+}
 
 
 /*if ($action == 'edit') {

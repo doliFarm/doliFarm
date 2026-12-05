@@ -77,7 +77,7 @@ class modDolifarm extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolifarm'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.16.2';
+		$this->version = '1.17.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -128,7 +128,10 @@ class modDolifarm extends DolibarrModules
 				       'main',	// First page after the login: open the page "Getting started"
 				       'index',	// Home page: farm group of the dashboard of open elements
 				       'leftblock',	// Left menu: only the section of the current page is open (menuLeftMenuItems)
-				       'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals
+				       'dolideskcontactlist',	// One list of contacts of doliDesk (optional module): role "Managed farm"
+				       'dolideskcontactcard',	// Simple card of doliDesk (optional module): role "Managed farm", box "Farm"
+				       'dolideskstock',	// Stock and lots of doliDesk (optional module): organic status, organic premises, rows to regularize
+				       'dolideskproduct',	// Typology of the products of doliDesk (optional module): fields of the suite folded by typology
 				   ),
 				   'entity' => '0',
 			),
@@ -425,6 +428,11 @@ class modDolifarm extends DolibarrModules
 			6 => array('file' => 'dolifarm_AreaSituation.php@dolifarm', 'note' => $langs->trans('BoxAreaSituationDescription'), 'enabledbydefaulton' => 'Home'),
 			7 => array('file' => 'dolifarm_AreaAlerts.php@dolifarm', 'note' => $langs->trans('BoxAreaAlertsDescription'), 'enabledbydefaulton' => 'Home'),
 			8 => array('file' => 'dolifarm_AreaExternal.php@dolifarm', 'note' => $langs->trans('BoxAreaExternalDescription'), 'enabledbydefaulton' => 'dolifarm'),
+			// Widgets of the area of the dashboard (lib/dolifarm_dashbox.lib.php), activated there by the dashboard itself
+			9 => array('file' => 'dolifarm_DashPlanned.php@dolifarm', 'note' => 'Dashboard: planned in the next 7 days', 'enabledbydefaulton' => 'dolifarm'),
+			10 => array('file' => 'dolifarm_DashStock.php@dolifarm', 'note' => 'Dashboard: stock and sales', 'enabledbydefaulton' => 'dolifarm'),
+			11 => array('file' => 'dolifarm_DashActivity.php@dolifarm', 'note' => 'Dashboard: activity of the campaign', 'enabledbydefaulton' => 'dolifarm'),
+			12 => array('file' => 'dolifarm_DashPlans.php@dolifarm', 'note' => 'Dashboard: production plans in progress', 'enabledbydefaulton' => 'dolifarm'),
         );
         /* END MODULEBUILDER WIDGETS */
 
@@ -679,6 +687,36 @@ class modDolifarm extends DolibarrModules
 			'user' => 2, // 0=Menu for internal users, 1=external users, 2=both
 		);
 		/* END MODULEBUILDER TOPMENU */
+		// Entries of the farming world under "List of contacts" of doliDesk (optional module; with doliDesk off the parent
+		// entry is missing and Dolibarr does not show them): managed farms (multi-farm only) and contractors
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
+			'type' => 'left',
+			'titre' => 'DolifarmMenuManagedFarms',
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolifarm_contacts_managed',
+			'url' => '/dolidesk/contacts.php?search_role=hook_dolifarm_managed',
+			'langs' => 'dolifarm@dolifarm',
+			'position' => 12,
+			'enabled' => 'isModEnabled("dolifarm") && isModEnabled("dolidesk") && isModEnabled("societe") && getDolGlobalInt("DOLIFARM_MULTIFARM")',
+			'perms' => '$user->hasRight("societe", "lire")',
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
+			'type' => 'left',
+			'titre' => 'DolifarmRoleContractor',
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolifarm_contacts_contractor',
+			'url' => '/dolifarm/dolifarm_contactrole.php?role=contractor',
+			'langs' => 'dolifarm@dolifarm',
+			'position' => 13,
+			'enabled' => 'isModEnabled("dolifarm") && isModEnabled("dolidesk") && isModEnabled("societe") && isModEnabled("category")',
+			'perms' => '$user->hasRight("societe", "lire")',
+			'target' => '',
+			'user' => 0,
+		);
 		// "Help me" (getting started of doliFarm): last section of the left menu of the three modules of the suite, after a
 		// separator (dolifarm/css/dolifarm.css), with the field app under it (declared after it: the parent must exist)
 		$this->menu[$r++] = array(
@@ -1218,15 +1256,23 @@ class modDolifarm extends DolibarrModules
 			array('dolifarm_bio_body', 'DolifarmBioBody', 'varchar', 1002, '128', 'DolifarmBioBodyHelp'),
 			array('dolifarm_bio_cert_end', 'DolifarmBioCertEnd', 'date', 1003, '', 'DolifarmBioCertEndHelp'),
 		);
-		// Italian e-invoicing: PEC address and SDI recipient code of the third party (Dolibarr has no field for them)
-		$bioextrafields[] = array('dolifarm_pec', 'DolifarmPec', 'mail', 990, '255', 'DolifarmPecHelp');
-		$bioextrafields[] = array('dolifarm_sdi', 'DolifarmSdi', 'varchar', 991, '7', 'DolifarmSdiHelp');
 		foreach ($bioextrafields as $def) {
 			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', '1', $def[5], '', '', 'dolifarm@dolifarm', 'isModEnabled("dolifarm")');
 			if ($result < 0) {
 				$this->error = $extrafields->error;
 				return -1;
 			}
+		}
+		// PEC and SDI recipient code (and the button "Fill from VAT number") belong to doliDesk from 1.17.0: with doliDesk
+		// enabled, the values of the old fields dolifarm_pec/dolifarm_sdi go to its fields and the old fields are deleted
+		dol_include_once('/dolifarm/lib/dolifarm_dolidesk.lib.php');
+		$migration = dolifarmDoliDeskMigratePecSdi($this->db);
+		// Roles of the farming world in the tree "Roles" of doliDesk (contact list and page "Add contact")
+		global $user;
+		dolifarmDoliDeskRoles($this->db, $user);
+		if ($migration['error'] !== '') {
+			$this->error = $migration['error'];
+			return -1;
 		}
 		// Organic control body of the certificate (and code of a third party that is a body): from the official list
 		// (dictionary dolifarm_c_biocontrolbody). The free texts of older versions get the matching code first.

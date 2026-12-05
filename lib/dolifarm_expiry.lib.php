@@ -286,6 +286,7 @@ function dolifarmExpirySyncEvents($db, $object, $user, $delete = false)
 
 	$elementtype = $object->element.'@dolifarm';
 	$disabled = (isset($object->status) && (int) $object->status == 9);
+	dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 	$nb = 0;
 	foreach ($fields as $field => $def) {
 		$code = 'DOLIFARM_EXP_'.strtoupper($def['key']);
@@ -305,8 +306,11 @@ function dolifarmExpirySyncEvents($db, $object, $user, $delete = false)
 			$eventid = 0;
 		}
 
-		// No date, object disabled or deleted: no event
-		if ($delete || $disabled || $ts === null) {
+		// Farm not managed (single-farm mode: the dossiers imported of other farms): no event, as in the lists
+		$notmanaged = ($def['socfield'] && !empty($object->{$def['socfield']}) && !dolifarmIsManagedFarm((int) $object->{$def['socfield']}, true));
+
+		// No date, object disabled or deleted, farm not managed: no event
+		if ($delete || $disabled || $notmanaged || $ts === null) {
 			if ($eventid > 0) {
 				$res = $event->delete($user, 1);
 				if ($res < 0) {

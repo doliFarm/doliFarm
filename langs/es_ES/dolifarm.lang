@@ -946,6 +946,11 @@ TourBio3Title = Impresiones
 TourBio3 = PDF y CSV del registro, y el expediente ecológico anual con todas las secciones que se entregan al organismo de control.
 DolifarmAffiliatedNotFarmType = %s tiene la marca "Explotación asociada" pero no es de tipo "Explotación agrícola" o "Transformador": no es una explotación gestionada. Cambiar su tipo para gestionarla.
 DolifarmManagedFarms = Explotaciones gestionadas
+DolifarmManagedFarmRole = Explotación gestionada
+DolifarmRoleContractor = Contratista agrícola
+DolifarmRoleCaa = Centro de asistencia agrícola (CAA)
+DolifarmRoleControlBody = Organismo de control
+DolifarmRoleProcessor = Transformador
 DolifarmManagedFarmsHelp = Las listas desplegables de la explotación solo proponen las explotaciones gestionadas; listas, registros y cuaderno de campo ocultan los objetos de los demás terceros, que no se pueden guardar.
 DolifarmManagedFarmsCount = Total %s
 DolifarmManagedFarmsNoneMulti = Ninguna explotación disponible: preguntar al administrador
@@ -1360,7 +1365,7 @@ PlotSignParcel = Parc. %s
 PlotSignScan = Escanea el QR para abrir la ficha de la parcela
 
 # Menu of the suite (24/11/2026)
-DolifarmTopMenu = CAMPO
+DolifarmTopMenu = Campo
 
 # Area of doliFarm: dashboard (24/11/2026)
 BoxAreaSituation = Situación de las explotaciones (doliFarm)
@@ -1458,23 +1463,17 @@ LoginPageStart = Ayúdame
 LoginPageArea = Área doliFarm (cuadros Expediente, Cuaderno de campo, Sensores y meteorología)
 LoginPageAuto = Ayúdame hasta que la configuración esté completa, luego Área doliFarm
 
-# Terzi: PEC, codice SDI, dati dalla partita IVA (30/11/2026)
+# Third parties: labels of the old fields PEC and SDI, moved to doliDesk in 1.17.0 (used until the move of the data)
 DolifarmPec = PEC
 DolifarmPecHelp = Dirección de correo electrónico certificado (PEC), para la factura electrónica y las comunicaciones oficiales.
 DolifarmSdi = Código de destinatario SDI
 DolifarmSdiHelp = Código de 7 caracteres (6 para la administración pública) para recibir las facturas electrónicas. "0000000" si el cliente recibe por PEC o no tiene código.
-ErrorDolifarmSdiFormat = Código de destinatario SDI "%s" no válido: 7 caracteres, letras y cifras (6 para la administración pública).
-ErrorDolifarmPecFormat = Dirección PEC "%s" no válida.
-DolifarmViesFill = Rellenar desde el NIF-IVA
-DolifarmViesFillHelp = Pide al servicio VIES de la Comisión Europea el nombre y la dirección registrados para el NIF-IVA y rellena los campos vacíos. Para algunos NIF-IVA italianos VIES no devuelve la dirección.
-DolifarmViesWait = Petición a VIES en curso...
-DolifarmViesFound = NIF-IVA válido
-DolifarmViesValidNoData = NIF-IVA válido, pero VIES no devuelve nombre ni dirección
-DolifarmViesFilled = Rellenados:
-DolifarmViesNothingFilled = Ningún campo rellenado: los campos ya estaban llenos.
-DolifarmViesInvalid = El NIF-IVA %s no figura como activo en VIES.
-DolifarmViesUnavailable = El servicio VIES no responde, volver a intentarlo más tarde.
-DolifarmViesNoEuVat = Indicar un NIF-IVA de un país de la Unión Europea (con el código del país o eligiendo antes el país).
+DolifarmPecSdiMoved = PEC y código SDI trasladados a los campos de doliDesk (%s valores copiados).
+DolifarmPecSdiInstallDoliDesk = La PEC, el código de destinatario SDI y el botón "Rellenar desde el NIF-IVA" están ahora en el módulo doliDesk. Instalar y activar doliDesk: las PEC y los códigos SDI ya introducidos pasan solos a sus campos, sin volver a escribirlos.
+DolifarmPecSdiDifferent = Algunos terceros tienen en el campo antiguo de doliFarm una PEC o un código SDI distintos de los de doliDesk. Revisarlos; el botón mantiene los valores de doliDesk y elimina los campos antiguos.
+DolifarmPecSdiKeepDoliDesk = Mantener los valores de doliDesk
+DolifarmPecSdiEmpty = (vacío)
+DolifarmSuggestDoliDesk = Módulo opcional doliDesk: botón "Rellenar desde el NIF-IVA" (VIES), PEC y código SDI en los terceros, páginas sencillas para contactos y logística.
 
 # Catasto: ricerca guidata della particella e poligono (30/11/2026)
 CadastralFillWithShape = Rellenar los datos catastrales y el dibujo
@@ -1856,3 +1855,78 @@ InputsCatalogAskAdmin = Pide al administrador que lo sincronice.
 InputsBioResult = Resultado ecológico
 FertilizerNpk = N-P-K
 FertilizerNpkHelp = Riqueza del abono: porcentajes de nitrógeno (N), fósforo (P₂O₅) y potasio (K₂O). Las tres columnas también se pueden mostrar una a una
+
+# Simple card of doliDesk
+DolifarmFarmBox = Explotación agrícola
+DolifarmValidUntil = válido hasta el %s
+DolifarmExpiresOn = caduca el %s
+DolifarmProductionPlansInProgress = Planes de producción en curso
+
+# Stock and lots of doliDesk
+DolifarmLotBioStatus = Estado ecológico
+DolifarmWarehouseDedicatedTo = Local dedicado: %s
+DolifarmRegisterPurchase = Registrar la compra
+DolifarmMenuManagedFarms = Explotaciones gestionadas
+DolifarmLookPlotsSub = Terrenos de las explotaciones con datos catastrales, superficies y tenencia · %s parcelas
+DolifarmLookPlotsSearch = Buscar por referencia, título, municipio, hoja, parcela o explotación
+DolifarmLookPlotsExample = ej. Noto, 12, 46, Airone
+DolifarmLookPlotsNew = Nueva parcela
+DolifarmLookDossiersSub = Expedientes de las explotaciones (AGEA y organismos pagadores) · %s expedientes
+DolifarmLookDossiersSearch = Buscar por referencia, explotación, NIF-IVA, código fiscal, hoja de validación o protocolo
+DolifarmLookDossiersExample = ej. Airone, 01234567890, FASC
+DolifarmLookDossiersNew = Nuevo expediente
+DolifarmLookCropPlansSub = Cultivo, parcela y temporada de cada producción · %s planes
+DolifarmLookCropPlansSearch = Buscar por referencia, título, cultivo, parcela, explotación o referencia PCG
+DolifarmLookCropPlansExample = ej. trigo, APPEZ, 2026
+DolifarmLookCropPlansNew = Nuevo plan de producción
+DolifarmLookSearchBy = Buscar por %s
+DolifarmLookPlan = Plan de producción
+DolifarmLookProductRef = Ref. producto
+DolifarmLookProductLabel = Producto
+DolifarmLookAgroDrugsSub = Catálogo de fitosanitarios con registro, fabricante y estado de la autorización · %s productos
+DolifarmLookAgroDrugsNew = Nuevo fitosanitario
+DolifarmLookBuildingsSub = Edificios de las explotaciones con uso, tenencia y datos catastrales · %s edificios
+DolifarmLookBuildingsNew = Nuevo edificio
+DolifarmLookCropsSub = Cultivos con nombre local, nombre científico, código EPPO y variedad · %s cultivos
+DolifarmLookCropsNew = Nuevo cultivo
+DolifarmLookCostsSub = Costes estándar por tipo de operación, usados en las estimaciones de los planes · %s costes
+DolifarmLookCostsNew = Nuevo coste
+DolifarmLookFertilizersSub = Catálogo de fertilizantes con tipo, fabricante y registro · %s productos
+DolifarmLookFertilizersNew = Nuevo fertilizante
+DolifarmLookLivestockSub = Explotaciones ganaderas con especie, código BDN y dirección · %s explotaciones
+DolifarmLookLivestockNew = Nueva explotación ganadera
+DolifarmLookMachinesSub = Máquinas y equipos de las explotaciones, con los controles de los pulverizadores · %s máquinas
+DolifarmLookMachinesNew = Nueva máquina
+DolifarmLookOperatorsSub = Personas habilitadas para los tratamientos con carné y caducidad · %s operadores
+DolifarmLookOperatorsNew = Nuevo operador
+DolifarmLookHarvestsSub = Cosechas de los planes de producción con lote y cantidad en almacén · %s cosechas
+DolifarmLookHarvestsNew = Nueva cosecha
+DolifarmLookOperationsSub = Operaciones de cultivo de los planes de producción: labores, siembras, riegos y más · %s operaciones
+DolifarmLookOperationsNew = Nueva operación
+DolifarmLookTreatmentsSub = Tratamientos y fertilizaciones del registro, con productos, dosis y superficies · %s registros
+DolifarmLookTreatmentsNew = Nuevo tratamiento
+DolifarmLookBioInspectionsCount = %s inspecciones
+BoxDashPlanned = Programadas en los próximos 7 días
+DolifarmBoxTotDossiers = Expedientes de explotación
+DolifarmBoxTotPlots = Parcelas
+DolifarmBoxTotMachines = Maquinaria agrícola
+DashZoneToday = Hoy
+DolifarmStdTab = Módulos
+DolifarmStdHelp = Módulos estándar de una instancia doliFarm: los módulos de la suite y los módulos de Dolibarr que usa la suite (terceros, productos, stock y lotes, fabricación, ventas y compras, facturas, agenda, recursos, tareas programadas). Se pueden activar otros módulos, pero la instancia deja de ser la estándar.
+DolifarmStdSuite = Módulos de la suite doliFarm
+DolifarmStdDolibarr = Módulos de Dolibarr
+DolifarmStdActive = Activo
+DolifarmStdMissing = Por activar
+DolifarmStdNotInstalled = No instalado
+DolifarmStdExtra = Otros módulos activos, fuera del estándar
+DolifarmStdExtraHelp = Activos en esta instancia pero no en el estándar doliFarm: no es un error, pero hay que tenerlos en cuenta en actualizaciones y pruebas.
+DolifarmStdNoExtra = Ninguno
+DolifarmStdAllOk = Todos los módulos del estándar doliFarm están activos.
+DolifarmStdMissingNb = %s módulos del estándar doliFarm no están activos.
+DolifarmStdNotInstalledNb = %s módulos de la suite no están instalados: %s (hay que copiarlos en htdocs/custom).
+DolifarmStdActivate = Activar los módulos que faltan
+DolifarmStdActivated = Módulos activados: %s
+DolifarmStdSetupWarning = %s módulos del estándar doliFarm no están activos o instalados: ver la pestaña
+# Tabs of the setup of doliFarm
+Settings = Ajustes
+About = Acerca de
