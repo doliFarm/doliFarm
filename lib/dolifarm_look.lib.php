@@ -118,3 +118,73 @@ function dolifarmLookStatusChips($object, $current, $param, $searchall = '')
 	}
 	return array('label' => $langs->trans('Status'), 'chips' => $chips);
 }
+
+/**
+ * Fields of the search box of a list: the fields of the object among the candidates, the farm (directly or through the
+ * production plan), the production plan and the product, with the tables of dolifarmLookSearchJoins()
+ *
+ * @param	CommonObject	$object		Object of the list
+ * @param	string[]		$candidates	Fields of the object to search into, when the object has them
+ * @return	array<string,string>		Field => label, for $fieldstosearchall
+ */
+function dolifarmLookSearchFields($object, $candidates)
+{
+	$out = array();
+	foreach ($candidates as $field) {
+		if (isset($object->fields[$field]) && !empty($object->fields[$field]['enabled'])) {
+			$out['t.'.$field] = $object->fields[$field]['label'];
+		}
+	}
+	if (isset($object->fields['fk_soc']) || isset($object->fields['fk_cropplan'])) {
+		$out['lksoc.nom'] = 'ThirdParty';
+	}
+	if (isset($object->fields['fk_cropplan'])) {
+		$out['lkcp.ref'] = 'DolifarmLookPlan';
+	}
+	if (isset($object->fields['fk_product'])) {
+		$out['lkprod.ref'] = 'DolifarmLookProductRef';
+		$out['lkprod.label'] = 'DolifarmLookProductLabel';
+	}
+	return $out;
+}
+
+/**
+ * Tables of the fields of dolifarmLookSearchFields(), to add to the FROM of the list (one row each: no duplicates)
+ *
+ * @param	DoliDB			$db		Database handler
+ * @param	CommonObject	$object	Object of the list
+ * @return	string					SQL
+ */
+function dolifarmLookSearchJoins($db, $object)
+{
+	$sql = '';
+	if (isset($object->fields['fk_cropplan'])) {
+		$sql .= " LEFT JOIN ".$db->prefix()."dolitrace_cropplan as lkcp ON lkcp.rowid = t.fk_cropplan";
+	}
+	if (isset($object->fields['fk_soc'])) {
+		$sql .= " LEFT JOIN ".$db->prefix()."societe as lksoc ON lksoc.rowid = t.fk_soc";
+	} elseif (isset($object->fields['fk_cropplan'])) {
+		$sql .= " LEFT JOIN ".$db->prefix()."societe as lksoc ON lksoc.rowid = lkcp.fk_soc";
+	}
+	if (isset($object->fields['fk_product'])) {
+		$sql .= " LEFT JOIN ".$db->prefix()."product as lkprod ON lkprod.rowid = t.fk_product";
+	}
+	return $sql;
+}
+
+/**
+ * Label of the search box from the fields searched: "Search by reference, title, farm, ..."
+ *
+ * @param	array<string,string>	$fieldstosearchall	Field => label
+ * @return	string									Label, translated
+ */
+function dolifarmLookSearchLabel($fieldstosearchall)
+{
+	global $langs;
+
+	$labels = array();
+	foreach ($fieldstosearchall as $label) {
+		$labels[dol_strtolower($langs->transnoentitiesnoconv($label))] = 1;
+	}
+	return $langs->trans('DolifarmLookSearchBy', implode(', ', array_keys($labels)));
+}

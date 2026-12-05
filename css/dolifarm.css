@@ -989,3 +989,6 @@ a.df-chip.df-on { border-color: var(--df-green, #2e6b3f); background: var(--df-g
 .df-box-head a { text-decoration: none; }
 .df-box .box-content > p.opacitymedium { margin: 0 0 10px; }
 .df-header > div:first-child { flex: 1 1 320px; min-width: 0; }
+/* Lists with many columns: the right column of Dolibarr (a table cell) grows with the table and the whole page scrolls;
+   so it takes the free space and the table scrolls inside its card */
+:is(body.mod-dolifarm, body.mod-dolitrace).bodyforlist #id-right { width: 100%; max-width: 0; }
