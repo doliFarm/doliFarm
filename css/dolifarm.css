@@ -1004,3 +1004,10 @@ a.df-chip.df-on { border-color: var(--df-green, #2e6b3f); background: var(--df-g
 /* Secondary link of a header (icon and text, next to the main button) */
 .df-header a.df-link { font-size: 14px; font-weight: 600; color: var(--df-green, #2e6b3f); text-decoration: none; }
 .df-header a.df-link:hover { text-decoration: underline; }
+/* Widgets of the dashboard (standard area of Dolibarr): the rows of a box stay inside its column */
+.dolifarm-dashboxes .boxhalfleft, .dolifarm-dashboxes .boxhalfright { min-width: 0; }
+.dolifarm-dashboxes .divboxtable { overflow: hidden; }
+.dolifarm-dashboxes .divboxtable > table:has(table.dolifarm-dashbox) { table-layout: fixed; }
+table.dolifarm-dashbox { table-layout: fixed; width: 100%; margin: 0 !important; border: 0 !important; }
+table.dolifarm-dashbox td { overflow: hidden; text-overflow: ellipsis; }
+table.dolifarm-dashbox .dolifarm-planned-date { width: 6.5em; }

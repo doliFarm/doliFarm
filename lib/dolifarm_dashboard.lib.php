@@ -919,23 +919,14 @@ function dolifarmDashboardSections($langs, $context = 'farm')
 			'portexpiries' => $langs->trans('PortExpiriesTitle'),
 			'porttech' => $langs->trans('PortTechTitle'),
 			'portchain' => $langs->trans('PortChainTitle'),
-			'portweather' => $langs->trans('DashPartWeather'),
-			'portactivity' => $langs->trans('AreaBoxActivity'),
-			'portstock' => $langs->trans('BoxStockSales'),
-			'portplans' => $langs->trans('AreaPlansArea'),
 			'portexternal' => $langs->trans('AreaBoxExternal'),
 		);
 	}
 	return array(
 		'attention' => $langs->trans('DashSectionAttention'),
+		'quick' => $langs->trans('DashPartQuick'),
 		'situation' => $langs->trans('DashSectionFarm'),
 		'chain' => $langs->trans('ChainTitle'),
-		'quick' => $langs->trans('DashPartQuick'),
-		'planned' => $langs->trans('DashPlannedTitle', 7),
-		'weather' => $langs->trans('DashPartWeather'),
-		'activity' => $langs->trans('AreaBoxActivity'),
-		'stock' => $langs->trans('BoxStockSales'),
-		'plans' => $langs->trans('AreaPlansArea'),
 		'external' => $langs->trans('AreaBoxExternal'),
 	);
 }

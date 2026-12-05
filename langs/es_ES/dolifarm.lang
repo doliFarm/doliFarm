@@ -1906,3 +1906,7 @@ DolifarmLookOperationsNew = Nueva operación
 DolifarmLookTreatmentsSub = Tratamientos y fertilizaciones del registro, con productos, dosis y superficies · %s registros
 DolifarmLookTreatmentsNew = Nuevo tratamiento
 DolifarmLookBioInspectionsCount = %s inspecciones
+BoxDashPlanned = Programadas en los próximos 7 días
+DolifarmBoxTotDossiers = Expedientes de explotación
+DolifarmBoxTotPlots = Parcelas
+DolifarmBoxTotMachines = Maquinaria agrícola

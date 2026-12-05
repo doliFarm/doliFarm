@@ -428,6 +428,11 @@ class modDolifarm extends DolibarrModules
 			6 => array('file' => 'dolifarm_AreaSituation.php@dolifarm', 'note' => $langs->trans('BoxAreaSituationDescription'), 'enabledbydefaulton' => 'Home'),
 			7 => array('file' => 'dolifarm_AreaAlerts.php@dolifarm', 'note' => $langs->trans('BoxAreaAlertsDescription'), 'enabledbydefaulton' => 'Home'),
 			8 => array('file' => 'dolifarm_AreaExternal.php@dolifarm', 'note' => $langs->trans('BoxAreaExternalDescription'), 'enabledbydefaulton' => 'dolifarm'),
+			// Widgets of the area of the dashboard (lib/dolifarm_dashbox.lib.php), activated there by the dashboard itself
+			9 => array('file' => 'dolifarm_DashPlanned.php@dolifarm', 'note' => 'Dashboard: planned in the next 7 days', 'enabledbydefaulton' => 'dolifarm'),
+			10 => array('file' => 'dolifarm_DashStock.php@dolifarm', 'note' => 'Dashboard: stock and sales', 'enabledbydefaulton' => 'dolifarm'),
+			11 => array('file' => 'dolifarm_DashActivity.php@dolifarm', 'note' => 'Dashboard: activity of the campaign', 'enabledbydefaulton' => 'dolifarm'),
+			12 => array('file' => 'dolifarm_DashPlans.php@dolifarm', 'note' => 'Dashboard: production plans in progress', 'enabledbydefaulton' => 'dolifarm'),
         );
         /* END MODULEBUILDER WIDGETS */
 
