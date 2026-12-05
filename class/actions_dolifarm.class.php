@@ -193,7 +193,8 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
-	 * One list of contacts of doliDesk (optional module): role "Managed farm" for the farms managed by the suite
+	 * One list of contacts of doliDesk (optional module): role "Managed farm" for the farms managed by the suite, only in
+	 * multi-farm mode
 	 *
 	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context'
 	 * @param	mixed				$object			Not used
@@ -207,8 +208,8 @@ class ActionsDolifarm extends CommonHookActions
 
 		$this->results = array();
 		// Dolibarr runs a module once per call, in the first of the contexts of the page: the list of contexts is in 'context'
-		if (!array_intersect(array('dolideskcontactlist', 'dolideskcontactcard'), explode(':', (string) ($parameters['context'] ?? ''))) || !isModEnabled('dolifarm')) {
-			return 0;
+		if (!array_intersect(array('dolideskcontactlist', 'dolideskcontactcard'), explode(':', (string) ($parameters['context'] ?? ''))) || !isModEnabled('dolifarm') || !getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+			return 0;	// With one farm the role says nothing
 		}
 		dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 		$langs->load('dolifarm@dolifarm');
