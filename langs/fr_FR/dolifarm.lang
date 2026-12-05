@@ -1831,3 +1831,4 @@ DolifarmLookOperationsSub = Opérations culturales des plans de production : tra
 DolifarmLookOperationsNew = Nouvelle opération
 DolifarmLookTreatmentsSub = Traitements et fertilisations du registre, avec produits, doses et surfaces · %s enregistrements
 DolifarmLookTreatmentsNew = Nouveau traitement
+DolifarmLookBioInspectionsCount = %s inspections

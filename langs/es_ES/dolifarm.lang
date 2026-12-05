@@ -1905,3 +1905,4 @@ DolifarmLookOperationsSub = Operaciones de cultivo de los planes de producción:
 DolifarmLookOperationsNew = Nueva operación
 DolifarmLookTreatmentsSub = Tratamientos y fertilizaciones del registro, con productos, dosis y superficies · %s registros
 DolifarmLookTreatmentsNew = Nuevo tratamiento
+DolifarmLookBioInspectionsCount = %s inspecciones

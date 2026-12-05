@@ -887,9 +887,9 @@ a.dolifarm-farmnav-back {
 /*
  * Look of the suite (doliFarm, doliTrace), the same of the pages "Contatti" of doliDesk without depending on it:
  * green palette, white cards with round corners, light table headers. Only on the pages of the modules (classes
- * mod-dolifarm and mod-dolitrace of the body); the pages of Dolibarr do not change.
+ * mod-dolifarm, mod-dolitrace and mod-dolifield of the body); the pages of Dolibarr do not change.
  */
-body.mod-dolifarm, body.mod-dolitrace {
+body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield {
 	--df-green: #2e6b3f;
 	--df-green-dark: #1f4c2c;
 	--df-green-light: #e7f0e8;
@@ -902,57 +902,57 @@ body.mod-dolifarm, body.mod-dolitrace {
 	--df-head-text: #33403a;
 	--df-warn: #8a4b0b;
 }
-:is(body.mod-dolifarm, body.mod-dolitrace) #id-right a:not(.butAction):not(.butActionDelete):not(.butActionRefused):not(.df-button):not(.df-chip):not(.tabTitle) { color: var(--df-green); }
-:is(body.mod-dolifarm, body.mod-dolitrace) #id-right a:not(.butAction):not(.butActionDelete):not(.df-button):not(.df-chip):hover { color: var(--df-green-dark); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) #id-right a:not(.butAction):not(.butActionDelete):not(.butActionRefused):not(.df-button):not(.df-chip):not(.tabTitle) { color: var(--df-green); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) #id-right a:not(.butAction):not(.butActionDelete):not(.df-button):not(.df-chip):hover { color: var(--df-green-dark); }
 
 /* Title of the page */
-:is(body.mod-dolifarm, body.mod-dolitrace) table.table-fiche-title div.titre { font-size: 1.5em; font-weight: 700; color: var(--df-text); }
-:is(body.mod-dolifarm, body.mod-dolitrace) table.table-fiche-title .opacitymedium.colorblack { font-size: 0.6em; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) table.table-fiche-title div.titre { font-size: 1.5em; font-weight: 700; color: var(--df-text); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) table.table-fiche-title .opacitymedium.colorblack { font-size: 0.6em; }
 
 /* Tabs and card of the object */
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabs a.tab { color: var(--df-text2) !important; }
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabs a.tabactive, :is(body.mod-dolifarm, body.mod-dolitrace) div.tabs a.tab.tabactive { color: var(--df-green) !important; border-bottom: 3px solid var(--df-green) !important; }
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar {
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabs a.tab { color: var(--df-text2) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabs a.tabactive, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabs a.tab.tabactive { color: var(--df-green) !important; border-bottom: 3px solid var(--df-green) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar {
 	background: #ffffff; border: 1px solid var(--df-border); border-radius: 10px; padding: 16px 18px;
 }
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar .arearef .refid, :is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar .refidno .refid { color: var(--df-text); font-weight: 700; }
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar table.tableforfield td.titlefield,
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar table.tableforfield td.titlefieldmiddle,
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar table.tableforfield tr > td:first-child { color: var(--df-muted); }
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar table.tableforfield > tbody > tr > td { border-bottom: 1px solid #eef0ec; }
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar table.tableforfield > tbody > tr:last-child > td { border-bottom: 0; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar .arearef .refid, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar .refidno .refid { color: var(--df-text); font-weight: 700; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield td.titlefield,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield td.titlefieldmiddle,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield tr > td:first-child { color: var(--df-muted); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield > tbody > tr > td { border-bottom: 1px solid #eef0ec; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar table.tableforfield > tbody > tr:last-child > td { border-bottom: 0; }
 
 /* Lists and tables: white card, light header */
-:is(body.mod-dolifarm, body.mod-dolitrace) div.div-table-responsive,
-:is(body.mod-dolifarm, body.mod-dolitrace) div.div-table-responsive-no-min {
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.div-table-responsive,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.div-table-responsive-no-min {
 	background: #ffffff; border: 1px solid var(--df-border); border-radius: 10px;
 }
-:is(body.mod-dolifarm, body.mod-dolitrace) div.div-table-responsive > table,
-:is(body.mod-dolifarm, body.mod-dolitrace) div.div-table-responsive-no-min > table { border: 0 !important; margin: 0; }
-:is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre th, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre td,
-:is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre_filter td { background: var(--df-head) !important; color: var(--df-head-text, var(--df-text2)); }
-:is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre th, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre td { font-weight: 600; }
-:is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre th a, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre td a { color: var(--df-head-text, var(--df-text2)) !important; }
-:is(body.mod-dolifarm, body.mod-dolitrace) table.liste tr.oddeven > td, :is(body.mod-dolifarm, body.mod-dolitrace) table.noborder tr.oddeven > td { padding-top: 9px; padding-bottom: 9px; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.div-table-responsive > table,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.div-table-responsive-no-min > table { border: 0 !important; margin: 0; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre th, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre td,
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre_filter td { background: var(--df-head) !important; color: var(--df-head-text, var(--df-text2)); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre th, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre td { font-weight: 600; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre th a, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre td a { color: var(--df-head-text, var(--df-text2)) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) table.liste tr.oddeven > td, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) table.noborder tr.oddeven > td { padding-top: 9px; padding-bottom: 9px; }
 
 /* Buttons: green like "Aggiungi contatto"; the "+" of the lists too */
 /* Actions of a card: light buttons with green border (the green one is the main button of the header), delete in red */
-:is(body.mod-dolifarm, body.mod-dolitrace) .butAction:not(.butActionDelete) {
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butAction:not(.butActionDelete) {
 	background: #ffffff !important; color: var(--df-green) !important; border: 1px solid var(--df-border2) !important; border-radius: 8px; font-weight: 600; text-transform: none;
 }
-:is(body.mod-dolifarm, body.mod-dolitrace) .butAction:not(.butActionDelete):hover { background: var(--df-green-light) !important; border-color: var(--df-green) !important; }
-:is(body.mod-dolifarm, body.mod-dolitrace) .butAction:not(.butActionDelete) .fa, :is(body.mod-dolifarm, body.mod-dolitrace) .butAction:not(.butActionDelete) .fas { color: var(--df-green) !important; }
-:is(body.mod-dolifarm, body.mod-dolitrace) .butActionDelete {
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butAction:not(.butActionDelete):hover { background: var(--df-green-light) !important; border-color: var(--df-green) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butAction:not(.butActionDelete) .fa, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butAction:not(.butActionDelete) .fas { color: var(--df-green) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butActionDelete {
 	background: #ffffff !important; color: #a1241a !important; border: 1px solid #e3b9b4 !important; border-radius: 8px; font-weight: 600; text-transform: none;
 }
-:is(body.mod-dolifarm, body.mod-dolitrace) .butActionDelete:hover { background: #fdecea !important; }
-:is(body.mod-dolifarm, body.mod-dolitrace) div.tabBar .arearef .refid { font-size: 1.6em; }
-:is(body.mod-dolifarm, body.mod-dolitrace) .butActionRefused { border-radius: 8px; text-transform: none; }
-:is(body.mod-dolifarm, body.mod-dolitrace) a.btnTitle.btnTitlePlus .fa-plus-circle { color: var(--df-green) !important; }
-:is(body.mod-dolifarm, body.mod-dolitrace) input.button:not(.button-cancel):not(.button-delete) {
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butActionDelete:hover { background: #fdecea !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) div.tabBar .arearef .refid { font-size: 1.6em; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .butActionRefused { border-radius: 8px; text-transform: none; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) a.btnTitle.btnTitlePlus .fa-plus-circle { color: var(--df-green) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) input.button:not(.button-cancel):not(.button-delete) {
 	background: var(--df-green) !important; color: #ffffff !important; border: 0; border-radius: 8px; text-transform: none;
 }
-:is(body.mod-dolifarm, body.mod-dolitrace) input.button.button-cancel { border-radius: 8px; text-transform: none; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) input.button.button-cancel { border-radius: 8px; text-transform: none; }
 
 /* Header of a page, main button, card of the filters with search box and chips (lib/dolifarm_look.lib.php) */
 .df-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 18px; }
@@ -982,7 +982,7 @@ a.df-chip {
 a.df-chip:hover { border-color: var(--df-green, #2e6b3f); }
 a.df-chip.df-on { border-color: var(--df-green, #2e6b3f); background: var(--df-green, #2e6b3f); color: #ffffff !important; }
 /* Bar of the list under the filters: only pages, view mode and mass actions */
-:is(body.mod-dolifarm, body.mod-dolitrace) .df-filters + table.table-fiche-title { margin-bottom: 6px; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .df-filters + table.table-fiche-title { margin-bottom: 6px; }
 /* Boxes of the dashboards: white card, title with the icon, small link on the right */
 .df-box { padding: 14px 16px; }
 .df-box-head {
@@ -995,6 +995,12 @@ a.df-chip.df-on { border-color: var(--df-green, #2e6b3f); background: var(--df-g
 .df-header > div:first-child { flex: 1 1 320px; min-width: 0; }
 /* Lists with many columns: the right column of Dolibarr (a table cell) grows with the table and the whole page scrolls;
    so it takes the free space and the table scrolls inside its card */
-:is(body.mod-dolifarm, body.mod-dolitrace).bodyforlist #id-right { width: 100%; max-width: 0; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield):is(.bodyforlist, .page-review, .page-bioregister, .page-bioinspection-list) #id-right { width: 100%; max-width: 0; }
 /* Titles of the boxes of the dashboards (boxes of Dolibarr) with the colour of the headers of the suite */
-:is(body.mod-dolifarm, body.mod-dolitrace) .box_titre, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre.box_titre td { background: var(--df-head) !important; color: var(--df-head-text) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) .box_titre, :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) tr.liste_titre.box_titre td { background: var(--df-head) !important; color: var(--df-head-text) !important; }
+/* Filters of a page as fields on one row (farm, year, ...) */
+.df-filters .df-filter-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 13px; color: var(--df-text2, #33403a); }
+.df-filters .df-filter-row label { display: inline-flex; align-items: center; gap: 8px; }
+/* Secondary link of a header (icon and text, next to the main button) */
+.df-header a.df-link { font-size: 14px; font-weight: 600; color: var(--df-green, #2e6b3f); text-decoration: none; }
+.df-header a.df-link:hover { text-decoration: underline; }
