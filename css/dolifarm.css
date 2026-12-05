@@ -1019,3 +1019,93 @@ table.dolifarm-dashbox .dolifarm-planned-date { width: 6.5em; }
 .dolifarm-dashboxes .divboxtable > table { width: 100%; }
 .dolifarm-dashboxes .divboxtable > table > tbody > tr:not(.box_titre) > td[class*="tdoverflowmax"] { max-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .dolifarm-dashboxes .divboxtable > table > tbody > tr:not(.box_titre) > td.nowraponall { width: 1%; }
+
+/* Dashboard: zones with the same title (Today, Supply chain, Supporting information), regular spaces */
+.dolifarm-zone-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: 28px 0 12px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--dfd-border, #d9ded6);
+}
+.dolifarm-zone-head h2.dolifarm-zone-title {
+	margin: 0;
+	padding: 0;
+	font-size: 0.95em;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--df-head-text, #33403a);
+}
+.dolifarm-zone-head h2.dolifarm-zone-title .pictofixedwidth {
+	color: var(--df-green, #2e6b3f) !important;
+}
+.dolifarm-zone-more {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.dolifarm-zone-more form {
+	margin: 0;
+}
+/* State of the farm under the heading */
+.dolifarm-dash .dolifarm-dash-sub {
+	margin-bottom: 10px;
+}
+.dolifarm-status-strip {
+	overflow: hidden;
+}
+/* Today: needs attention (2/3) and quick actions (1/3), one under the other on a narrow screen */
+.dolifarm-today {
+	display: grid;
+	grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.25fr);
+	gap: 16px;
+	align-items: stretch;
+}
+.dolifarm-today.dolifarm-today-one {
+	grid-template-columns: minmax(0, 1fr);
+}
+.dolifarm-today > div {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.dolifarm-dash .dolifarm-today .box {
+	margin-bottom: 0 !important;
+	flex: 1 1 auto;
+}
+.dolifarm-dash .dolifarm-today .box > table {
+	margin-bottom: 0 !important;
+}
+.dolifarm-today-side .dolifarm-quick {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0;
+}
+.dolifarm-today .dolifarm-quick-box td {
+	padding: 10px !important;
+}
+.dolifarm-today .dolifarm-quick a.dolifarm-quick-action {
+	min-height: 38px;
+	padding: 0 10px;
+	font-size: 0.92em;
+}
+.dolifarm-today .dolifarm-quick a.dolifarm-quick-action > span {
+	overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+	.dolifarm-today {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.dolifarm-today-side .dolifarm-quick {
+		grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+	}
+}
+/* Supply chain under the title of its zone: no own head, no extra space */
+.dolifarm-dash .dolifarm-chain-band.dolifarm-dash-section {
+	margin: 0;
+}

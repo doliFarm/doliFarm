@@ -164,6 +164,10 @@ if ($canread && $socid > 0 && isset($farms[$socid])) {
 	$farmheader = dolifarmDashboardFarmHeader($db, $user, $langs, $socid, $areas);
 	print load_fiche_titre($farmheader['title'], $morehtmlright, dolifarm_get_fa_icon('dolifarm'), 0, '', 'dolifarm-dash-titlefarm');
 	print $farmheader['sub'];
+	// State of the farm area by area, under the heading: it explains the overall state of the title
+	if ($show('situation')) {
+		print dolifarmDashboardStatusStripHtml($areas, $langs);
+	}
 } elseif ($portfolio) {
 	// Portfolio: overview of the farms, with farms, hectares, campaign, plans in progress, last activity
 	print load_fiche_titre($langs->trans('DashNavPortfolio'), $morehtmlright, dolifarm_get_fa_icon('dolifarm'), 0, '', 'dolifarm-dash-titlefarm');
@@ -219,32 +223,39 @@ if ($canread && !empty($farms)) {
 		// Supply chain of all the farms
 		if ($show('chain')) {
 			dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
-			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, array_keys($farms), false), $langs, $user, $langs->transnoentities('PortChainTitle'));
+			$chain = dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, array_keys($farms), false), $langs, $user, '', false);
+			if ($chain !== '') {
+				print dolifarmDashboardSection($langs->transnoentities('PortChainTitle'), 'fa-stream', dolifarmChainTraceHtml($user, $langs)).$chain;
+			}
 		}
-	} elseif ($show('attention')) {
-		// 1. What needs attention today: expiry dates, anomalies, drafts, things to do (5 rows, the others behind "Show all")
-		print dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs, 5);
-	}
+	} else {
+		// 1. Today: what needs attention (5 rows, the others behind "Show all") and, next to it, the quick actions
+		$today = array();
+		if ($show('attention')) {
+			$today[] = '<div class="dolifarm-today-main">'.dolifarmDashboardAttentionHtml(dolifarmDashboardAttention($db, $user, $langs, $scopefarms, $areas), $scopefarms, $langs, 5).'</div>';
+		}
+		if ($show('quick')) {
+			$quick = dolifarmDashboardQuickActionsHtml(dolifarmDashboardQuickActions($user, $langs, $socid), true);
+			if ($quick !== '') {
+				$today[] = '<div class="dolifarm-today-side">'.$quick.'</div>';
+			}
+		}
+		if ($today) {
+			print dolifarmDashboardSection($langs->trans('DashZoneToday'), 'fa-calendar-day');
+			print '<div class="dolifarm-today'.(count($today) == 1 ? ' dolifarm-today-one' : '').'">'.implode('', $today).'</div>';
+		}
 
-	// 2. Quick actions: the most frequent records, from the field to the sale
-	if ($show('quick') && !$portfolio) {
-		print dolifarmDashboardQuickActionsHtml(dolifarmDashboardQuickActions($user, $langs, $socid));
-	}
-
-	// 3. Situation of the farm with the overall state (in the portfolio the map of control of the list takes its place)
-	if ($show('situation') && !$portfolio) {
-		print dolifarmAreaSituationHtml($areas, $langs->trans($portfolio ? 'DashSectionPortfolio' : 'DashSectionFarm').($socid > 0 ? ': '.$farms[$socid] : ' ('.count($farms).')'), $langs);
-	}
-
-	if (!$portfolio) {
-		// 4. Supply chain: field, harvest, processing, stock, orders, invoices
+		// 2. Supply chain: field, harvest, processing, stock, orders, invoices; the search of the traceability in the title
 		if ($show('chain')) {
 			dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
-			print dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, $socid, !$multifarm), $langs, $user);
+			$chain = dolifarmChainHtml(dolifarmChainPhases($db, $user, $langs, $socid, !$multifarm), $langs, $user, '', false);
+			if ($chain !== '') {
+				print dolifarmDashboardSection($langs->trans('ChainTitle'), 'fa-stream', dolifarmChainTraceHtml($user, $langs)).$chain;
+			}
 		}
 	}
 
-	// 5. Supporting information as widgets of Dolibarr (an own area): every user adds, removes and moves the boxes
+	// 3. Supporting information as widgets of Dolibarr (an own area): every user adds, removes and moves the boxes
 	dol_include_once('/dolifarm/lib/dolifarm_dashbox.lib.php');
 	dolifarmDashBoxScope(array('socid' => (int) $socid, 'farms' => $farms, 'portfolio' => $portfolio, 'nobusiness' => ($portfolio || $show('chain'))));
 	dolifarmDashBoxesEnsure($db, $user);

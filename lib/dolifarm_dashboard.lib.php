@@ -131,7 +131,27 @@ function dolifarmDashboardForcedUsers($db)
  */
 function dolifarmDashboardSection($title, $picto, $more = '')
 {
-	return '<div class="dolifarm-dash-section">'.load_fiche_titre(dol_escape_htmltag($title), $more, $picto, 0, '', 'dolifarm-dash-title').'</div>';
+	// Title of a zone of the dashboard (Today, Supply chain, Supporting information): the same for all the zones
+	$out = '<div class="dolifarm-zone-head"><h2 class="dolifarm-zone-title">'.img_picto('', $picto, 'class="pictofixedwidth"').dol_escape_htmltag($title).'</h2>';
+	if ($more !== '') {
+		$out .= '<div class="dolifarm-zone-more">'.$more.'</div>';
+	}
+	return $out.'</div>';
+}
+
+/**
+ * Line of the state of the farm under the heading: one card for each area (situation), the whole card is the link
+ *
+ * @param	array<string,array<string,mixed>>	$areas	Result of dolifarmAreaSituation()
+ * @param	Translate							$langs	Languages
+ * @return	string
+ */
+function dolifarmDashboardStatusStripHtml($areas, $langs)
+{
+	if (empty($areas)) {
+		return '';
+	}
+	return '<div class="dolifarm-dash-card dolifarm-status-strip" aria-label="'.dol_escape_htmltag($langs->trans('DashSectionFarm')).'"><div class="dolifarm-area-grid">'.dolifarmAreaCardsHtml($areas, $langs).'</div></div>';
 }
 
 /**
@@ -581,20 +601,20 @@ function dolifarmDashboardQuickActions($user, $langs, $socid)
  * @param	array<int,array{0:string,1:string,2:string}>	$actions	Result of dolifarmDashboardQuickActions()
  * @return	string
  */
-function dolifarmDashboardQuickActionsHtml($actions)
+function dolifarmDashboardQuickActionsHtml($actions, $boxed = false)
 {
 	if (empty($actions)) {
 		return '';
 	}
 	global $langs;
-	// Light buttons with their icon, in a grid that wraps (phase G3)
-	$out = dolifarmDashboardSection($langs->trans('DashPartQuick'), 'fa-bolt');
+	// Light buttons with their icon, in a grid that wraps (phase G3); in a box next to "Needs attention" (zone Today)
+	$out = ($boxed ? dolifarmAreaBoxStart($langs->trans('DashPartQuick'), 'fa-bolt', 1, '', 'dolifarm-quick-box').'<tr class="nohover"><td>' : dolifarmDashboardSection($langs->trans('DashPartQuick'), 'fa-bolt'));
 	$out .= '<div class="dolifarm-quick">';
 	foreach ($actions as $action) {
 		$out .= '<a class="dolifarm-quick-action" href="'.dol_escape_htmltag($action[1]).'">'.img_picto('', $action[2], 'class="pictofixedwidth"').'<span>'.dol_escape_htmltag($action[0]).'</span></a>';
 	}
 	$out .= '</div>';
-	return $out;
+	return $out.($boxed ? '</td></tr>'.dolifarmAreaBoxEnd() : '');
 }
 
 /**

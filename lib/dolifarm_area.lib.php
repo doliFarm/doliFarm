@@ -726,7 +726,20 @@ function dolifarmAreaSituationHtml($areas, $title, $langs)
 {
 	$overall = dolifarmAreaOverallState($areas);
 	$out = dolifarmAreaBoxStart(dol_escape_htmltag($title).' <span class="dolifarm-area-overall">'.$langs->trans('AreaOverall').': '.dolifarmAreaBadge($overall, $langs).'</span>', 'fa-tasks', 1);
-	$out .= '<tr class="nohover"><td class="dolifarm-area-gridcell"><div class="dolifarm-area-grid">';
+	$out .= '<tr class="nohover"><td class="dolifarm-area-gridcell"><div class="dolifarm-area-grid">'.dolifarmAreaCardsHtml($areas, $langs).'</div></td></tr>'.dolifarmAreaBoxEnd();
+	return $out;
+}
+
+/**
+ * Cards of the areas of the situation (state dot, name, state and first fact), for a grid dolifarm-area-grid
+ *
+ * @param	array<string,array<string,mixed>>	$areas	Result of dolifarmAreaSituation()
+ * @param	Translate							$langs	Languages
+ * @return	string
+ */
+function dolifarmAreaCardsHtml($areas, $langs)
+{
+	$out = '';
 	// One compact card for each area: state dot and name, then the state and the first fact; all the facts in the tooltip
 	$dots = array('done' => 'ok', 'warn' => 'warn', 'todo' => 'err', 'na' => 'na');
 	foreach ($areas as $area) {
@@ -739,7 +752,6 @@ function dolifarmAreaSituationHtml($areas, $title, $langs)
 		$out .= ($facts ? '<span class="opacitymedium"> · '.dol_escape_htmltag($facts[0]).'</span>' : '').'</span>';
 		$out .= '</'.$tag.'>';
 	}
-	$out .= '</div></td></tr>'.dolifarmAreaBoxEnd();
 	return $out;
 }
 

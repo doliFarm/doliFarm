@@ -157,30 +157,45 @@ function dolifarmChainPhases($db, $user, $langs, $socid, $sales)
 }
 
 /**
+ * Search of the traceability (doliTrace): lot, code or reference, on the page of the traceability
+ *
+ * @param	?User		$user	User
+ * @param	Translate	$langs	Languages
+ * @return	string				'' without doliTrace or without the right
+ */
+function dolifarmChainTraceHtml($user, $langs)
+{
+	if (!$user || !isModEnabled('dolitrace') || !$user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
+		return '';
+	}
+	$out = '<form class="dolifarm-chain-trace" method="GET" action="'.dol_escape_htmltag(dol_buildpath('/dolitrace/dolitrace_trace.php', 1)).'" role="search">';
+	$out .= '<label for="dolifarm-trace-search">'.$langs->trans('DashTraceLabel').'</label>';
+	$out .= '<input type="search" id="dolifarm-trace-search" name="search" class="maxwidth200" placeholder="'.dol_escape_htmltag($langs->trans('DashTracePlaceholder')).'">';
+	$out .= '<input type="submit" class="button smallpaddingimp" value="'.dol_escape_htmltag($langs->trans('Search')).'">';
+	$out .= '</form>';
+	return $out;
+}
+
+/**
  * Html of the supply chain: one band with the numbered phases and the search of the traceability (phase G3)
  *
  * @param	array<int,array<string,mixed>>	$phases		Result of dolifarmChainPhases()
  * @param	Translate						$langs		Languages
  * @param	?User							$user		User (search of the traceability when allowed)
  * @param	string							$title		Title, the default "Supply chain" when empty
+ * @param	bool							$withhead	False: no head (title and search are in the title of the zone, dolifarmChainTraceHtml())
  * @return	string
  */
-function dolifarmChainHtml(array $phases, $langs, $user = null, $title = '')
+function dolifarmChainHtml(array $phases, $langs, $user = null, $title = '', $withhead = true)
 {
 	if (count($phases) < 2) {
 		return '';
 	}
 	$out = '<div class="dolifarm-dash-section dolifarm-chain-band dolifarm-dash-card">';
-	$out .= '<div class="dolifarm-chain-head"><span class="dolifarm-chain-heading">'.img_picto('', 'fa-stream', 'class="pictofixedwidth"').($title !== '' ? dol_escape_htmltag($title) : $langs->trans('ChainTitle')).'</span>';
-	// Search of the traceability (doliTrace): lot, code or reference, on the page of the traceability
-	if ($user && isModEnabled('dolitrace') && $user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
-		$out .= '<form class="dolifarm-chain-trace" method="GET" action="'.dol_escape_htmltag(dol_buildpath('/dolitrace/dolitrace_trace.php', 1)).'" role="search">';
-		$out .= '<label for="dolifarm-trace-search">'.$langs->trans('DashTraceLabel').'</label>';
-		$out .= '<input type="search" id="dolifarm-trace-search" name="search" class="maxwidth200" placeholder="'.dol_escape_htmltag($langs->trans('DashTracePlaceholder')).'">';
-		$out .= '<input type="submit" class="button smallpaddingimp" value="'.dol_escape_htmltag($langs->trans('Search')).'">';
-		$out .= '</form>';
+	if ($withhead) {
+		$out .= '<div class="dolifarm-chain-head"><span class="dolifarm-chain-heading">'.img_picto('', 'fa-stream', 'class="pictofixedwidth"').($title !== '' ? dol_escape_htmltag($title) : $langs->trans('ChainTitle')).'</span>';
+		$out .= dolifarmChainTraceHtml($user, $langs).'</div>';
 	}
-	$out .= '</div>';
 	// One step for each phase: number and name, big value, the lines of detail; the title link covers the whole step
 	$out .= '<div class="dolifarm-chain-steps">';
 	foreach (array_values($phases) as $i => $ph) {
