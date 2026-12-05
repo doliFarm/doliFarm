@@ -261,7 +261,18 @@ if (versioncompare(explode('.', DOL_VERSION), array(15)) < 0 && $action == 'upda
 	$formSetup->saveConfFromPost();
 }
 
+$farmsbefore = getDolGlobalInt('DOLIFARM_MULTIFARM').'-'.getDolGlobalInt('DOLIFARM_FARM_SOCID');
 include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
+
+// Managed farms changed (mode or own farm): the agenda events of the expiry dates follow them
+if ($action == 'update' && $farmsbefore != getDolGlobalInt('DOLIFARM_MULTIFARM').'-'.getDolGlobalInt('DOLIFARM_FARM_SOCID')) {
+	dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
+	dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
+	dolifarmManagedFarmIds(true);
+	if (dolifarmExpirySyncAll($db, $user) < 0) {
+		setEventMessages($langs->trans('ExpirySyncError'), null, 'errors');
+	}
+}
 
 // The expiry threshold must be a number of days
 if ($action == 'update' && GETPOSTISSET('DOLIFARM_EXPIRY_DAYS')) {
@@ -324,6 +335,10 @@ if ($action == 'syncaffiliated' && getDolGlobalInt('DOLIFARM_MULTIFARM')) {
 		}
 	}
 	setEventMessages($langs->trans($syncerror ? 'DolifarmAffiliatedSyncError' : 'DolifarmAffiliatedSyncDone'), $syncmessages, $syncerror ? 'errors' : 'mesgs');
+	dol_include_once('/dolifarm/lib/dolifarm_expiry.lib.php');
+	if (dolifarmExpirySyncAll($db, $user) < 0) {
+		setEventMessages($langs->trans('ExpirySyncError'), null, 'errors');
+	}
 }
 $managedids = dolifarmManagedFarmIds(true, true);	// Farms and processors
 $managedhtml = '';

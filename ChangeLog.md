@@ -2,6 +2,8 @@
 
 ## 1.17.0 (in sviluppo)
 
+- Scadenze nell'agenda solo per le aziende gestite: in modalità azienda singola i fascicoli, i documenti e gli appezzamenti importati di altre aziende non creano più eventi (quelli già creati si tolgono con "Allinea le scadenze" nelle impostazioni); cambiando modalità o azienda propria, o con "Allinea aziende affiliate", gli eventi si riallineano da soli.
+
 Da installare **dopo** doliDesk 0.1.0 (nuovo modulo facoltativo). Riattivare doliFarm.
 
 - doliDesk (facoltativo): colonna "Prevista" di Scorte e lotti con i raccolti attesi dei piani di produzione e i trattamenti e le operazioni in bozza e il fabbisogno ancora da usare dei piani di doliTrace (hook `dolideskStockForecast`, solo con doliTrace attivo).
