@@ -249,6 +249,37 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
+	 * Column "Expected" of "Stock and lots" of doliDesk (optional module): harvests still to come of the production plans
+	 * and products of the treatments and operations in draft of doliTrace (read only, dolitrace_forecast.lib.php)
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context' and 'productids'
+	 * @param	mixed				$object			Not used
+	 * @param	?string				$action			Not used
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function dolideskStockForecast($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs;
+
+		$this->results = array();
+		if (!in_array('dolideskstock', explode(':', (string) ($parameters['context'] ?? '')), true) || !isModEnabled('dolifarm') || !isModEnabled('dolitrace')
+			|| !dol_include_once('/dolitrace/lib/dolitrace_forecast.lib.php') || !function_exists('dolitraceStockForecast')) {
+			return 0;
+		}
+		$langs->load('dolitrace@dolitrace');
+		$kinds = array('harvest' => 'DolitraceForecastHarvest', 'treatment' => 'DolitraceForecastTreatment', 'operation' => 'DolitraceForecastOperation');
+		// Keys "p<id>": the hook manager merges the results of the modules with array_merge_recursive
+		foreach (dolitraceStockForecast($this->db, (array) ($parameters['productids'] ?? array())) as $productid => $items) {
+			foreach ($items as $item) {
+				$label = $langs->trans($kinds[$item['kind']]).' <a href="'.dol_escape_htmltag($item['url']).'">'.dol_escape_htmltag($item['ref']).'</a>';
+				$this->results['p'.((int) $productid)][] = array('label' => $label, 'qty' => (float) $item['qty'], 'date' => (int) $item['date'], 'unit' => (string) $item['unit']);
+			}
+		}
+		return 0;
+	}
+
+	/**
 	 * Page "Stock and lots" of doliDesk (optional module): organic status of the lots, warehouses dedicated to an organic
 	 * status (separate premises, decision D6 of audit 03/04), rows of treatments and operations of doliTrace to regularize
 	 * (stock not enough: they do not block the register, decision D5)
