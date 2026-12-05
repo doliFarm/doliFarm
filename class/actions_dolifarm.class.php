@@ -268,7 +268,7 @@ class ActionsDolifarm extends CommonHookActions
 			return 0;
 		}
 		$langs->load('dolitrace@dolitrace');
-		$kinds = array('harvest' => 'DolitraceForecastHarvest', 'treatment' => 'DolitraceForecastTreatment', 'operation' => 'DolitraceForecastOperation');
+		$kinds = array('harvest' => 'DolitraceForecastHarvest', 'treatment' => 'DolitraceForecastTreatment', 'operation' => 'DolitraceForecastOperation', 'need' => 'DolitraceForecastNeed');
 		// Keys "p<id>": the hook manager merges the results of the modules with array_merge_recursive
 		foreach (dolitraceStockForecast($this->db, (array) ($parameters['productids'] ?? array())) as $productid => $items) {
 			foreach ($items as $item) {
