@@ -151,9 +151,10 @@
 .dolifarm-dash *::after {
 	box-sizing: border-box;
 }
-/* Boxes of the page: not movable nor closable, a wide table scrolls inside its box */
-.dolifarm-dash .boxhandle,
-.dolifarm-dash .boxclose {
+/* Boxes of the page: not movable nor closable, a wide table scrolls inside its box (the widgets of the area of the
+ * supporting information are, they are widgets of Dolibarr) */
+.dolifarm-dash .boxhandle:not(.dolifarm-dashboxes *),
+.dolifarm-dash .boxclose:not(.dolifarm-dashboxes *) {
 	display: none !important;
 }
 .dolifarm-dash .box {
@@ -1011,3 +1012,10 @@ a.df-chip.df-on { border-color: var(--df-green, #2e6b3f); background: var(--df-g
 table.dolifarm-dashbox { table-layout: fixed; width: 100%; margin: 0 !important; border: 0 !important; }
 table.dolifarm-dashbox td { overflow: hidden; text-overflow: ellipsis; }
 table.dolifarm-dashbox .dolifarm-planned-date { width: 6.5em; }
+/* Icons to move and close a widget: visible, a little stronger on the title of the box */
+.dolifarm-dashboxes .box_titre .boxclose .boxhandle, .dolifarm-dashboxes .box_titre .boxclose .boxclose { opacity: 0.6; }
+.dolifarm-dashboxes .box_titre .boxclose .boxhandle:hover, .dolifarm-dashboxes .box_titre .boxclose .boxclose:hover { opacity: 1; }
+/* Widgets with wide tables (Expiry, Plots, ...): the cells shrink with ellipsis, so the box and its icons stay in the column */
+.dolifarm-dashboxes .divboxtable > table { width: 100%; }
+.dolifarm-dashboxes .divboxtable > table > tbody > tr:not(.box_titre) > td[class*="tdoverflowmax"] { max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dolifarm-dashboxes .divboxtable > table > tbody > tr:not(.box_titre) > td.nowraponall { width: 1%; }
