@@ -1927,3 +1927,6 @@ DolifarmStdNotInstalledNb = %s moduli della suite non sono installati: %s (vanno
 DolifarmStdActivate = Attiva i moduli mancanti
 DolifarmStdActivated = Moduli attivati: %s
 DolifarmStdSetupWarning = %s moduli dello standard doliFarm non sono attivi o installati: vedi la scheda
+# Tabs of the setup of doliFarm
+Settings = Impostazioni
+About = Informazioni
