@@ -899,6 +899,7 @@ body.mod-dolifarm, body.mod-dolitrace {
 	--df-border: #dfe3dc;
 	--df-border2: #c9d0c6;
 	--df-head: #f0f3ee;
+	--df-head-text: #33403a;
 	--df-warn: #8a4b0b;
 }
 :is(body.mod-dolifarm, body.mod-dolitrace) #id-right a:not(.butAction):not(.butActionDelete):not(.butActionRefused):not(.df-button):not(.df-chip):not(.tabTitle) { color: var(--df-green); }
@@ -929,9 +930,9 @@ body.mod-dolifarm, body.mod-dolitrace {
 :is(body.mod-dolifarm, body.mod-dolitrace) div.div-table-responsive > table,
 :is(body.mod-dolifarm, body.mod-dolitrace) div.div-table-responsive-no-min > table { border: 0 !important; margin: 0; }
 :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre th, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre td,
-:is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre_filter td { background: var(--df-head) !important; color: var(--df-text2); }
+:is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre_filter td { background: var(--df-head) !important; color: var(--df-head-text, var(--df-text2)); }
 :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre th, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre td { font-weight: 600; }
-:is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre th a, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre td a { color: var(--df-text2) !important; }
+:is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre th a, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre td a { color: var(--df-head-text, var(--df-text2)) !important; }
 :is(body.mod-dolifarm, body.mod-dolitrace) table.liste tr.oddeven > td, :is(body.mod-dolifarm, body.mod-dolitrace) table.noborder tr.oddeven > td { padding-top: 9px; padding-bottom: 9px; }
 
 /* Buttons: green like "Aggiungi contatto"; the "+" of the lists too */
@@ -984,11 +985,16 @@ a.df-chip.df-on { border-color: var(--df-green, #2e6b3f); background: var(--df-g
 :is(body.mod-dolifarm, body.mod-dolitrace) .df-filters + table.table-fiche-title { margin-bottom: 6px; }
 /* Boxes of the dashboards: white card, title with the icon, small link on the right */
 .df-box { padding: 14px 16px; }
-.df-box-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #eef0ec; }
-.df-box-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--df-text, #1d2521); }
+.df-box-head {
+	display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: -14px -16px 12px; padding: 10px 16px;
+	background: var(--df-head, #f0f3ee); border-radius: 10px 10px 0 0; border-bottom: 1px solid var(--df-border, #dfe3dc);
+}
+.df-box-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--df-head-text, var(--df-text, #1d2521)); }
 .df-box-head a { text-decoration: none; }
 .df-box .box-content > p.opacitymedium { margin: 0 0 10px; }
 .df-header > div:first-child { flex: 1 1 320px; min-width: 0; }
 /* Lists with many columns: the right column of Dolibarr (a table cell) grows with the table and the whole page scrolls;
    so it takes the free space and the table scrolls inside its card */
 :is(body.mod-dolifarm, body.mod-dolitrace).bodyforlist #id-right { width: 100%; max-width: 0; }
+/* Titles of the boxes of the dashboards (boxes of Dolibarr) with the colour of the headers of the suite */
+:is(body.mod-dolifarm, body.mod-dolitrace) .box_titre, :is(body.mod-dolifarm, body.mod-dolitrace) tr.liste_titre.box_titre td { background: var(--df-head) !important; color: var(--df-head-text) !important; }
