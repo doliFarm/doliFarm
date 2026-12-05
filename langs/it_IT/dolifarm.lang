@@ -1855,3 +1855,9 @@ InputsCatalogAskAdmin = Chiedi all'amministratore di sincronizzarlo.
 InputsBioResult = Esito bio
 FertilizerNpk = N-P-K
 FertilizerNpkHelp = Titolo del concime: percentuali di azoto (N), fosforo (P₂O₅) e potassio (K₂O). Le tre colonne si possono anche mostrare una per una
+
+# Simple card of doliDesk
+DolifarmFarmBox = Azienda agricola
+DolifarmValidUntil = valido fino al %s
+DolifarmExpiresOn = scade il %s
+DolifarmProductionPlansInProgress = Piani di produzione in corso

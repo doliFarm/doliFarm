@@ -1855,3 +1855,9 @@ InputsCatalogAskAdmin = Pide al administrador que lo sincronice.
 InputsBioResult = Resultado ecológico
 FertilizerNpk = N-P-K
 FertilizerNpkHelp = Riqueza del abono: porcentajes de nitrógeno (N), fósforo (P₂O₅) y potasio (K₂O). Las tres columnas también se pueden mostrar una a una
+
+# Simple card of doliDesk
+DolifarmFarmBox = Explotación agrícola
+DolifarmValidUntil = válido hasta el %s
+DolifarmExpiresOn = caduca el %s
+DolifarmProductionPlansInProgress = Planes de producción en curso

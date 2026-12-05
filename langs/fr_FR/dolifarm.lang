@@ -1781,3 +1781,9 @@ InputsCatalogAskAdmin = Demandez à l'administrateur de le synchroniser.
 InputsBioResult = Vérification bio
 FertilizerNpk = N-P-K
 FertilizerNpkHelp = Titre de l'engrais : pourcentages d'azote (N), de phosphore (P₂O₅) et de potassium (K₂O). Les trois colonnes peuvent aussi être affichées une par une
+
+# Simple card of doliDesk
+DolifarmFarmBox = Exploitation agricole
+DolifarmValidUntil = valable jusqu'au %s
+DolifarmExpiresOn = expire le %s
+DolifarmProductionPlansInProgress = Plans de production en cours

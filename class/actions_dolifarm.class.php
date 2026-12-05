@@ -207,12 +207,82 @@ class ActionsDolifarm extends CommonHookActions
 
 		$this->results = array();
 		// Dolibarr runs a module once per call, in the first of the contexts of the page: the list of contexts is in 'context'
-		if (!in_array('dolideskcontactlist', explode(':', (string) ($parameters['context'] ?? '')), true) || !isModEnabled('dolifarm')) {
+		if (!array_intersect(array('dolideskcontactlist', 'dolideskcontactcard'), explode(':', (string) ($parameters['context'] ?? ''))) || !isModEnabled('dolifarm')) {
 			return 0;
 		}
 		dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 		$langs->load('dolifarm@dolifarm');
 		$this->results['dolifarm_managed'] = array('label' => $langs->trans('DolifarmManagedFarmRole'), 'socids' => dolifarmManagedFarmIds());
+		return 0;
+	}
+
+	/**
+	 * Simple card of doliDesk (optional module): box "Farm" with dossier, plots, organic certificate and production plans
+	 *
+	 * Shown for the third parties with a farm dossier or plots, to the users who can read them.
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context' and 'socid'
+	 * @param	mixed				$object			Third party or contact
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function dolideskContactCardBoxes($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs, $user;
+
+		$this->results = array();
+		$socid = (int) ($parameters['socid'] ?? 0);
+		if ($socid <= 0 || !in_array('dolideskcontactcard', explode(':', (string) ($parameters['context'] ?? '')), true) || !isModEnabled('dolifarm')) {
+			return 0;
+		}
+		$readdossier = $user->hasRight('dolifarm', 'dolifarmfarmdossier', 'read');
+		$readplot = $user->hasRight('dolifarm', 'dolifarmplot', 'read');
+		if (!$readdossier && !$readplot) {
+			return 0;
+		}
+		$langs->loadLangs(array('dolifarm@dolifarm', 'dolitrace@dolitrace'));
+		$lines = array();
+		if ($readdossier) {
+			$sql = "SELECT rowid, ref, date_validity_end FROM ".$this->db->prefix()."dolifarm_farmdossier";
+			$sql .= " WHERE fk_soc = ".$socid." AND entity IN (".getEntity('dolifarmfarmdossier').")";
+			$sql .= " ORDER BY rowid DESC".$this->db->plimit(1);
+			$resql = $this->db->query($sql);
+			if ($resql && ($obj = $this->db->fetch_object($resql))) {
+				$end = $this->db->jdate($obj->date_validity_end);
+				$lines[] = array('label' => $langs->trans('DoliFarmFarmDossier').' '.$obj->ref, 'url' => dol_buildpath('/dolifarm/dolifarmfarmdossier_card.php', 1).'?id='.((int) $obj->rowid),
+					'value' => ($end ? $langs->trans('DolifarmValidUntil', dol_print_date($end, 'day')) : ''));
+			}
+		}
+		if ($readplot) {
+			$sql = "SELECT COUNT(rowid) as nb, SUM(CASE WHEN size_conducted > 0 THEN size_conducted WHEN size_sau > 0 THEN size_sau ELSE COALESCE(size_total, 0) END) as ha";
+			$sql .= " FROM ".$this->db->prefix()."dolifarm_plot WHERE fk_soc = ".$socid." AND entity IN (".getEntity('dolifarmplot').")";
+			$resql = $this->db->query($sql);
+			$obj = ($resql ? $this->db->fetch_object($resql) : null);
+			if ($obj && (int) $obj->nb > 0) {
+				$lines[] = array('label' => $langs->trans('DoliFarmPlots'), 'url' => dol_buildpath('/dolifarm/dolifarmplot_list.php', 1).'?search_fk_soc='.$socid,
+					'value' => ((int) $obj->nb).' &middot; '.price(round((float) $obj->ha, 2), 0, $langs, 0, -1, 2).' ha');
+			}
+		}
+		if (empty($lines)) {
+			return 0;	// Not a farm of the suite
+		}
+		// Organic certificate (extrafields of the third party)
+		if (is_object($object) && isset($object->array_options) && !empty($object->array_options['options_dolifarm_bio_cert'])) {
+			$end = $object->array_options['options_dolifarm_bio_cert_end'] ?? '';
+			$end = (is_numeric($end) ? (int) $end : ($end ? $this->db->jdate($end) : 0));
+			$lines[] = array('label' => $langs->trans('DolifarmBioCert').' '.$object->array_options['options_dolifarm_bio_cert'],
+				'value' => ($end ? $langs->trans('DolifarmExpiresOn', dol_print_date($end, 'day')) : ''));
+		}
+		// Production plans in progress (doliTrace, optional)
+		if (isModEnabled('dolitrace') && $user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
+			$sql = "SELECT COUNT(rowid) as nb FROM ".$this->db->prefix()."dolitrace_cropplan WHERE fk_soc = ".$socid." AND status = 1 AND entity IN (".getEntity('dolitracecropplan').")";
+			$resql = $this->db->query($sql);
+			$obj = ($resql ? $this->db->fetch_object($resql) : null);
+			$lines[] = array('label' => $langs->trans('DolifarmProductionPlansInProgress'), 'url' => dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1).'?search_fk_soc='.$socid.'&search_status=1',
+				'value' => (string) ((int) ($obj->nb ?? 0)));
+		}
+		$this->results['dolifarm_farm'] = array('title' => $langs->trans('DolifarmFarmBox'), 'picto' => 'fa-tractor', 'position' => 10, 'lines' => $lines);
 		return 0;
 	}
 

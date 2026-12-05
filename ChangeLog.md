@@ -8,6 +8,7 @@ Da installare **dopo** doliDesk 0.1.0 (nuovo modulo facoltativo). Riattivare dol
 - Migrazione (`lib/dolifarm_dolidesk.lib.php`), all'attivazione e all'apertura del setup: con doliDesk attivo i valori di `dolifarm_pec`/`dolifarm_sdi` vanno nei campi `dolidesk_pec`/`dolidesk_sdi` dove sono vuoti; un vecchio campo viene eliminato solo se tutti i suoi valori sono già in doliDesk. Se qualche terzo ha valori diversi, il vecchio campo resta nascosto e il setup ne mostra l'elenco con il pulsante "Tieni i valori di doliDesk".
 - Elenco unico dei contatti di doliDesk: ruolo e filtro "Azienda gestita" (hook `dolideskContactRoles`, contesto `dolideskcontactlist`).
 - Ruoli del mondo agricolo nell'albero "Ruoli" di doliDesk (Contoterzista, CAA, Organismo di controllo, Trasformatore), aggiunti una sola volta all'attivazione o all'apertura del setup (`DOLIFARM_DOLIDESK_ROLES`): un ruolo eliminato o rinominato dall'amministratore non viene ricreato.
+- Scheda semplice di doliDesk: riquadro "Azienda agricola" per i terzi con fascicolo o appezzamenti (fascicolo e validità, appezzamenti ed ettari, certificato bio e scadenza, Piani di produzione in corso se doliTrace è attivo) e ruolo "Azienda gestita" nell'intestazione.
 - Senza doliDesk i vecchi campi restano con i loro dati e il setup invita a installarlo; doliFarm funziona anche senza doliDesk.
 
 ## 1.16.2 (2026-12-03)

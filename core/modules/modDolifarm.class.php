@@ -129,6 +129,7 @@ class modDolifarm extends DolibarrModules
 				       'index',	// Home page: farm group of the dashboard of open elements
 				       'leftblock',	// Left menu: only the section of the current page is open (menuLeftMenuItems)
 				       'dolideskcontactlist',	// One list of contacts of doliDesk (optional module): role "Managed farm"
+				       'dolideskcontactcard',	// Simple card of doliDesk (optional module): role "Managed farm", box "Farm"
 				   ),
 				   'entity' => '0',
 			),

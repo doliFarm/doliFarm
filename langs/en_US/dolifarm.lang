@@ -1805,3 +1805,9 @@ InputsCatalogAskAdmin = Ask the administrator to sync it.
 InputsBioResult = Organic check
 FertilizerNpk = N-P-K
 FertilizerNpkHelp = Grade of the fertiliser: percentages of nitrogen (N), phosphorus (P₂O₅) and potassium (K₂O). The three columns can also be shown one by one
+
+# Simple card of doliDesk
+DolifarmFarmBox = Farm
+DolifarmValidUntil = valid until %s
+DolifarmExpiresOn = expires on %s
+DolifarmProductionPlansInProgress = Production plans in progress
