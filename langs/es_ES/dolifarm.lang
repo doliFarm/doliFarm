@@ -1365,7 +1365,7 @@ PlotSignParcel = Parc. %s
 PlotSignScan = Escanea el QR para abrir la ficha de la parcela
 
 # Menu of the suite (24/11/2026)
-DolifarmTopMenu = CAMPO
+DolifarmTopMenu = Campo
 
 # Area of doliFarm: dashboard (24/11/2026)
 BoxAreaSituation = Situación de las explotaciones (doliFarm)

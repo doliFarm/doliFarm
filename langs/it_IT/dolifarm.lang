@@ -1365,7 +1365,7 @@ PlotSignParcel = Part. %s
 PlotSignScan = Inquadra il QR per aprire la scheda dell'appezzamento
 
 # Menu of the suite (24/11/2026)
-DolifarmTopMenu = CAMPO
+DolifarmTopMenu = Campo
 
 # Area of doliFarm: dashboard (24/11/2026)
 BoxAreaSituation = Situazione delle aziende (doliFarm)

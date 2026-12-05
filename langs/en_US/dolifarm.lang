@@ -1315,7 +1315,7 @@ PlotSignParcel = Parcel %s
 PlotSignScan = Scan the QR code to open the card of the plot
 
 # Menu of the suite (24/11/2026)
-DolifarmTopMenu = FIELD
+DolifarmTopMenu = Field
 
 # Area of doliFarm: dashboard (24/11/2026)
 BoxAreaSituation = Situation of the farms (doliFarm)
