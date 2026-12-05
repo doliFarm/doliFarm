@@ -1811,3 +1811,8 @@ DolifarmFarmBox = Farm
 DolifarmValidUntil = valid until %s
 DolifarmExpiresOn = expires on %s
 DolifarmProductionPlansInProgress = Production plans in progress
+
+# Stock and lots of doliDesk
+DolifarmLotBioStatus = Organic status
+DolifarmWarehouseDedicatedTo = Dedicated premises: %s
+DolifarmRegisterPurchase = Record the purchase

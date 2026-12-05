@@ -217,6 +217,108 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
+	 * Page "Stock and lots" of doliDesk (optional module): organic status of the lots, warehouses dedicated to an organic
+	 * status (separate premises, decision D6 of audit 03/04), rows of treatments and operations of doliTrace to regularize
+	 * (stock not enough: they do not block the register, decision D5)
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context', 'lots' (product, lot, warehouse) and 'warehouses'
+	 * @param	mixed				$object			Not used
+	 * @param	?string				$action			Current view
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function dolideskStockInfo($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs, $user;
+
+		$this->results = array();
+		if (!in_array('dolideskstock', explode(':', (string) ($parameters['context'] ?? '')), true) || !isModEnabled('dolifarm')) {
+			return 0;
+		}
+		$langs->loadLangs(array('dolifarm@dolifarm', 'dolitrace@dolitrace'));
+		dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+		$labels = array('BIO' => array($langs->trans('SeedStatusBio'), 'badge-status4'), 'INCONV' => array($langs->trans('SeedStatusInConversion'), 'badge-status1'), 'NONBIO' => array($langs->trans('SeedStatusNonBio'), 'badge-secondary'));
+		$this->results['status_title'] = $langs->trans('DolifarmLotBioStatus');
+		$this->results['status_labels'] = $labels;
+
+		// Warehouses dedicated to an organic status
+		$dedicated = array();
+		$this->results['warehouse_note'] = array();
+		foreach ((array) ($parameters['warehouses'] ?? array()) as $warehouseid) {
+			$code = dolifarmBioWarehouseDedication($this->db, (int) $warehouseid);
+			$dedicated[(int) $warehouseid] = $code;
+			if (isset($labels[$code])) {
+				$this->results['warehouse_note'][(int) $warehouseid] = $langs->trans('DolifarmWarehouseDedicatedTo', $labels[$code][0]);
+			}
+		}
+
+		// Organic status of the lots: suffix of the lot, harvest of doliTrace, warehouse dedicated to a status
+		$withtrace = (isModEnabled('dolitrace') && dol_include_once('/dolitrace/class/dolitraceharvest.class.php') && dol_include_once('/dolitrace/lib/dolitrace_processing.lib.php') && function_exists('dolitraceLotBioStatus'));
+		$this->results['lot_status'] = array();
+		foreach ((array) ($parameters['lots'] ?? array()) as $lot) {
+			list($productid, $batch, $warehouseid) = array((int) $lot[0], (string) $lot[1], (int) $lot[2]);
+			$status = '';
+			if (str_ends_with($batch, '-BIO')) {
+				$status = 'BIO';
+			} elseif (str_ends_with($batch, '-INCONV')) {
+				$status = 'INCONV';
+			} elseif ($batch !== '' && $withtrace) {
+				$status = (string) dolitraceLotBioStatus($this->db, $productid, $batch);
+			}
+			if ($status === '' && !empty($dedicated[$warehouseid])) {
+				$status = $dedicated[$warehouseid];
+			}
+			if ($status !== '') {
+				$this->results['lot_status'][$productid.'|'.$batch] = $status;
+			}
+		}
+
+		// Rows to regularize of doliTrace (treatments and operations whose stock movement was not possible)
+		if (isModEnabled('dolitrace')) {
+			$rows = array();
+			$restrict = '';
+			if (!$user->hasRight('societe', 'client', 'voir')) {
+				$restrict = " AND t.fk_soc IN (SELECT sc.fk_soc FROM ".$this->db->prefix()."societe_commerciaux as sc WHERE sc.fk_user = ".((int) $user->id).")";
+			}
+			$sources = array();
+			if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
+				$sql = "SELECT t.rowid as id, t.ref, tp.fk_product, tp.product_label as plabel, tp.qty_total as qty, tp.qty_unit, tp.batch, tp.stock_error, tp.fk_warehouse";
+				$sql .= " FROM ".$this->db->prefix()."dolitrace_treatment_product as tp INNER JOIN ".$this->db->prefix()."dolitrace_treatment as t ON t.rowid = tp.fk_treatment";
+				$sql .= " WHERE tp.stock_status = 2 AND t.entity IN (".getEntity('dolitracetreatment').")".$restrict." ORDER BY t.ref";
+				$sources[] = array($sql, '/dolitrace/dolitracetreatment_card.php');
+			}
+			if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
+				$sql = "SELECT t.rowid as id, t.ref, t.fk_product, pr.label as plabel, t.qty_used as qty, '' as qty_unit, t.batch_input as batch, t.stock_error, 0 as fk_warehouse";
+				$sql .= " FROM ".$this->db->prefix()."dolitrace_operation as t LEFT JOIN ".$this->db->prefix()."product as pr ON pr.rowid = t.fk_product";
+				$sql .= " WHERE t.stock_status = 2 AND t.entity IN (".getEntity('dolitraceoperation').")".$restrict." ORDER BY t.ref";
+				$sources[] = array($sql, '/dolitrace/dolitraceoperation_card.php');
+			}
+			foreach ($sources as $source) {
+				$resql = $this->db->query($source[0]);
+				while ($resql && ($obj = $this->db->fetch_object($resql))) {
+					$actions = array();
+					if ((int) $obj->fk_product > 0 && isModEnabled('supplier_order') && $user->hasRight('fournisseur', 'commande', 'creer')) {
+						$actions[] = '<a class="butActionSmall" href="'.DOL_URL_ROOT.'/fourn/commande/card.php?action=create">'.$langs->trans('DolifarmRegisterPurchase').'</a>';
+					}
+					if ((int) $obj->fk_product > 0 && $user->hasRight('stock', 'mouvement', 'creer')) {
+						$url = DOL_URL_ROOT.'/product/stock/product.php?id='.((int) $obj->fk_product).'&action=correction&token='.newToken().((int) $obj->fk_warehouse > 0 ? '&dwid='.((int) $obj->fk_warehouse) : '');
+						$actions[] = '<a class="butActionSmall" href="'.dol_escape_htmltag($url).'">'.$langs->trans('DoliDeskCorrectWithReason').'</a>';
+					}
+					$rows[] = array(
+						'label' => (string) $obj->ref,
+						'url' => dol_buildpath($source[1], 1).'?id='.((int) $obj->id),
+						'product' => trim((string) $obj->plabel.((string) $obj->batch !== '' ? ' · '.$obj->batch : '').((float) $obj->qty ? ' · '.price((float) $obj->qty, 0, $langs, 0, -1, -1).((string) $obj->qty_unit !== '' ? ' '.$obj->qty_unit : '') : '')),
+						'reason' => (string) $obj->stock_error,
+						'actions' => implode(' ', $actions),
+					);
+				}
+			}
+			$this->results['to_regularize'] = $rows;
+		}
+		return 0;
+	}
+
+	/**
 	 * Simple card of doliDesk (optional module): box "Farm" with dossier, plots, organic certificate and production plans
 	 *
 	 * Shown for the third parties with a farm dossier or plots, to the users who can read them.

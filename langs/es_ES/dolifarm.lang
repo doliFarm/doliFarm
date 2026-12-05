@@ -1861,3 +1861,8 @@ DolifarmFarmBox = Explotación agrícola
 DolifarmValidUntil = válido hasta el %s
 DolifarmExpiresOn = caduca el %s
 DolifarmProductionPlansInProgress = Planes de producción en curso
+
+# Stock and lots of doliDesk
+DolifarmLotBioStatus = Estado ecológico
+DolifarmWarehouseDedicatedTo = Local dedicado: %s
+DolifarmRegisterPurchase = Registrar la compra
