@@ -1792,3 +1792,4 @@ DolifarmProductionPlansInProgress = Plans de production en cours
 DolifarmLotBioStatus = Statut bio
 DolifarmWarehouseDedicatedTo = Local dédié : %s
 DolifarmRegisterPurchase = Enregistrer l'achat
+DolifarmMenuManagedFarms = Exploitations gérées

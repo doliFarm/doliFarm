@@ -4,6 +4,7 @@
 
 Da installare **dopo** doliDesk 0.1.0 (nuovo modulo facoltativo). Riattivare doliFarm.
 
+- doliDesk (optional): entries "Managed farms" (multi-farm only) and "Contractor" under "List of contacts" of the left menu of doliDesk; the contractor role is found by its name (dolifarm_contactrole.php), so the link works on every instance.
 - PEC, codice destinatario SDI e pulsante "Compila dalla P.IVA" (VIES) passano al modulo doliDesk (audit 03 CONTATTI, piano doliDesk fase 1). Tolti da doliFarm: `lib/dolifarm_vies.lib.php`, `ajax/vies.php`, gli hook della scheda terzi (contesto `thirdpartycard`), il controllo PEC/SDI nel trigger, le chiavi di lingua di VIES.
 - Migrazione (`lib/dolifarm_dolidesk.lib.php`), all'attivazione e all'apertura del setup: con doliDesk attivo i valori di `dolifarm_pec`/`dolifarm_sdi` vanno nei campi `dolidesk_pec`/`dolidesk_sdi` dove sono vuoti; un vecchio campo viene eliminato solo se tutti i suoi valori sono già in doliDesk. Se qualche terzo ha valori diversi, il vecchio campo resta nascosto e il setup ne mostra l'elenco con il pulsante "Tieni i valori di doliDesk".
 - Elenco unico dei contatti di doliDesk: ruolo e filtro "Azienda gestita" (hook `dolideskContactRoles`, contesto `dolideskcontactlist`).

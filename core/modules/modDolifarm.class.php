@@ -682,6 +682,36 @@ class modDolifarm extends DolibarrModules
 			'user' => 2, // 0=Menu for internal users, 1=external users, 2=both
 		);
 		/* END MODULEBUILDER TOPMENU */
+		// Entries of the farming world under "List of contacts" of doliDesk (optional module; with doliDesk off the parent
+		// entry is missing and Dolibarr does not show them): managed farms (multi-farm only) and contractors
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
+			'type' => 'left',
+			'titre' => 'DolifarmMenuManagedFarms',
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolifarm_contacts_managed',
+			'url' => '/dolidesk/contacts.php?search_role=hook_dolifarm_managed',
+			'langs' => 'dolifarm@dolifarm',
+			'position' => 12,
+			'enabled' => 'isModEnabled("dolifarm") && isModEnabled("dolidesk") && isModEnabled("societe") && getDolGlobalInt("DOLIFARM_MULTIFARM")',
+			'perms' => '$user->hasRight("societe", "lire")',
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
+			'type' => 'left',
+			'titre' => 'DolifarmRoleContractor',
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolifarm_contacts_contractor',
+			'url' => '/dolifarm/dolifarm_contactrole.php?role=contractor',
+			'langs' => 'dolifarm@dolifarm',
+			'position' => 13,
+			'enabled' => 'isModEnabled("dolifarm") && isModEnabled("dolidesk") && isModEnabled("societe") && isModEnabled("category")',
+			'perms' => '$user->hasRight("societe", "lire")',
+			'target' => '',
+			'user' => 0,
+		);
 		// "Help me" (getting started of doliFarm): last section of the left menu of the three modules of the suite, after a
 		// separator (dolifarm/css/dolifarm.css), with the field app under it (declared after it: the parent must exist)
 		$this->menu[$r++] = array(
