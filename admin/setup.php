@@ -539,6 +539,13 @@ print dol_get_fiche_head($head, 'settings', $langs->trans($title), -1, "dolifarm
 // Setup page goes here
 echo '<span class="opacitymedium">'.$langs->trans("DolifarmSetupPage").'</span><br><br>';
 
+// Standard modules of the instance: a warning when some are not enabled, the details in the tab Modules
+dol_include_once('/dolifarm/lib/dolifarm_standard.lib.php');
+$stdcheck = dolifarmStandardCheck($db);
+if ($stdcheck['missing'] || $stdcheck['notinstalled']) {
+	print '<div class="warning">'.$langs->trans('DolifarmStdSetupWarning', count($stdcheck['missing']) + count($stdcheck['notinstalled'])).' <a href="'.dol_buildpath('/dolifarm/admin/modules.php', 1).'">'.$langs->trans('DolifarmStdTab').'</a></div><br>';
+}
+
 // PEC, SDI recipient code and VIES: in doliDesk from 1.17.0; old fields still to move
 if (!empty($pecsdioldfields)) {
 	print '<div class="warning">';

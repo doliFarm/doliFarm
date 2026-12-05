@@ -41,6 +41,12 @@ function dolifarmAdminPrepareHead()
 	$head[$h][2] = 'settings';
 	$h++;
 
+	// Standard modules of an instance of doliFarm (lib/dolifarm_standard.lib.php)
+	$head[$h][0] = dolBuildUrl(dol_buildpath("/dolifarm/admin/modules.php", 1));
+	$head[$h][1] = $langs->trans("DolifarmStdTab");
+	$head[$h][2] = 'modules';
+	$h++;
+
 	// Extrafields of each object (page admin/<element>_extrafields.php, table of the object as element type)
 	$extrafields = new ExtraFields($db);
 	foreach (array(
