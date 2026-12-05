@@ -214,12 +214,8 @@ function dolifarmDashboardFarmHeader($db, $user, $langs, $socid, array $areas)
 		}
 	}
 
-	$state = dolifarmAreaOverallState($areas);
-	$chips = array('done' => array('ok', 'AreaStateDone'), 'warn' => array('warn', 'AreaStateWarn'), 'todo' => array('err', 'AreaStateTodo'));
+	// No overall state next to the name: the line of the areas under the heading shows the state area by area
 	$title = dol_escape_htmltag($name);
-	if (isset($chips[$state])) {
-		$title .= ' <span class="dolifarm-dash-chip '.$chips[$state][0].' dolifarm-dash-state" title="'.dol_escape_htmltag($langs->trans('AreaOverall')).'">'.$langs->trans($chips[$state][1]).'</span>';
-	}
 	return array('title' => $title, 'sub' => '<div class="dolifarm-dash-sub opacitymedium">'.implode(' · ', $facts).'</div>');
 }
 
