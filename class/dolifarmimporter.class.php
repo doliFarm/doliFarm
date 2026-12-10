@@ -270,6 +270,17 @@ class DoliFarmImporter
 		$fill('email', $a['email'] !== '' ? $a['email'] : $a['pec']);
 		$fill('phone', $a['phone']);
 		$fill('forme_juridique_code', self::legalFormCode($a['legal_form']));
+		// PEC in its own field too (shared with doliDesk), when empty and well written: a wrong PEC would cancel the save
+		$pec = trim((string) $a['pec']);
+		if ($pec !== '' && isValidEmail($pec) && trim((string) ($soc->array_options['options_dolidesk_pec'] ?? '')) === '') {
+			include_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
+			$extrafields = new ExtraFields($this->db);
+			$extrafields->fetch_name_optionals_label($soc->table_element);
+			if (isset($extrafields->attributes[$soc->table_element]['label']['dolidesk_pec'])) {
+				$soc->array_options['options_dolidesk_pec'] = $pec;
+				$changed[] = 'PEC';
+			}
+		}
 
 		if ($new) {
 			$soc->import_key = $this->importKey;

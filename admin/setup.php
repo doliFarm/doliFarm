@@ -306,16 +306,17 @@ if (isset($farmsocitem)) {
 dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 // Menu titles in the singular or in the plural according to the mode (the switch reloads this page)
 dolifarmSyncMenuTitles($db);
-// PEC and SDI recipient code moved to doliDesk (1.17.0): with doliDesk enabled, the values of the old fields go to its fields.
-// "Keep the values of doliDesk" deletes the old fields also when some values differ.
+// PEC and SDI recipient code, shared with doliDesk: the values of the old fields of doliFarm 1.16 go to the shared fields.
+// "Keep the current values" deletes the old fields also when some values differ.
+dol_include_once('/dolifarm/lib/dolifarm_pecsdi.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_dolidesk.lib.php');
-$pecsdimove = dolifarmDoliDeskMigratePecSdi($db, ($action == 'pecsdikeepdolidesk'));
+$pecsdimove = dolifarmPecSdiMigrate($db, ($action == 'pecsdikeepcurrent'));
 if ($pecsdimove['error'] !== '') {
 	setEventMessages($pecsdimove['error'], null, 'errors');
 } elseif ($pecsdimove['copied'] || $pecsdimove['deleted']) {
 	setEventMessages($langs->trans('DolifarmPecSdiMoved', $pecsdimove['copied']), null, 'mesgs');
 }
-$pecsdioldfields = dolifarmDoliDeskOldFields($db);
+$pecsdioldfields = dolifarmPecSdiOldFields($db);
 dolifarmDoliDeskRoles($db, $user);	// doliDesk enabled after doliFarm: roles of the farming world added once
 // Organic farming in use: computed again here too, as the mode and the managed farms change in this page
 dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
@@ -546,22 +547,20 @@ if ($stdcheck['missing'] || $stdcheck['notinstalled']) {
 	print '<div class="warning">'.$langs->trans('DolifarmStdSetupWarning', count($stdcheck['missing']) + count($stdcheck['notinstalled'])).' <a href="'.dol_buildpath('/dolifarm/admin/modules.php', 1).'">'.$langs->trans('DolifarmStdTab').'</a></div><br>';
 }
 
-// PEC, SDI recipient code and VIES: in doliDesk from 1.17.0; old fields still to move
-if (!empty($pecsdioldfields)) {
+// PEC and SDI recipient code: old fields of doliFarm 1.16 with values different from the shared fields
+$pecsdidiffs = (empty($pecsdioldfields) ? array() : dolifarmPecSdiDifferences($db));
+if (!empty($pecsdidiffs)) {
 	print '<div class="warning">';
-	if (!isModEnabled('dolidesk')) {
-		print $langs->trans('DolifarmPecSdiInstallDoliDesk');
-	} else {
-		print $langs->trans('DolifarmPecSdiDifferent').'<ul>';
-		foreach (dolifarmDoliDeskDifferences($db) as $diff) {
-			print '<li><a href="'.DOL_URL_ROOT.'/societe/card.php?socid='.((int) $diff['socid']).'">'.dol_escape_htmltag($diff['name']).'</a>: ';
-			print dol_escape_htmltag($diff['old']).' &rarr; '.($diff['new'] !== '' ? dol_escape_htmltag($diff['new']) : '<span class="opacitymedium">'.$langs->trans('DolifarmPecSdiEmpty').'</span>').'</li>';
-		}
-		print '</ul>';
-		print '<a class="butActionSmall" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=pecsdikeepdolidesk&token='.newToken()).'">'.$langs->trans('DolifarmPecSdiKeepDoliDesk').'</a>';
+	print $langs->trans('DolifarmPecSdiDifferent').'<ul>';
+	foreach ($pecsdidiffs as $diff) {
+		print '<li><a href="'.DOL_URL_ROOT.'/societe/card.php?socid='.((int) $diff['socid']).'">'.dol_escape_htmltag($diff['name']).'</a>: ';
+		print dol_escape_htmltag($diff['old']).' &rarr; '.($diff['new'] !== '' ? dol_escape_htmltag($diff['new']) : '<span class="opacitymedium">'.$langs->trans('DolifarmPecSdiEmpty').'</span>').'</li>';
 	}
+	print '</ul>';
+	print '<a class="butActionSmall" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=pecsdikeepcurrent&token='.newToken()).'">'.$langs->trans('DolifarmPecSdiKeepCurrent').'</a>';
 	print '</div><br>';
-} elseif (!isModEnabled('dolidesk')) {
+}
+if (!isModEnabled('dolidesk')) {
 	print '<div class="info">'.$langs->trans('DolifarmSuggestDoliDesk').'</div><br>';
 }
 

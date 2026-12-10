@@ -1468,12 +1468,18 @@ DolifarmPec = PEC
 DolifarmPecHelp = Indirizzo di posta elettronica certificata, per la fattura elettronica e le comunicazioni ufficiali.
 DolifarmSdi = Codice destinatario SDI
 DolifarmSdiHelp = Codice di 7 caratteri (6 per la pubblica amministrazione) per ricevere le fatture elettroniche. "0000000" se il cliente riceve in PEC o non ha un codice.
-DolifarmPecSdiMoved = PEC e codice SDI spostati nei campi di doliDesk (%s valori copiati).
-DolifarmPecSdiInstallDoliDesk = PEC, codice destinatario SDI e il pulsante "Compila dalla P.IVA" ora sono nel modulo doliDesk. Installare e attivare doliDesk: PEC e codici SDI già inseriti passano da soli nei suoi campi, senza riscriverli.
-DolifarmPecSdiDifferent = Alcuni terzi hanno nel vecchio campo di doliFarm una PEC o un codice SDI diversi da quelli di doliDesk. Controllarli; il pulsante tiene i valori di doliDesk ed elimina i vecchi campi.
-DolifarmPecSdiKeepDoliDesk = Tieni i valori di doliDesk
+DolifarmPecSdiMoved = PEC e codice SDI dei vecchi campi di doliFarm copiati nei campi attuali (%s valori).
+# PEC e codice SDI, campi condivisi con doliDesk (dolidesk_pec, dolidesk_sdi): stesse chiavi di doliDesk
+DoliDeskPec = PEC
+DoliDeskPecHelp = Indirizzo di posta elettronica certificata, per la fattura elettronica e le comunicazioni ufficiali.
+DoliDeskSdi = Codice destinatario SDI
+DoliDeskSdiHelp = Codice di 7 caratteri (6 per la pubblica amministrazione) per ricevere le fatture elettroniche. "0000000" se il cliente riceve in PEC o non ha un codice.
+ErrorDolifarmSdiFormat = Codice destinatario SDI "%s" non valido: 7 caratteri, lettere e cifre (6 per la pubblica amministrazione).
+ErrorDolifarmPecFormat = Indirizzo PEC "%s" non valido.
+DolifarmPecSdiDifferent = Alcuni terzi hanno nel vecchio campo di doliFarm (fino alla 1.16) una PEC o un codice SDI diversi da quelli attuali. Controllarli; il pulsante tiene i valori attuali ed elimina i vecchi campi.
+DolifarmPecSdiKeepCurrent = Tieni i valori attuali
 DolifarmPecSdiEmpty = (vuoto)
-DolifarmSuggestDoliDesk = Modulo facoltativo doliDesk: pulsante "Compila dalla P.IVA" (VIES), PEC e codice SDI sui terzi, pagine semplici per contatti e logistica.
+DolifarmSuggestDoliDesk = Modulo facoltativo doliDesk: pulsante "Compila dalla P.IVA" (VIES), pagine semplici per contatti e logistica.
 
 # Catasto: ricerca guidata della particella e poligono (30/11/2026)
 CadastralFillWithShape = Compila i dati catastali e il disegno

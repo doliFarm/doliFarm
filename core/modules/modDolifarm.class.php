@@ -128,6 +128,7 @@ class modDolifarm extends DolibarrModules
 				       'main',	// First page after the login: open the page "Getting started"
 				       'index',	// Home page: farm group of the dashboard of open elements
 				       'leftblock',	// Left menu: only the section of the current page is open (menuLeftMenuItems)
+				       'thirdpartycard',	// Card of a third party: SDI code in capitals (when doliDesk, which does it too, is off)
 				       'dolideskcontactlist',	// One list of contacts of doliDesk (optional module): role "Managed farm"
 				       'dolideskcontactcard',	// Simple card of doliDesk (optional module): role "Managed farm", box "Farm"
 				       'dolideskstock',	// Stock and lots of doliDesk (optional module): organic status, organic premises, rows to regularize
@@ -1263,11 +1264,17 @@ class modDolifarm extends DolibarrModules
 				return -1;
 			}
 		}
-		// PEC and SDI recipient code (and the button "Fill from VAT number") belong to doliDesk from 1.17.0: with doliDesk
-		// enabled, the values of the old fields dolifarm_pec/dolifarm_sdi go to its fields and the old fields are deleted
-		dol_include_once('/dolifarm/lib/dolifarm_dolidesk.lib.php');
-		$migration = dolifarmDoliDeskMigratePecSdi($this->db);
+		// PEC and SDI recipient code of the third parties, shared with doliDesk (fields dolidesk_pec and dolidesk_sdi, shown
+		// with doliFarm or doliDesk); the values of the fields of doliFarm 1.16 (dolifarm_pec/dolifarm_sdi) move to them
+		dol_include_once('/dolifarm/lib/dolifarm_pecsdi.lib.php');
+		$error = dolifarmPecSdiEnsure($this->db, 'dolifarm@dolifarm');
+		if ($error !== '') {
+			$this->error = $error;
+			return -1;
+		}
+		$migration = dolifarmPecSdiMigrate($this->db);
 		// Roles of the farming world in the tree "Roles" of doliDesk (contact list and page "Add contact")
+		dol_include_once('/dolifarm/lib/dolifarm_dolidesk.lib.php');
 		global $user;
 		dolifarmDoliDeskRoles($this->db, $user);
 		if ($migration['error'] !== '') {
@@ -1307,6 +1314,8 @@ class modDolifarm extends DolibarrModules
 
 		// Permissions
 		$this->remove($options);
+		// remove() gives the labels of PEC and SDI to doliDesk when it is enabled: back to doliFarm, which is being enabled
+		dolifarmPecSdiSetOwner($this->db, 'dolifarm@dolifarm');
 
 		$sql = array();
 
@@ -1415,6 +1424,12 @@ class modDolifarm extends DolibarrModules
 	 */
 	public function remove($options = '')
 	{
+		// PEC and SDI stay visible with doliDesk: the labels of the shared fields from its translation file
+		if (isModEnabled('dolidesk')) {
+			dol_include_once('/dolifarm/lib/dolifarm_pecsdi.lib.php');
+			dolifarmPecSdiSetOwner($this->db, 'dolidesk@dolidesk');
+		}
+
 		$sql = array();
 		return $this->_remove($sql, $options);
 	}

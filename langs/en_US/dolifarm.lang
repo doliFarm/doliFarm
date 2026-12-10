@@ -1418,12 +1418,18 @@ DolifarmPec = PEC (certified email)
 DolifarmPecHelp = Certified email address (Italy), for e-invoicing and official communications.
 DolifarmSdi = SDI recipient code
 DolifarmSdiHelp = Code of 7 characters (6 for the public administration) to receive Italian e-invoices. "0000000" if the customer receives by PEC or has no code.
-DolifarmPecSdiMoved = PEC and SDI recipient code moved to the fields of doliDesk (%s values copied).
-DolifarmPecSdiInstallDoliDesk = PEC, SDI recipient code and the button "Fill from VAT number" are now in the module doliDesk. Install and enable doliDesk: the PEC and SDI codes already entered move to its fields by themselves, with nothing to type again.
-DolifarmPecSdiDifferent = Some third parties have a PEC or SDI code in the old field of doliFarm that differs from the field of doliDesk. Check them; the button keeps the values of doliDesk and deletes the old fields.
-DolifarmPecSdiKeepDoliDesk = Keep the values of doliDesk
+DolifarmPecSdiMoved = PEC and SDI recipient code of the old fields of doliFarm copied to the current fields (%s values).
+# PEC and SDI recipient code, fields shared with doliDesk (dolidesk_pec, dolidesk_sdi): same keys as doliDesk
+DoliDeskPec = PEC (certified email)
+DoliDeskPecHelp = Certified email address (Italy), for e-invoicing and official communications.
+DoliDeskSdi = SDI recipient code
+DoliDeskSdiHelp = Code of 7 characters (6 for the public administration) to receive Italian e-invoices. "0000000" if the customer receives by PEC or has no code.
+ErrorDolifarmSdiFormat = SDI recipient code "%s" not valid: 7 characters, letters and digits (6 for the public administration).
+ErrorDolifarmPecFormat = PEC address "%s" not valid.
+DolifarmPecSdiDifferent = Some third parties have in the old field of doliFarm (up to 1.16) a PEC or SDI code that differs from the current one. Check them; the button keeps the current values and deletes the old fields.
+DolifarmPecSdiKeepCurrent = Keep the current values
 DolifarmPecSdiEmpty = (empty)
-DolifarmSuggestDoliDesk = Optional module doliDesk: button "Fill from VAT number" (VIES), PEC and SDI recipient code on the third parties, simple pages for contacts and logistics.
+DolifarmSuggestDoliDesk = Optional module doliDesk: button "Fill from VAT number" (VIES), simple pages for contacts and logistics.
 
 # Cadastre: guided search of the parcel and polygon (30/11/2026)
 CadastralFillWithShape = Fill the cadastral data and the drawing
