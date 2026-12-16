@@ -107,43 +107,62 @@ function dolifarmDashBoxesEnsure($db, $user)
 {
 	global $conf;
 
+	require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';	// dolibarr_set_const()
 	$area = dolifarmDashBoxesArea();
 	$confuserzone = 'MAIN_BOXES_'.$area;
-	$done = array_filter(explode(',', getDolGlobalString('DOLIFARM_DASHBOXES_DONE')));
-	// Disabling a module deletes all the rows of its widgets in llx_boxes, the personal ones too: when the area has no
-	// widget left for everybody, the widgets are activated again and the personal setups (now empty) are made again
-	if ($done) {
-		$resql = $db->query("SELECT COUNT(*) as nb FROM ".$db->prefix()."boxes WHERE position = ".((int) $area)." AND fk_user = 0 AND entity = ".((int) $conf->entity));
-		$obj = ($resql ? $db->fetch_object($resql) : null);
-		if ($obj && (int) $obj->nb == 0) {
-			dol_syslog(__FUNCTION__.' no widget left in the area '.$area.' (module disabled and enabled again): widgets activated again', LOG_DEBUG);
-			$done = array();
-			dolibarr_del_const($db, 'DOLIFARM_DASHBOXES_DONE', $conf->entity);
-			$db->query("DELETE FROM ".$db->prefix()."user_param WHERE param = '".$db->escape($confuserzone)."' AND entity = ".((int) $conf->entity));
-			unset($user->conf->$confuserzone);
+	$defaults = dolifarmDashBoxesDefaults();
+
+	// Widgets already activated: "file:id of the definition" (id 0 for the values written before 1.17.1, file only)
+	$done = array();
+	foreach (array_filter(explode(',', getDolGlobalString('DOLIFARM_DASHBOXES_DONE'))) as $item) {
+		$parts = explode(':', $item);
+		$done[$parts[0]] = (int) ($parts[1] ?? 0);
+	}
+
+	// Definitions of the default widgets and whether they are activated in the area for everybody
+	$in = array();
+	foreach (array_keys($defaults) as $file) {
+		$in[] = "'".$db->escape($file)."'";
+	}
+	$sql = "SELECT d.rowid, d.file, COUNT(b.rowid) as nb FROM ".$db->prefix()."boxes_def as d";
+	$sql .= " LEFT JOIN ".$db->prefix()."boxes as b ON b.box_id = d.rowid AND b.position = ".((int) $area)." AND b.fk_user = 0 AND b.entity = ".((int) $conf->entity);
+	$sql .= " WHERE d.entity = ".((int) $conf->entity)." AND d.file IN (".implode(',', $in).")";
+	$sql .= " GROUP BY d.rowid, d.file";
+	$resql = $db->query($sql);
+	$changed = $reset = false;
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$file = (string) $obj->file;
+		$id = (int) $obj->rowid;
+		$known = array_key_exists($file, $done);
+		// A widget activated once is activated again only when its definition is new: disabling its module deletes the
+		// definition and all its rows (also the personal ones), enabling it creates a new definition. A widget removed
+		// by the administrator in the setup of the widgets keeps its definition and is not activated again.
+		// Values written before 1.17.1 have no id: the widget counts as deleted only if it has no row left
+		$again = ($known && $done[$file] != $id && ($done[$file] > 0 || (int) $obj->nb == 0));
+		if ((!$known || $again) && (int) $obj->nb == 0) {
+			$db->query("INSERT INTO ".$db->prefix()."boxes (box_id, position, box_order, fk_user, entity) VALUES (".$id.", ".((int) $area).", '".$db->escape($defaults[$file])."', 0, ".((int) $conf->entity).")");
+		}
+		// New definition of a widget shown before (not only of the ones still to add): the personal setups miss it
+		if ($again && isset(dolifarmDashBoxesDefaults(false)[$file])) {
+			$reset = true;
+		}
+		if (!$known || $done[$file] != $id) {
+			$done[$file] = $id;
+			$changed = true;
 		}
 	}
-	$todo = array_diff(array_keys(dolifarmDashBoxesDefaults()), $done);
-	if ($todo) {
-		$in = array();
-		foreach ($todo as $file) {
-			$in[] = "'".$db->escape($file)."'";
+	if ($changed) {
+		$items = array();
+		foreach ($done as $file => $id) {
+			$items[] = $file.':'.$id;
 		}
-		$sql = "SELECT rowid, file FROM ".$db->prefix()."boxes_def WHERE entity = ".((int) $conf->entity)." AND file IN (".implode(',', $in).")";
-		$resql = $db->query($sql);
-		$defaults = dolifarmDashBoxesDefaults();
-		while ($resql && ($obj = $db->fetch_object($resql))) {
-			$sql = "SELECT COUNT(*) as nb FROM ".$db->prefix()."boxes WHERE box_id = ".((int) $obj->rowid)." AND position = ".((int) $area)." AND fk_user = 0 AND entity = ".((int) $conf->entity);
-			$res2 = $db->query($sql);
-			$row = ($res2 ? $db->fetch_object($res2) : null);
-			if ($row && (int) $row->nb == 0) {
-				$db->query("INSERT INTO ".$db->prefix()."boxes (box_id, position, box_order, fk_user, entity) VALUES (".((int) $obj->rowid).", ".((int) $area).", '".$db->escape($defaults[$obj->file])."', 0, ".((int) $conf->entity).")");
-			}
-			$done[] = $obj->file;
-		}
-		if (count($done) != count(array_filter(explode(',', getDolGlobalString('DOLIFARM_DASHBOXES_DONE'))))) {
-			dolibarr_set_const($db, 'DOLIFARM_DASHBOXES_DONE', implode(',', array_unique($done)), 'chaine', 0, '', $conf->entity);
-		}
+		dolibarr_set_const($db, 'DOLIFARM_DASHBOXES_DONE', implode(',', $items), 'chaine', 0, '', $conf->entity);
+	}
+	// After a module was disabled and enabled again the personal setups miss its widgets: they are made again
+	if ($reset) {
+		dol_syslog(__FUNCTION__.' widgets of the area '.$area.' activated again after the reactivation of their module', LOG_DEBUG);
+		$db->query("DELETE FROM ".$db->prefix()."user_param WHERE param = '".$db->escape($confuserzone)."' AND entity = ".((int) $conf->entity));
+		unset($user->conf->$confuserzone);
 	}
 
 	// Personal setup at the first visit: the default widgets, in their order
