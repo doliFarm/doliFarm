@@ -193,6 +193,27 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
+	 * Card of a third party, before its actions: SDI recipient code saved in capitals without spaces. With doliDesk enabled
+	 * doliDesk does it, on the same shared field.
+	 *
+	 * @param	array<string,mixed>	$parameters	Hook metadatas, with 'context'
+	 * @param	?CommonObject		$object		Third party
+	 * @param	?string				$action		Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function doActions($parameters, &$object, &$action, $hookmanager)
+	{
+		if (!in_array('thirdpartycard', explode(':', (string) ($parameters['context'] ?? '')), true) || !in_array($action, array('add', 'update'), true)
+			|| !GETPOSTISSET('options_dolidesk_sdi') || !isModEnabled('dolifarm') || isModEnabled('dolidesk')) {
+			return 0;
+		}
+		dol_include_once('/dolifarm/lib/dolifarm_pecsdi.lib.php');
+		$_POST['options_dolidesk_sdi'] = dolifarmSdiNormalize(GETPOST('options_dolidesk_sdi', 'alphanohtml'));
+		return 0;
+	}
+
+	/**
 	 * One list of contacts of doliDesk (optional module): role "Managed farm" for the farms managed by the suite, only in
 	 * multi-farm mode
 	 *

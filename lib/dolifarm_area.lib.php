@@ -740,16 +740,29 @@ function dolifarmAreaSituationHtml($areas, $title, $langs)
 function dolifarmAreaCardsHtml($areas, $langs)
 {
 	$out = '';
-	// One compact card for each area: state dot and name, then the state and the first fact; all the facts in the tooltip
-	$dots = array('done' => 'ok', 'warn' => 'warn', 'todo' => 'err', 'na' => 'na');
+	// One compact card for each area: icon and name, then what to do (or the first fact), the symbol of the state at the
+	// bottom right; the text wraps, nothing is cut; all the facts and all the things to do in the tooltip. The state is told
+	// by the shape of the symbol, not only by its colour (colour blindness); its label is kept for the screen readers and in
+	// the tooltip
+	$symbols = array('done' => 'fa-check-circle', 'warn' => 'fa-exclamation-triangle', 'todo' => 'fa-exclamation-circle', 'na' => 'fa-minus-circle');
 	foreach ($areas as $area) {
+		$statelabel = $langs->trans(dolifarmAreaStateLabel($area['state']));
 		$tag = ($area['url'] ? 'a' : 'div');
 		$facts = array_map('strval', $area['facts']);
-		$out .= '<'.$tag.($area['url'] ? ' href="'.dol_escape_htmltag($area['url']).'"' : '').' class="dolifarm-area-card dolifarm-area-'.$area['state'].'" title="'.dol_escape_htmltag(implode("\n", array_merge(array($area['title'].': '.$langs->trans(dolifarmAreaStateLabel($area['state']))), $facts))).'">';
-		$out .= '<span class="dolifarm-area-line"><span class="dolifarm-dash-dot '.$dots[$area['state']].'"></span>';
-		$out .= '<span class="dolifarm-area-name">'.img_picto('', $area['icon'], 'class="pictofixedwidth opacitymedium"').dol_escape_htmltag($area['title']).'</span></span>';
-		$out .= '<span class="dolifarm-area-fact"><span class="dolifarm-area-state">'.$langs->trans(dolifarmAreaStateLabel($area['state'])).'</span>';
-		$out .= ($facts ? '<span class="opacitymedium"> · '.dol_escape_htmltag($facts[0]).'</span>' : '').'</span>';
+		$todo = array();
+		foreach (array_merge($area['work'] ?? array(), $area['config'] ?? array()) as $item) {
+			$todo[] = (string) $item[0];
+		}
+		$tooltip = array_merge(array($area['title'].': '.$statelabel), $todo, $facts);
+		$out .= '<'.$tag.($area['url'] ? ' href="'.dol_escape_htmltag($area['url']).'"' : '').' class="dolifarm-area-card dolifarm-area-'.$area['state'].'" title="'.dol_escape_htmltag(implode("\n", $tooltip)).'">';
+		$out .= '<span class="dolifarm-area-name">'.img_picto('', $area['icon'], 'class="pictofixedwidth opacitymedium"').dol_escape_htmltag($area['title']);
+		$out .= '<span class="dolifarm-sr-only">: '.dol_escape_htmltag($statelabel).'</span></span>';
+		if ($todo && in_array($area['state'], array('warn', 'todo'), true)) {
+			$out .= '<span class="dolifarm-area-fact">'.dol_escape_htmltag($todo[0]).(count($todo) > 1 ? ' <span class="opacitymedium">(+'.(count($todo) - 1).')</span>' : '').'</span>';
+		} elseif ($facts) {
+			$out .= '<span class="dolifarm-area-fact">'.dol_escape_htmltag($facts[0]).'</span>';
+		}
+		$out .= '<span class="fas '.$symbols[$area['state']].' dolifarm-area-symbol" aria-hidden="true"></span>';
 		$out .= '</'.$tag.'>';
 	}
 	return $out;
@@ -850,7 +863,7 @@ function dolifarmAreaActivityHtml($activity, $work, $langs)
 		$out .= '<tr class="oddeven"><td colspan="3">'.img_picto('', 'fa-hand-point-right', 'class="pictofixedwidth" style="color: #ef6c00"').dolifarmAreaItemHtml($item).'</td></tr>';
 	}
 	foreach ($activity['counts'] as $count) {
-		$out .= '<tr class="oddeven"><td colspan="2"><a href="'.dol_escape_htmltag($count[2]).'">'.dol_escape_htmltag($count[0]).'</a></td><td class="right nowraponall">'.dol_escape_htmltag($count[1]).'</td></tr>';
+		$out .= '<tr class="oddeven"><td colspan="2" class="dolifarm-dashbox-wrap"><a href="'.dol_escape_htmltag($count[2]).'">'.dol_escape_htmltag($count[0]).'</a></td><td class="right dolifarm-dashbox-wrap">'.dol_escape_htmltag($count[1]).'</td></tr>';
 	}
 	if (!empty($activity['last'])) {
 		$out .= '<tr class="liste_titre"><td colspan="3">'.$langs->trans('AreaActLast').'</td></tr>';

@@ -1468,12 +1468,18 @@ DolifarmPec = PEC
 DolifarmPecHelp = Dirección de correo electrónico certificado (PEC), para la factura electrónica y las comunicaciones oficiales.
 DolifarmSdi = Código de destinatario SDI
 DolifarmSdiHelp = Código de 7 caracteres (6 para la administración pública) para recibir las facturas electrónicas. "0000000" si el cliente recibe por PEC o no tiene código.
-DolifarmPecSdiMoved = PEC y código SDI trasladados a los campos de doliDesk (%s valores copiados).
-DolifarmPecSdiInstallDoliDesk = La PEC, el código de destinatario SDI y el botón "Rellenar desde el NIF-IVA" están ahora en el módulo doliDesk. Instalar y activar doliDesk: las PEC y los códigos SDI ya introducidos pasan solos a sus campos, sin volver a escribirlos.
-DolifarmPecSdiDifferent = Algunos terceros tienen en el campo antiguo de doliFarm una PEC o un código SDI distintos de los de doliDesk. Revisarlos; el botón mantiene los valores de doliDesk y elimina los campos antiguos.
-DolifarmPecSdiKeepDoliDesk = Mantener los valores de doliDesk
+DolifarmPecSdiMoved = PEC y código SDI de los campos antiguos de doliFarm copiados en los campos actuales (%s valores).
+# PEC and SDI recipient code, fields shared with doliDesk (dolidesk_pec, dolidesk_sdi): same keys as doliDesk
+DoliDeskPec = PEC
+DoliDeskPecHelp = Dirección de correo electrónico certificado (PEC), para la factura electrónica y las comunicaciones oficiales.
+DoliDeskSdi = Código de destinatario SDI
+DoliDeskSdiHelp = Código de 7 caracteres (6 para la administración pública) para recibir las facturas electrónicas. "0000000" si el cliente recibe por PEC o no tiene código.
+ErrorDolifarmSdiFormat = Código de destinatario SDI "%s" no válido: 7 caracteres, letras y cifras (6 para la administración pública).
+ErrorDolifarmPecFormat = Dirección PEC "%s" no válida.
+DolifarmPecSdiDifferent = Algunos terceros tienen en el campo antiguo de doliFarm (hasta la 1.16) una PEC o un código SDI distintos de los actuales. Revisarlos; el botón mantiene los valores actuales y elimina los campos antiguos.
+DolifarmPecSdiKeepCurrent = Mantener los valores actuales
 DolifarmPecSdiEmpty = (vacío)
-DolifarmSuggestDoliDesk = Módulo opcional doliDesk: botón "Rellenar desde el NIF-IVA" (VIES), PEC y código SDI en los terceros, páginas sencillas para contactos y logística.
+DolifarmSuggestDoliDesk = Módulo opcional doliDesk: botón "Rellenar desde el NIF-IVA" (VIES), páginas sencillas para contactos y logística.
 
 # Catasto: ricerca guidata della particella e poligono (30/11/2026)
 CadastralFillWithShape = Rellenar los datos catastrales y el dibujo

@@ -744,7 +744,7 @@ function dolifarmPortfolioHtml(array $allrows, array $filters, $sale, $langs, $l
 	}
 	foreach (array_slice($rows, $page * $limit, $limit) as $row) {
 		$url = $self.'?socid='.((int) $row['socid']);
-		$out .= '<tr class="oddeven"><td class="tdoverflowmax200"><a href="'.dol_escape_htmltag($url).'" title="'.dol_escape_htmltag($row['name'].' - '.$langs->transnoentities('AreaSeeFarm')).'">'.img_picto('', 'company', 'class="pictofixedwidth"').'<b>'.dol_escape_htmltag($row['name']).'</b></a>';
+		$out .= '<tr class="oddeven"><td class="dolifarm-port-name"><a href="'.dol_escape_htmltag($url).'" title="'.dol_escape_htmltag($row['name'].' - '.$langs->transnoentities('AreaSeeFarm')).'">'.img_picto('', 'company', 'class="pictofixedwidth"').'<b>'.dol_escape_htmltag($row['name']).'</b></a>';
 		$out .= ($row['provincecode'] !== '' ? ' <span class="opacitymedium small">'.dol_escape_htmltag($row['provincecode']).'</span>' : '');
 		$out .= ($row['organic'] ? ' '.img_picto($langs->trans('PortTypeOrganic'), 'fa-leaf', 'style="color: #2e7d32"') : '').($row['processor'] ? ' '.img_picto($langs->trans('PortTypeProcessor'), 'fa-industry', 'class="opacitymedium"') : '').'</td>';
 		$out .= '<td class="nowraponall"><span class="dolifarm-dash-chip '.$chips[$row['level']][1].'">'.$langs->trans($chips[$row['level']][0]).'</span></td>';
@@ -757,13 +757,13 @@ function dolifarmPortfolioHtml(array $allrows, array $filters, $sale, $langs, $l
 		$reviewstate = (array_intersect(array('drafts', 'legaldrafts'), $codes) ? 'drafts' : (in_array('treatwarnings', $codes, true) ? 'validatedwarn' : ''));
 		$reviewurl = ($reviewstate !== '' ? dolifarmAreaReviewUrl('', '', (int) $row['socid'], $reviewstate) : '');
 		$review = ($reviewurl !== '' ? ' <a href="'.dol_escape_htmltag($reviewurl).'" title="'.dol_escape_htmltag($langs->transnoentities('PortSeeRecordsToCheck')).'">'.img_picto('', 'fa-clipboard-check', 'class="paddingleft"').'</a>' : '');
-		$out .= '<td class="tdoverflowmax150" title="'.dol_escape_htmltag($first).'">'.dol_escape_htmltag($first).$more.$review.'</td>';
+		$out .= '<td class="dolifarm-port-reason">'.dol_escape_htmltag($first).$more.$review.'</td>';
 		foreach ($areas as $code => $def) {
 			$lv = (int) ($row['areas'][$code] ?? -1);
 			$label = $langs->transnoentities($def[1]).': '.$langs->transnoentities($dotlabels[$lv]);
 			$out .= '<td class="center dolifarm-port-dotcell"><span class="dolifarm-dash-dot dolifarm-port-dot '.$cls[$lv].'" role="img" aria-label="'.dol_escape_htmltag($label).'" title="'.dol_escape_htmltag($label).'"></span></td>';
 		}
-		$out .= '<td class="tdoverflowmax100 opacitymedium" title="'.dol_escape_htmltag(implode(', ', $row['sales'])).'">'.dol_escape_htmltag(implode(', ', $row['sales'])).'</td>';
+		$out .= '<td class="dolifarm-port-tech opacitymedium">'.dol_escape_htmltag(implode(', ', $row['sales'])).'</td>';
 		$out .= '<td class="nowraponall'.($row['expired'] ? ' dolifarm-port-red' : '').'">'.($row['firstexpiry'] ? dol_print_date($row['firstexpiry'], 'day') : '').'</td>';
 		$out .= '<td class="right nowraponall dolifarm-port-wide">'.($row['surface'] > 0 ? dolifarmPortfolioHa($row['surface'], $langs).' ha' : '').'</td>';
 		$out .= '<td class="center nowraponall opacitymedium dolifarm-port-wide">'.($row['lastactivity'] ? dol_print_date($row['lastactivity'], 'day') : '').'</td></tr>';
@@ -868,7 +868,7 @@ function dolifarmPortfolioExpiriesHtml(array $expiries, array $farms, array $fil
 		$overdue = ($exp['state'] == 'overdue');
 		$days = (int) floor(($exp['date'] - $today) / 86400);
 		$out .= '<tr class="oddeven"><td class="nowraponall'.($overdue ? ' dolifarm-port-red' : '').'">'.dol_print_date($exp['date'], 'day').'</td>';
-		$out .= '<td class="tdoverflowmax300">'.dol_escape_htmltag($exp['label']).' · <a href="'.dol_escape_htmltag($self.'?socid='.((int) $exp['fk_soc'])).'">'.dol_escape_htmltag($farms[$exp['fk_soc']] ?? '').'</a></td>';
+		$out .= '<td class="dolifarm-port-wrap">'.dol_escape_htmltag($exp['label']).' · <a href="'.dol_escape_htmltag($self.'?socid='.((int) $exp['fk_soc'])).'">'.dol_escape_htmltag($farms[$exp['fk_soc']] ?? '').'</a></td>';
 		$out .= '<td class="right nowraponall"><span class="dolifarm-dash-chip '.($overdue ? 'err' : 'warn').'">'.($overdue ? $langs->trans('PortExpiredChip') : $langs->trans('PortDaysChip', max(0, $days))).'</span></td></tr>';
 	}
 	$out .= dolifarmAreaBoxEnd();
@@ -907,13 +907,13 @@ function dolifarmPortfolioTechniciansHtml(array $allrows, array $planned, array 
 	});
 	$trace = isModEnabled('dolitrace');
 	$cols = ($trace ? 5 : 3);
-	$out = dolifarmAreaBoxStart($langs->trans('PortTechTitle'), 'fa-user-tie', $cols);
+	$out = dolifarmAreaBoxStart($langs->trans('PortTechTitle'), 'fa-user-tie', $cols, '', 'dolifarm-port-techtable');
 	$out .= '<tr class="liste_titre"><td>'.$langs->trans('PortTechnician').'</td><td class="center">'.$langs->trans('PortTechFarms').'</td><td class="center">'.$langs->trans('PortTechToCheck').'</td>';
 	$out .= ($trace ? '<td class="center">'.$langs->trans('PortTechDrafts').'</td><td class="center">'.$langs->trans('PortTechPlanned').'</td>' : '').'</tr>';
 	$chip = array(2 => 'err', 1 => 'warn', 0 => 'ok');
 	foreach ($tech as $id => $t) {
 		$href = dolifarmPortfolioLink($filters, $sale, array('search_sale' => $id));
-		$out .= '<tr class="oddeven"><td class="tdoverflowmax200"><a href="'.dol_escape_htmltag($href).'">'.dol_escape_htmltag($t['name']).'</a></td>';
+		$out .= '<tr class="oddeven"><td class="dolifarm-port-wrap"><a href="'.dol_escape_htmltag($href).'">'.dol_escape_htmltag($t['name']).'</a></td>';
 		$out .= '<td class="center">'.$t['farms'].'</td>';
 		$out .= '<td class="center">'.($t['tocheck'] ? '<span class="dolifarm-dash-chip '.$chip[$t['worst']].'">'.$t['tocheck'].'</span>' : '0').'</td>';
 		if ($trace) {
