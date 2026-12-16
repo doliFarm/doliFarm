@@ -473,11 +473,11 @@ class ActionsDolifarm extends CommonHookActions
 	}
 
 	/**
-	 * Left menu of the suite: only the section of the current page (Farm dossier, Field notebook, Field data) shows its
-	 * entries, and every entry has the icon of its object
+	 * Left menu of the suite: only the section of the current page (Farm dossier, Field notebook, Organic registers,
+	 * Field data) shows its entries, and every entry has the icon of its object
 	 *
-	 * The three sections are the entries of level 0 of the top menu "dolifarm" (doliFarm, doliTrace and doliField);
-	 * the section of a page is the module of its folder. On the other pages, "Help me" and the area of doliFarm included, the sections are closed.
+	 * The sections are the entries of level 0 of the top menu "dolifarm" (doliFarm, doliTrace twice and doliField);
+	 * the section of a page is the module of its folder, the organic pages of doliTrace have their own. On the other pages, "Help me" and the area of doliFarm included, the sections are closed.
 	 * Dolibarr shows the prefix of the entries of level 0 only: the icon of the other entries goes at the start of their
 	 * title, in a tag <i> that the tooltip of the entry leaves out.
 	 *
@@ -494,10 +494,14 @@ class ActionsDolifarm extends CommonHookActions
 			return 0;
 		}
 		dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
-		$sections = array('dolifarm' => 'dolifarmfarmdossier', 'dolitrace' => 'dolitrace', 'dolifield' => 'dolifield');
+		$sections = array('dolifarm' => 'dolifarmfarmdossier', 'dolitrace' => 'dolitrace', 'dolitrace_bio' => 'dolitrace_bio', 'dolifield' => 'dolifield');
 		$current = '';
 		if (preg_match('#/(dolifarm|dolitrace|dolifield)/([^/]+)$#', (string) ($_SERVER['PHP_SELF'] ?? ''), $reg) && !in_array($reg[2], array('dolifarm_start.php', 'dolifarmindex.php'), true)) {
 			$current = $sections[$reg[1]];
+			// Organic registers and inspections: section "Organic registers" (2026-12-16)
+			if ($reg[1] == 'dolitrace' && preg_match('/^dolitrace(_bioregister|bioinspection_)/', $reg[2])) {
+				$current = $sections['dolitrace_bio'];
+			}
 		}
 		// Single-farm mode: "Farm dossier" opens the card of the dossier of the farm (the list when it has none yet)
 		$dossierurl = '';
