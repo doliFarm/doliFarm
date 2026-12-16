@@ -333,33 +333,42 @@
 	background: rgba(128, 128, 128, 0.08);
 	text-decoration: none;
 }
-.dolifarm-area-line {
-	display: flex;
-	align-items: center;
-	gap: 7px;
-	min-width: 0;
+/* Symbol of the state at the bottom right of the card: its shape tells the state, not only its colour (colour blindness) */
+.dolifarm-area-symbol {
+	margin-top: auto;
+	align-self: flex-end;
+	font-size: 1.15em;
+	color: var(--dfd-dot-na);
 }
+.dolifarm-area-done .dolifarm-area-symbol { color: var(--dfd-dot-ok); }
+.dolifarm-area-warn .dolifarm-area-symbol { color: var(--dfd-dot-warn); }
+.dolifarm-area-todo .dolifarm-area-symbol { color: var(--dfd-dot-err); }
+.dolifarm-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+/* The text wraps instead of being cut: on a laptop the cards are narrow (phase G2, readability) */
 .dolifarm-area-name {
 	font-weight: bold;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 	min-width: 0;
+	overflow-wrap: anywhere;
+	line-height: 1.3;
 }
 .dolifarm-area-fact {
-	font-size: 0.9em;
+	font-size: 0.85em;
+	line-height: 1.3;
+	color: var(--dfd-na);
+	overflow-wrap: anywhere;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
 	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	padding-left: 16px;
 }
-.dolifarm-area-fact .dolifarm-area-state {
-	font-weight: bold;
-}
-.dolifarm-area-done .dolifarm-area-state { color: var(--dfd-ok); }
-.dolifarm-area-warn .dolifarm-area-state { color: var(--dfd-warn); }
-.dolifarm-area-todo .dolifarm-area-state { color: var(--dfd-err); }
-.dolifarm-area-na .dolifarm-area-state { color: var(--dfd-na); }
 .dolifarm-area-na .dolifarm-area-name {
 	opacity: 0.6;
 }
@@ -1060,10 +1069,11 @@ table.dolifarm-dashbox .dolifarm-planned-date { width: 6.5em; }
 .dolifarm-status-strip {
 	overflow: hidden;
 }
-/* Today: needs attention (2/3) and quick actions (1/3), one under the other on a narrow screen */
+/* Today: needs attention takes the space, quick actions a narrow column (one action per line), one under the other on a
+ * narrow screen */
 .dolifarm-today {
 	display: grid;
-	grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.25fr);
+	grid-template-columns: minmax(0, 1fr) minmax(200px, 24%);
 	gap: 16px;
 	align-items: stretch;
 }
@@ -1083,19 +1093,27 @@ table.dolifarm-dashbox .dolifarm-planned-date { width: 6.5em; }
 	margin-bottom: 0 !important;
 }
 .dolifarm-today-side .dolifarm-quick {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: minmax(0, 1fr);
+	gap: 4px;
 	margin: 0;
 }
 .dolifarm-today .dolifarm-quick-box td {
-	padding: 10px !important;
+	padding: 8px !important;
 }
 .dolifarm-today .dolifarm-quick a.dolifarm-quick-action {
-	min-height: 38px;
-	padding: 0 10px;
-	font-size: 0.92em;
+	min-height: 29px;
+	padding: 0 8px;
+	gap: 5px;
+	font-size: 0.86em;
+	border-radius: 6px;
 }
 .dolifarm-today .dolifarm-quick a.dolifarm-quick-action > span {
-	overflow-wrap: anywhere;
+	padding: 2px 0;
+}
+.dolifarm-today .dolifarm-quick a.dolifarm-quick-action > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 @media (max-width: 1000px) {
 	.dolifarm-today {
@@ -1103,6 +1121,9 @@ table.dolifarm-dashbox .dolifarm-planned-date { width: 6.5em; }
 	}
 	.dolifarm-today-side .dolifarm-quick {
 		grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+	}
+	.dolifarm-today .dolifarm-quick a.dolifarm-quick-action > span {
+		white-space: normal;
 	}
 }
 /* Supply chain under the title of its zone: no own head, no extra space */
