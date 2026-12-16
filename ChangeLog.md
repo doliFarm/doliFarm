@@ -1,5 +1,10 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.17.2 (2026-12-16)
+
+- Dashboard, riquadro "Richiede attenzione oggi": ogni riga ha in grassetto il titolo con l'oggetto o il conteggio e sotto il dettaglio intero (va a capo, niente più testo tagliato), la data detta a parole ("Scadenza 31/12/2026 · tra 15 giorni", "superata" in rosso, "Eseguito il ...", "Dal ...") e, con più aziende, l'azienda; niente colonne della data e dell'azienda, riferimento del trattamento non più ripetuto, avvisi del trattamento tutti visibili. Livelli con simboli di forma diversa (triangolo, cerchio con !, matita, ingranaggio) oltre al colore, anche nei conteggi dell'intestazione, che sta su una riga senza "Prossima scadenza" (ripeteva una riga). Testi senza il punto finale, anche nella riga delle aree.
+- Avvisi delle stazioni meteo in errore o senza dati (dashboard e widget Avvisi) solo per gli amministratori: dipendono dai processi pianificati e dalle fonti, gli altri utenti non possono farci niente.
+
 ## 1.17.1 (2026-12-16)
 
 - PEC e codice destinatario SDI dei terzi di nuovo anche in doliFarm, senza bisogno di doliDesk (la 1.17.0 li aveva spostati in doliDesk). I campi sono condivisi tra i due moduli (`dolidesk_pec`, `dolidesk_sdi`, nessun dato da spostare) e si vedono se è attivo doliFarm o doliDesk; ognuno dei due li crea all'attivazione. Senza doliDesk, doliFarm controlla il formato di PEC e SDI al salvataggio (scheda, API, import) e scrive il codice SDI in maiuscolo; con doliDesk lo fa doliDesk. I vecchi campi della 1.16 (`dolifarm_pec`, `dolifarm_sdi`) passano nei campi condivisi anche senza doliDesk (`lib/dolifarm_pecsdi.lib.php`). Il pulsante "Compila dalla P.IVA" (VIES) resta in doliDesk.
