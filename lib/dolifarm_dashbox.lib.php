@@ -108,7 +108,21 @@ function dolifarmDashBoxesEnsure($db, $user)
 	global $conf;
 
 	$area = dolifarmDashBoxesArea();
+	$confuserzone = 'MAIN_BOXES_'.$area;
 	$done = array_filter(explode(',', getDolGlobalString('DOLIFARM_DASHBOXES_DONE')));
+	// Disabling a module deletes all the rows of its widgets in llx_boxes, the personal ones too: when the area has no
+	// widget left for everybody, the widgets are activated again and the personal setups (now empty) are made again
+	if ($done) {
+		$resql = $db->query("SELECT COUNT(*) as nb FROM ".$db->prefix()."boxes WHERE position = ".((int) $area)." AND fk_user = 0 AND entity = ".((int) $conf->entity));
+		$obj = ($resql ? $db->fetch_object($resql) : null);
+		if ($obj && (int) $obj->nb == 0) {
+			dol_syslog(__FUNCTION__.' no widget left in the area '.$area.' (module disabled and enabled again): widgets activated again', LOG_DEBUG);
+			$done = array();
+			dolibarr_del_const($db, 'DOLIFARM_DASHBOXES_DONE', $conf->entity);
+			$db->query("DELETE FROM ".$db->prefix()."user_param WHERE param = '".$db->escape($confuserzone)."' AND entity = ".((int) $conf->entity));
+			unset($user->conf->$confuserzone);
+		}
+	}
 	$todo = array_diff(array_keys(dolifarmDashBoxesDefaults()), $done);
 	if ($todo) {
 		$in = array();
@@ -133,7 +147,6 @@ function dolifarmDashBoxesEnsure($db, $user)
 	}
 
 	// Personal setup at the first visit: the default widgets, in their order
-	$confuserzone = 'MAIN_BOXES_'.$area;
 	if (empty($user->conf->$confuserzone)) {
 		$cols = array('A' => array(), 'B' => array());
 		$shown = dolifarmDashBoxesDefaults(false);
