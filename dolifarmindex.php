@@ -133,21 +133,23 @@ $farmnav = ($profile == 'professional' && !$portfolio && count($farms) > 1);
 if ($farmnav) {
 	print dolifarmDashboardFarmNavHtml($farms, $socid, $langs);
 }
-// Choice of the farm (and of the portfolio for PROFESSIONAL), filter on the sales representative (multi-farm mode)
+// Choice of the farm (and of the portfolio for PROFESSIONAL), filter on the sales representative (multi-farm mode only):
+// a bar of its own under the heading, so that the title keeps its width
+$scopebar = '';
 if (!$farmnav && $multifarm && count($farms) + ($sale ? 1 : 0) > 1) {
-	$morehtmlright .= '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" class="inline-block">';
-	$morehtmlright .= dolifarmSaleFilterHtml($sale);
-	$morehtmlright .= '<div class="divsearchfield">'.img_picto('', 'company', 'class="pictofixedwidth"');
-	$morehtmlright .= '<select name="socid" id="socid" class="flat maxwidth250" onchange="this.form.submit()">';
+	$scopebar .= '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" class="dolifarm-scope-bar">';
+	$scopebar .= dolifarmSaleFilterHtml($sale);
+	$scopebar .= '<div class="divsearchfield">'.img_picto($langs->trans('ThirdParty'), 'company', 'class="pictofixedwidth"');
+	$scopebar .= '<select name="socid" id="socid" class="flat minwidth200 maxwidth300" onchange="this.form.submit()">';
 	if ($profile == 'professional') {
-		$morehtmlright .= '<option value="0">'.$langs->trans('DashPortfolioOption', count($farms)).'</option>';
+		$scopebar .= '<option value="0">'.$langs->trans('DashPortfolioOption', count($farms)).'</option>';
 	}
 	foreach ($farms as $id => $name) {
-		$morehtmlright .= '<option value="'.$id.'"'.($id == $socid ? ' selected' : '').'>'.dol_escape_htmltag($name).'</option>';
+		$scopebar .= '<option value="'.$id.'"'.($id == $socid ? ' selected' : '').'>'.dol_escape_htmltag($name).'</option>';
 	}
-	$morehtmlright .= '</select>'.ajax_combobox('socid').'</div>';
-	$morehtmlright .= '<input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Refresh')).'">';
-	$morehtmlright .= '</form>';
+	$scopebar .= '</select>'.ajax_combobox('socid').'</div>';
+	$scopebar .= '<input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Refresh')).'">';
+	$scopebar .= '</form>';
 }
 // Profile: automatic or chosen by the administrator
 $profilelabel = dolifarmDashboardProfiles($langs)[$profile];
@@ -164,6 +166,7 @@ if ($canread && $socid > 0 && isset($farms[$socid])) {
 	$farmheader = dolifarmDashboardFarmHeader($db, $user, $langs, $socid, $areas);
 	print load_fiche_titre($farmheader['title'], $morehtmlright, dolifarm_get_fa_icon('dolifarm'), 0, '', 'dolifarm-dash-titlefarm');
 	print $farmheader['sub'];
+	print $scopebar;
 	// State of the farm area by area, under the heading: it explains the overall state of the title
 	if ($show('situation')) {
 		print dolifarmDashboardStatusStripHtml($areas, $langs);
@@ -174,8 +177,10 @@ if ($canread && $socid > 0 && isset($farms[$socid])) {
 	if ($portrows) {
 		print dolifarmPortfolioSubHtml($portrows, $langs);
 	}
+	print $scopebar;
 } else {
 	print load_fiche_titre(dol_escape_htmltag($title), $morehtmlright, dolifarm_get_fa_icon('dolifarm'));
+	print $scopebar;
 }
 
 print $customizeform;

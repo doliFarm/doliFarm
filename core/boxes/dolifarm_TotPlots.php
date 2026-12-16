@@ -78,7 +78,7 @@ class dolifarm_TotPlots extends ModeleBoxes
             'text' => $title_text,
             'limit' => 0,
             'graph' => 0,
-            'sublink' => DOL_URL_ROOT . '/dolifarm/dolifarmplot_list.php',
+            'sublink' => dol_buildpath('/dolifarm/dolifarmplot_list.php', 1),
             'subtext' => $langs->trans("ShowList"),
             'subpicto' => 'object_dolifarmplot@dolifarm', 
         );
@@ -109,45 +109,35 @@ class dolifarm_TotPlots extends ModeleBoxes
                 $plotstatic->status = $obj->status;
                 $plotstatic->statut = $obj->status;
 
-                // Setup ThirdParty Object (Chi è in carico)
+                // Farm of the object: only in the multi-farm mode (with one farm it says nothing), its name wraps
                 $owner_html = '';
-                if ($obj->fk_soc > 0) {
-                    $societestatic->fetch($obj->fk_soc);
-                    // getNomUrl(1) restituisce Icona + Nome linkato
-                    $owner_html = $societestatic->getNomUrl(1, 'customer', 24); 
-                } else {
-                    $owner_html = '<span class="opacitymedium">'.$langs->trans("Unknown").'</span>';
+                if (getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+                    if ($obj->fk_soc > 0 && $societestatic->fetch($obj->fk_soc) > 0) {
+                        $owner_html = $societestatic->getNomUrl(0, 'customer', 0, 1);
+                    } else {
+                        $owner_html = '<span class="opacitymedium">'.$langs->trans("Unknown").'</span>';
+                    }
                 }
 
-                // COL 1: Link e Icona Plot
+                // COL 1: reference (on one line) and the whole label under it
                 $this->info_box_contents[$i][] = array(
-                    'td' => '',
-                    'text' => $plotstatic->getNomUrl(1),
+                    'td' => 'class="dolifarm-box-item"',
+                    'text' => '<span class="nowraponall">'.$plotstatic->getNomUrl(1).'</span>'.((string) $obj->label !== '' ? '<br><span class="opacitymedium small">'.dol_escape_htmltag($obj->label).'</span>' : ''),
                     'asis' => 1,
                 );
 
-                // COL 2: Etichetta Plot
-                $this->info_box_contents[$i][] = array(
-                    'td' => '',
-                    'text' => dol_trunc($obj->label, 20),
-                );
+                // COL 2: farm (multi-farm mode)
+                if (getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+                    $this->info_box_contents[$i][] = array(
+                        'td' => 'class="dolifarm-box-farm"',
+                        'text' => $owner_html,
+                        'asis' => 1,
+                    );
+                }
 
-                // COL 3: [NUOVO] Chi è in carico (Azienda/Proprietario)
+                // COL 3: status (badge)
                 $this->info_box_contents[$i][] = array(
-                    'td' => 'class="tdoverflowmax150"', // Classe CSS per troncare nomi lunghi se necessario
-                    'text' => $owner_html,
-                    'asis' => 1, // Importante per renderizzare l'HTML del link azienda
-                );
-
-                // COL 4: Data
-                $this->info_box_contents[$i][] = array(
-                    'td' => 'class="center"',
-                    'text' => dol_print_date($this->db->jdate($obj->date_creation), 'day'),
-                );
-
-                // COL 5: Stato
-                $this->info_box_contents[$i][] = array(
-                    'td' => 'class="right" width="18px"',
+                    'td' => 'class="right nowraponall"',
                     'text' => $plotstatic->getLibStatut(5),
                     'asis' => 1,
                 );

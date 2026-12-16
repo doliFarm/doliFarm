@@ -86,7 +86,7 @@ class dolifarm_TotMachines extends ModeleBoxes
             'limit' => 0,
             'graph' => 0,
             // Link alla lista completa
-            'sublink' => DOL_URL_ROOT . '/dolifarm/dolifarmmachine_list.php',
+            'sublink' => dol_buildpath('/dolifarm/dolifarmmachine_list.php', 1),
             'subtext' => $langs->trans("ShowList"),
             // Icona specifica oggetto
             'subpicto' => 'object_dolifarmmachine@dolifarm', 
@@ -117,45 +117,35 @@ class dolifarm_TotMachines extends ModeleBoxes
                 $machinestatic->status = $obj->status;
                 $machinestatic->statut = $obj->status;
 
-                // Gestione Proprietario (Azienda)
+                // Farm of the object: only in the multi-farm mode (with one farm it says nothing), its name wraps
                 $owner_html = '';
-                if ($obj->fk_soc > 0) {
-                    $societestatic->fetch($obj->fk_soc);
-                    // getNomUrl(1) restituisce icona + nome linkato
-                    $owner_html = $societestatic->getNomUrl(1, 'customer', 24); 
-                } else {
-                    $owner_html = '<span class="opacitymedium">'.$langs->trans("Unknown").'</span>';
+                if (getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+                    if ($obj->fk_soc > 0 && $societestatic->fetch($obj->fk_soc) > 0) {
+                        $owner_html = $societestatic->getNomUrl(0, 'customer', 0, 1);
+                    } else {
+                        $owner_html = '<span class="opacitymedium">'.$langs->trans("Unknown").'</span>';
+                    }
                 }
 
-                // COL 1: Link e Icona Macchina
+                // COL 1: reference (on one line) and the whole label under it
                 $this->info_box_contents[$i][] = array(
-                    'td' => '',
-                    'text' => $machinestatic->getNomUrl(1),
+                    'td' => 'class="dolifarm-box-item"',
+                    'text' => '<span class="nowraponall">'.$machinestatic->getNomUrl(1).'</span>'.((string) $obj->label !== '' ? '<br><span class="opacitymedium small">'.dol_escape_htmltag($obj->label).'</span>' : ''),
                     'asis' => 1,
                 );
 
-                // COL 2: Etichetta / Nome Macchina
-                $this->info_box_contents[$i][] = array(
-                    'td' => '',
-                    'text' => dol_trunc($obj->label, 20),
-                );
+                // COL 2: farm (multi-farm mode)
+                if (getDolGlobalInt('DOLIFARM_MULTIFARM')) {
+                    $this->info_box_contents[$i][] = array(
+                        'td' => 'class="dolifarm-box-farm"',
+                        'text' => $owner_html,
+                        'asis' => 1,
+                    );
+                }
 
-                // COL 3: In carico a (Azienda)
+                // COL 3: status (badge)
                 $this->info_box_contents[$i][] = array(
-                    'td' => 'class="tdoverflowmax150"',
-                    'text' => $owner_html,
-                    'asis' => 1,
-                );
-
-                // COL 4: Data Creazione
-                $this->info_box_contents[$i][] = array(
-                    'td' => 'class="center"',
-                    'text' => dol_print_date($this->db->jdate($obj->datec), 'day'),
-                );
-
-                // COL 5: Stato (Badge)
-                $this->info_box_contents[$i][] = array(
-                    'td' => 'class="right" width="18px"',
+                    'td' => 'class="right nowraponall"',
                     'text' => $machinestatic->getLibStatut(5),
                     'asis' => 1,
                 );

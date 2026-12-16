@@ -201,6 +201,29 @@
 .dolifarm-dash-head select {
 	max-width: 100%;
 }
+/* Multi-farm mode: choice of the sales representative and of the farm (or of the portfolio), a bar under the heading */
+.dolifarm-scope-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+	margin: 0 0 14px 0;
+	padding: 8px 12px;
+	background: var(--dfd-card);
+	border: 1px solid var(--dfd-border);
+	border-radius: 8px;
+}
+.dolifarm-scope-bar .divsearchfield {
+	display: flex;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	max-width: 100%;
+}
+.dolifarm-scope-bar .divsearchfield > .select2-container {
+	min-width: min(280px, 100%);
+	max-width: 100%;
+}
 
 /* Components */
 .dolifarm-dash-card {
@@ -539,6 +562,34 @@ a.dolifarm-port-kpi:hover { background: var(--dfd-na-bg); }
 .dolifarm-dash table.dolifarm-port-table {
 	min-width: 860px;
 	margin-bottom: 0;
+}
+/* Farm, main reason, technician and the texts of the boxes of the portfolio wrap instead of being cut */
+.dolifarm-dash .dolifarm-port-table td.dolifarm-port-name,
+.dolifarm-dash .dolifarm-port-table td.dolifarm-port-reason,
+.dolifarm-dash .dolifarm-port-table td.dolifarm-port-tech,
+.dolifarm-dash td.dolifarm-port-wrap {
+	white-space: normal;
+	overflow-wrap: break-word;
+	line-height: 1.3;
+}
+.dolifarm-dash .dolifarm-port-table td.dolifarm-port-name {
+	min-width: 170px;
+}
+.dolifarm-dash .dolifarm-port-table td.dolifarm-port-reason {
+	min-width: 190px;
+}
+.dolifarm-dash .dolifarm-port-table td.dolifarm-port-tech {
+	max-width: 140px;
+}
+/* Load by technician: the headings of the columns wrap, so that the table fits in its column */
+.dolifarm-dash table.dolifarm-port-techtable tr.liste_titre td {
+	white-space: normal;
+	line-height: 1.2;
+	vertical-align: bottom;
+}
+.dolifarm-dash table.dolifarm-port-techtable tr:not(.box_titre) td {
+	padding-left: 6px;
+	padding-right: 6px;
 }
 .dolifarm-dash .dolifarm-port-dot { width: 11px; height: 11px; }
 .dolifarm-dash .dolifarm-port-table th.dolifarm-port-dotcell,
@@ -1020,6 +1071,18 @@ a.df-chip.df-on { border-color: var(--df-green, #2e6b3f); background: var(--df-g
 .dolifarm-dashboxes .divboxtable > table:has(table.dolifarm-dashbox) { table-layout: fixed; }
 table.dolifarm-dashbox { table-layout: fixed; width: 100%; margin: 0 !important; border: 0 !important; }
 table.dolifarm-dashbox td { overflow: hidden; text-overflow: ellipsis; }
+/* Widgets of plots and machines (also on the Home): reference with the label under it, farm; the texts wrap */
+.box td.dolifarm-box-item,
+.box td.dolifarm-box-farm {
+	white-space: normal;
+	overflow-wrap: break-word;
+	line-height: 1.3;
+}
+.box td.dolifarm-box-farm {
+	width: 40%;
+}
+/* Values that must be read whole (counts of the activity): they wrap instead of being cut */
+table.dolifarm-dashbox td.dolifarm-dashbox-wrap { white-space: normal; overflow-wrap: break-word; text-overflow: clip; line-height: 1.3; }
 table.dolifarm-dashbox .dolifarm-planned-date { width: 6.5em; }
 /* Icons to move and close a widget: visible, a little stronger on the title of the box */
 .dolifarm-dashboxes .box_titre .boxclose .boxhandle, .dolifarm-dashboxes .box_titre .boxclose .boxclose { opacity: 0.6; }

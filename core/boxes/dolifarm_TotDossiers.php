@@ -121,7 +121,7 @@ class dolifarm_TotDossiers extends ModeleBoxes
             'limit' => 0,
             'graph' => 0,
             // Link alla lista completa specificata da te
-            'sublink' => DOL_URL_ROOT . '/dolifarm/dolifarmfarmdossier_list.php',
+            'sublink' => dol_buildpath('/dolifarm/dolifarmfarmdossier_list.php', 1),
             'subtext' => $langs->trans("ShowList"),
             // Icona dell'oggetto (assicurati che esista in /dolifarm/img/object_dolifarmfarmdossier.png)
             'subpicto' => 'object_dolifarmfarmdossier@dolifarm', 

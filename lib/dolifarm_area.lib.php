@@ -863,7 +863,7 @@ function dolifarmAreaActivityHtml($activity, $work, $langs)
 		$out .= '<tr class="oddeven"><td colspan="3">'.img_picto('', 'fa-hand-point-right', 'class="pictofixedwidth" style="color: #ef6c00"').dolifarmAreaItemHtml($item).'</td></tr>';
 	}
 	foreach ($activity['counts'] as $count) {
-		$out .= '<tr class="oddeven"><td colspan="2"><a href="'.dol_escape_htmltag($count[2]).'">'.dol_escape_htmltag($count[0]).'</a></td><td class="right nowraponall">'.dol_escape_htmltag($count[1]).'</td></tr>';
+		$out .= '<tr class="oddeven"><td colspan="2" class="dolifarm-dashbox-wrap"><a href="'.dol_escape_htmltag($count[2]).'">'.dol_escape_htmltag($count[0]).'</a></td><td class="right dolifarm-dashbox-wrap">'.dol_escape_htmltag($count[1]).'</td></tr>';
 	}
 	if (!empty($activity['last'])) {
 		$out .= '<tr class="liste_titre"><td colspan="3">'.$langs->trans('AreaActLast').'</td></tr>';
