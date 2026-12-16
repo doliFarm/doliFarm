@@ -3,6 +3,7 @@
 ## 1.17.2 (2026-12-16)
 
 - Dashboard, riquadro "Richiede attenzione oggi": ogni riga ha in grassetto il titolo con l'oggetto o il conteggio e sotto il dettaglio intero (va a capo, niente più testo tagliato), la data detta a parole ("Scadenza 31/12/2026 · tra 15 giorni", "superata" in rosso, "Eseguito il ...", "Dal ...") e, con più aziende, l'azienda; niente colonne della data e dell'azienda, riferimento del trattamento non più ripetuto, avvisi del trattamento tutti visibili. Livelli con simboli di forma diversa (triangolo, cerchio con !, matita, ingranaggio) oltre al colore, anche nei conteggi dell'intestazione, che sta su una riga senza "Prossima scadenza" (ripeteva una riga). Testi senza il punto finale, anche nella riga delle aree.
+- Classe `dolifarm-btn-neutral` per i link a forma di bottone (Apri, Vedi): grigio chiaro e testo scuro come i bottoni di Dolibarr, invece del viola del tema e del verde dei link della suite (usata da doliTrace 1.13.1).
 - Avvisi delle stazioni meteo in errore o senza dati (dashboard e widget Avvisi) solo per gli amministratori: dipendono dai processi pianificati e dalle fonti, gli altri utenti non possono farci niente.
 
 ## 1.17.1 (2026-12-16)

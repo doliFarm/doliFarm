@@ -225,6 +225,23 @@
 	max-width: 100%;
 }
 
+/* Neutral button made with a link (Open, See): like the <button> of Dolibarr, not the colour of the actions that the
+ * theme gives to a.button (its rule "#mainbody a.button:not(...)" has an id: html and #mainbody make this one stronger) */
+html #mainbody a.button.dolifarm-btn-neutral:not(.buttongen),
+html #mainbody a.button.dolifarm-btn-neutral:not(.buttongen):link,
+html #mainbody a.button.dolifarm-btn-neutral:not(.buttongen):visited {
+	background: #f5f5f5;
+	color: #444;
+	border: 1px solid #aaa;
+	font-size: 0.89em;
+	text-decoration: none;
+}
+html #mainbody a.button.dolifarm-btn-neutral:not(.buttongen):hover {
+	background: #ebebeb;
+	color: #222;
+	text-decoration: none;
+}
+
 /* Components */
 .dolifarm-dash-card {
 	background: var(--dfd-card);
@@ -936,7 +953,7 @@ body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield {
 	--df-head-text: #33403a;
 	--df-warn: #8a4b0b;
 }
-:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) #id-right a:not(.butAction):not(.butActionDelete):not(.butActionRefused):not(.df-button):not(.df-chip):not(.tabTitle) { color: var(--df-green); }
+:is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) #id-right a:not(.butAction):not(.butActionDelete):not(.butActionRefused):not(.df-button):not(.df-chip):not(.tabTitle):not(.dolifarm-btn-neutral) { color: var(--df-green); }
 :is(body.mod-dolifarm, body.mod-dolitrace, body.mod-dolifield) #id-right a:not(.butAction):not(.butActionDelete):not(.df-button):not(.df-chip):hover { color: var(--df-green-dark); }
 
 /* Title of the page */
