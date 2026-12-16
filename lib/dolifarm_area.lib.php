@@ -460,8 +460,9 @@ function dolifarmAreaAlerts($db, $user, $langs, array $socids)
 		}
 	}
 
-	// Weather stations of the plots with an error or without recent data
-	if (isModEnabled('dolifield') && $user->hasRight('dolifield', 'read')) {
+	// Weather stations of the plots with an error or without recent data: only for the administrators, who can fix the
+	// scheduled jobs and the sources (the other users can do nothing about it)
+	if (isModEnabled('dolifield') && $user->hasRight('dolifield', 'read') && !empty($user->admin)) {
 		$sql = "SELECT s.rowid, s.label, s.last_error, s.forecast_error, s.date_last_load FROM ".$p."dolifield_weather_station as s";
 		$sql .= " WHERE s.rowid IN (SELECT w.fk_station FROM ".$p."dolifield_weather_plot as w INNER JOIN ".$p."dolifarm_plot as pl ON pl.rowid = w.fk_plot WHERE pl.fk_soc IN (".$in."))";
 		$errors = $old = array();
@@ -751,7 +752,7 @@ function dolifarmAreaCardsHtml($areas, $langs)
 		$facts = array_map('strval', $area['facts']);
 		$todo = array();
 		foreach (array_merge($area['work'] ?? array(), $area['config'] ?? array()) as $item) {
-			$todo[] = (string) $item[0];
+			$todo[] = rtrim(trim((string) $item[0]), '.');	// no final full stop: "(+1)" may follow
 		}
 		$tooltip = array_merge(array($area['title'].': '.$statelabel), $todo, $facts);
 		$out .= '<'.$tag.($area['url'] ? ' href="'.dol_escape_htmltag($area['url']).'"' : '').' class="dolifarm-area-card dolifarm-area-'.$area['state'].'" title="'.dol_escape_htmltag(implode("\n", $tooltip)).'">';

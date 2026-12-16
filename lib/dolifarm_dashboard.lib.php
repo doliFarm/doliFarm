@@ -356,7 +356,8 @@ function dolifarmDashboardPortfolioUrl()
  * @param	Translate							$langs	Languages
  * @param	array<int,string>					$farms	Farms of the scope: id => name
  * @param	array<string,array<string,mixed>>	$areas	Result of dolifarmAreaSituation() on the same scope
- * @return	array<int,array{level:string,text:string,link:string,url:string,action:string,date:?int,fk_soc:int}>
+ * @return	array<int,array{level:string,text:string,link:string,url:string,action:string,date:?int,fk_soc:int,detail?:string,datekind?:string,noexpiry?:int}>
+ *          text: title (with ": detail" when there is no detail); datekind: how to show the date (due, done, since, '' none)
  */
 function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $areas)
 {
@@ -366,8 +367,8 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 	$socids = array_keys($farms);
 	$one = (count($socids) == 1 ? (int) reset($socids) : 0);
 	$rows = array();
-	$add = function ($level, $text, $url = '', $action = '', $date = null, $socid = 0, $link = '') use (&$rows) {
-		$rows[] = array('level' => $level, 'text' => $text, 'link' => $link, 'url' => $url, 'action' => $action, 'date' => $date, 'fk_soc' => (int) $socid);
+	$add = function ($level, $text, $url = '', $action = '', $date = null, $socid = 0, $link = '', array $more = array()) use (&$rows) {
+		$rows[] = array_merge(array('level' => $level, 'text' => $text, 'link' => $link, 'url' => $url, 'action' => $action, 'date' => $date, 'fk_soc' => (int) $socid), $more);
 	};
 
 	// Expiry dates past or within the days of the setup
@@ -395,8 +396,7 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 			$object->name = $object->nom = $row['ref'];
 		}
 		$level = ($row['state'] == 'overdue' ? 'error' : 'warning');
-		$text = $langs->trans($def['label']).($row['state'] == 'overdue' ? ' - '.$langs->trans('DashExpired') : '');
-		$add($level, $text, '', '', $row['date'], $socid, $object->getNomUrl(1));
+		$add($level, $langs->trans($def['label']), '', '', $row['date'], $socid, $object->getNomUrl(1), array('datekind' => 'due'));
 	}
 
 	// Anomalies: revoked products in stock, movements to regularize, old drafts of the register, weather stations
@@ -407,7 +407,7 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 	// Processing (module MRP): orders not started, orders without production, lots of harvest waiting
 	dol_include_once('/dolifarm/lib/dolifarm_chain.lib.php');
 	foreach (dolifarmChainAttention($db, $user, $langs, $socids) as $signal) {
-		$add($signal[0], $signal[1], '', '', $signal[3], $one, $signal[2]);
+		$add($signal[0], $signal[1], '', '', $signal[3], $one, $signal[2], array('datekind' => 'since'));
 	}
 
 	// Records of the register of the treatments validated in the last 60 days with warnings (one farm: they are computed)
@@ -424,7 +424,8 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 			}
 			$warnings = $treatment->getWarnings();
 			if (!empty($warnings)) {
-				$add('warning', $langs->trans('DashTreatmentWarnings', $treatment->ref, reset($warnings).(count($warnings) > 1 ? ' (+'.(count($warnings) - 1).')' : '')), '', '', $treatment->date_start, $one, $treatment->getNomUrl(1));
+				// The whole warnings under the title: they are the reason of the row
+				$add('warning', $langs->trans('DashTreatmentWarningsTitle'), '', '', $treatment->date_start, $one, $treatment->getNomUrl(1), array('detail' => implode('; ', $warnings), 'datekind' => 'done'));
 			}
 		}
 	}
@@ -444,8 +445,8 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 				$text .= ' - '.$langs->trans('DashWeatherWindow', dol_print_date($alert['window']['from'], '%a %H:%M', 'tzuserrel').'-'.dol_print_date($alert['window']['to'], 'hour', 'tzuserrel'));
 			}
 			$when = ($alert['allday'] ? dol_print_date($alert['date'], '%a %d/%m', 'tzuserrel') : dol_print_date($alert['date'], '%a %d/%m %H:%M', 'tzuserrel'));
-			$add('warning', $langs->trans('DashWeatherPlanned', $when).': '.$text, '', '', $alert['date'], $alert['fk_soc'], $treatment->getNomUrl(1));
-			$rows[count($rows) - 1]['noexpiry'] = 1;	// Not a date to keep: never the "next expiry" of the title
+			// The day of the treatment is in the title: no other date
+			$add('warning', $langs->trans('DashWeatherPlanned', $when), '', '', $alert['date'], $alert['fk_soc'], $treatment->getNomUrl(1), array('detail' => $text, 'noexpiry' => 1));
 		}
 	}
 
@@ -476,10 +477,32 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 }
 
 /**
+ * Symbol of a level of "Needs attention": its shape tells the level, not only its colour (colour blindness)
+ *
+ * @param	string		$level	error, warning, todo or setup
+ * @param	Translate	$langs	Languages
+ * @return	string				HTML
+ */
+function dolifarmDashboardLevelSymbol($level, $langs)
+{
+	$levels = array(
+		'error' => array('fa-exclamation-circle', 'err', 'DashLevelError'),
+		'warning' => array('fa-exclamation-triangle', 'warn', 'DashLevelWarning'),
+		'todo' => array('fa-pen', 'info', 'DashLevelTodo'),
+		'setup' => array('fa-cog', 'na', 'DashLevelSetup'),
+	);
+	$l = $levels[$level] ?? $levels['todo'];
+	return '<span class="fas '.$l[0].' dolifarm-att-symbol '.$l[1].'" role="img" aria-label="'.dol_escape_htmltag($langs->trans($l[2])).'" title="'.dol_escape_htmltag($langs->trans($l[2])).'"></span>';
+}
+
+/**
  * Box "Needs attention": the first rows visible, the others behind "Show all"
  *
+ * Each row: symbol of the level, title in bold with the object, under it the whole detail, the date said in words and the
+ * farm (more farms); the action on the right. Nothing is cut.
+ *
  * @param	array<int,array<string,mixed>>	$rows		Result of dolifarmDashboardAttention()
- * @param	array<int,string>				$farms		Farms: id => name (a column of the farm when more than one)
+ * @param	array<int,string>				$farms		Farms: id => name (the farm under the title when more than one)
  * @param	Translate						$langs		Languages
  * @param	int								$visible	Rows visible before "Show all"
  * @return	string
@@ -487,53 +510,66 @@ function dolifarmDashboardAttention($db, $user, $langs, array $farms, array $are
 function dolifarmDashboardAttentionHtml($rows, $farms, $langs, $visible = 8)
 {
 	$withfarm = (count($farms) > 1);
-	// Counts by level and the next expiry date (the nearest date from today among the rows of the expiries)
+	// Counts by level, in the title on one line
 	$nb = array('error' => 0, 'warning' => 0, 'todo' => 0);
-	$next = null;
-	$today = dol_get_first_hour(dol_now());
 	foreach ($rows as $row) {
-		$nb[$row['level'] == 'setup' ? 'todo' : $row['level']] = ($nb[$row['level'] == 'setup' ? 'todo' : $row['level']] ?? 0) + 1;
-		if ($row['link'] !== '' && $row['date'] && empty($row['noexpiry']) && $row['date'] >= $today && $row['level'] == 'warning' && ($next === null || $row['date'] < $next['date'])) {
-			$next = $row;
-		}
+		$level = ($row['level'] == 'setup' ? 'todo' : $row['level']);
+		$nb[$level] = ($nb[$level] ?? 0) + 1;
 	}
 	$title = '<span class="dolifarm-att-title">'.$langs->trans('DashAttentionToday').' <span class="opacitymedium">· '.count($rows).'</span></span>';
 	foreach (array('error' => array('err', 'DashCountError'), 'warning' => array('warn', 'DashCountWarning'), 'todo' => array('info', 'DashCountTodo')) as $level => $chip) {
 		if ($nb[$level]) {
-			$title .= ' <span class="dolifarm-dash-chip '.$chip[0].'"><span class="dolifarm-dash-dot '.$chip[0].'"></span>'.$langs->trans($chip[1], $nb[$level]).'</span>';
+			$title .= ' <span class="dolifarm-dash-chip '.$chip[0].'">'.dolifarmDashboardLevelSymbol($level, $langs).$langs->trans($chip[1], $nb[$level]).'</span>';
 		}
 	}
-	if ($next) {
-		$days = (int) floor(($next['date'] - $today) / 86400);
-		$title .= ' <span class="dolifarm-att-next">'.$langs->trans('DashNextExpiry').': <strong>'.dol_escape_htmltag($next['text']).', '.dol_print_date($next['date'], 'day').'</strong> ('.lcfirst($days == 0 ? $langs->trans('ExpiryToday') : $langs->trans('ExpiryInDays', $days)).')</span>';
-	}
-	$cols = array('32px', '', ($withfarm ? '18%' : null), '7.5em', '9em');
-	$out = dolifarmAreaBoxStart($title, 'fa-exclamation-triangle', $withfarm ? 5 : 4, '', 'dolifarm-att', array_values(array_filter($cols, 'is_string')));
+	$out = dolifarmAreaBoxStart($title, 'fa-exclamation-triangle', 3, '', 'dolifarm-att', array('34px', '', '7em'));
 	if (empty($rows)) {
-		$out .= '<tr class="oddeven"><td colspan="'.($withfarm ? 5 : 4).'" class="center">'.img_picto('', 'fa-check-circle', 'class="pictofixedwidth" style="color: #2e7d32"').$langs->trans('DashAttentionNone').'</td></tr>';
+		$out .= '<tr class="oddeven"><td colspan="3" class="center">'.img_picto('', 'fa-check-circle', 'class="pictofixedwidth" style="color: #2e7d32"').$langs->trans('DashAttentionNone').'</td></tr>';
 		return $out.dolifarmAreaBoxEnd();
 	}
-	$levels = array(
-		'error' => array('err', 'DashLevelError'),
-		'warning' => array('warn', 'DashLevelWarning'),
-		'todo' => array('info', 'DashLevelTodo'),
-		'setup' => array('na', 'DashLevelSetup'),
-	);
+	$today = dol_get_first_hour(dol_now());
 	$i = 0;
 	foreach ($rows as $row) {
-		$level = $levels[$row['level']] ?? $levels['todo'];
-		$out .= '<tr class="oddeven dolifarm-att-row'.($i >= $visible ? ' dolifarm-att-more hideobject' : '').'">';
-		$out .= '<td class="dolifarm-att-level"><span class="dolifarm-dash-dot '.$level[0].'" role="img" aria-label="'.dol_escape_htmltag($langs->trans($level[1])).'" title="'.dol_escape_htmltag($langs->trans($level[1])).'"></span></td>';
-		// Text: the part before the first colon is the title, in bold; the object, if any, after it
+		// Title and detail: the detail of the row, else the text after the first colon; no final full stop
 		$text = (string) $row['text'];
-		$pos = strpos($text, ': ');
-		$html = ($pos !== false && $pos <= 90) ? '<strong>'.dol_escape_htmltag(substr($text, 0, $pos)).'</strong>: '.dol_escape_htmltag(substr($text, $pos + 2)) : '<strong>'.dol_escape_htmltag($text).'</strong>';
-		$full = $text.($row['link'] !== '' ? ': '.dol_string_nohtmltag($row['link']) : '');
-		$out .= '<td class="dolifarm-att-text" title="'.dol_escape_htmltag($full).'">'.$html.($row['link'] !== '' ? ': '.$row['link'] : '').'</td>';
-		if ($withfarm) {
-			$out .= '<td class="dolifarm-att-farm opacitymedium">'.($row['fk_soc'] > 0 && isset($farms[$row['fk_soc']]) ? dol_escape_htmltag($farms[$row['fk_soc']]) : '').'</td>';
+		$detail = (string) ($row['detail'] ?? '');
+		if ($detail === '' && ($pos = strpos($text, ': ')) !== false && $pos <= 90) {
+			$detail = substr($text, $pos + 2);
+			$text = substr($text, 0, $pos);
 		}
-		$out .= '<td class="dolifarm-att-date center opacitymedium">'.($row['date'] ? dol_print_date($row['date'], 'day') : '').'</td>';
+		$text = rtrim(trim($text), ' :');
+		$detail = rtrim(trim($detail), '.');
+		// A detail that is only a number (drafts, ...) is a count next to the title
+		$count = '';
+		if (preg_match('/^\d+$/', $detail)) {
+			$count = ' <span class="badge badge-secondary dolifarm-att-count">'.$detail.'</span>';
+			$detail = '';
+		}
+		// Date in words: due date (with the days left), date of the record, or since when
+		$date = '';
+		$kind = (string) ($row['datekind'] ?? '');
+		if (!empty($row['date']) && $kind !== '') {
+			$day = dol_print_date($row['date'], 'day');
+			if ($kind == 'due') {
+				$days = (int) floor(($row['date'] - $today) / 86400);
+				$when = ($days < 0 ? $langs->trans('DashDueOverdue') : lcfirst($days == 0 ? $langs->trans('ExpiryToday') : $langs->trans('ExpiryInDays', $days)));
+				$date = '<span class="'.($days < 0 ? 'dolifarm-att-overdue' : '').'">'.$langs->trans('DashDue', $day).' · '.$when.'</span>';
+			} elseif ($kind == 'done') {
+				$date = $langs->trans('DashDone', $day);
+			} else {
+				$date = $langs->trans('DashSince', $day);
+			}
+		}
+		$meta = array_filter(array(
+			$detail !== '' ? '<span class="dolifarm-att-detail">'.dol_escape_htmltag($detail).'</span>' : '',
+			$date,
+			($withfarm && $row['fk_soc'] > 0 && isset($farms[$row['fk_soc']])) ? img_picto('', 'company', 'class="pictofixedwidth opacitymedium"').dol_escape_htmltag($farms[$row['fk_soc']]) : '',
+		));
+
+		$out .= '<tr class="oddeven dolifarm-att-row'.($i >= $visible ? ' dolifarm-att-more hideobject' : '').'">';
+		$out .= '<td class="dolifarm-att-level">'.dolifarmDashboardLevelSymbol((string) $row['level'], $langs).'</td>';
+		$out .= '<td class="dolifarm-att-text"><div class="dolifarm-att-head"><strong>'.dol_escape_htmltag($text).'</strong>'.$count.($row['link'] !== '' ? ' <span class="dolifarm-att-object">'.$row['link'].'</span>' : '').'</div>';
+		$out .= ($meta ? '<div class="dolifarm-att-meta">'.implode('<span class="dolifarm-att-sep"> · </span>', $meta).'</div>' : '').'</td>';
 		// Action: the one of the row, else "Open" on the object of the link
 		$url = (string) $row['url'];
 		$action = (string) $row['action'];
@@ -546,7 +582,7 @@ function dolifarmDashboardAttentionHtml($rows, $farms, $langs, $visible = 8)
 		$i++;
 	}
 	if (count($rows) > $visible) {
-		$out .= '<tr class="oddeven dolifarm-att-toggle"><td colspan="'.($withfarm ? 5 : 4).'" class="center"><a href="#" onclick="jQuery(\'.dolifarm-att-more\').removeClass(\'hideobject\'); jQuery(\'.dolifarm-att-toggle\').hide(); return false;">'.$langs->trans('DashAttentionShowAll', count($rows)).'</a></td></tr>';
+		$out .= '<tr class="oddeven dolifarm-att-toggle"><td colspan="3" class="center"><a href="#" onclick="jQuery(\'.dolifarm-att-more\').removeClass(\'hideobject\'); jQuery(\'.dolifarm-att-toggle\').hide(); return false;">'.$langs->trans('DashAttentionShowAll', count($rows)).'</a></td></tr>';
 	}
 	return $out.dolifarmAreaBoxEnd();
 }
