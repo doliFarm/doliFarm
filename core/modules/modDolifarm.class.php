@@ -117,7 +117,7 @@ class modDolifarm extends DolibarrModules
 			// Set this to relative path of js file if module must load a js on all pages
 			'js' => array(
 				'/dolifarm/js/dolifarm_tour.js.php',	// Guided tours, active only on the pages that have one
-				'/dolifarm/js/dolifarm_menu.js',	// Top menu of the suite right after Home
+				'/dolifarm/js/dolifarm_menu.js',	// Order of the top menu: Home, the suite, Manufacturing, Products, Third parties
 				'/dolifarm/js/dolifarm_newlink.js',	// "+" of the linked fields: keep the values of the form
 			),
 			// Set here all hooks context managed by module. To find available hook context, make a "grep -r '>initHooks(' *" on source code. You can also set hook context to 'all'
