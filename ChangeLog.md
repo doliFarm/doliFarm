@@ -1,9 +1,14 @@
 # CHANGELOG MODULE DOLIFARM FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## 1.17.1 (in sviluppo)
+## 1.17.1 (2026-12-16)
 
 - PEC e codice destinatario SDI dei terzi di nuovo anche in doliFarm, senza bisogno di doliDesk (la 1.17.0 li aveva spostati in doliDesk). I campi sono condivisi tra i due moduli (`dolidesk_pec`, `dolidesk_sdi`, nessun dato da spostare) e si vedono se è attivo doliFarm o doliDesk; ognuno dei due li crea all'attivazione. Senza doliDesk, doliFarm controlla il formato di PEC e SDI al salvataggio (scheda, API, import) e scrive il codice SDI in maiuscolo; con doliDesk lo fa doliDesk. I vecchi campi della 1.16 (`dolifarm_pec`, `dolifarm_sdi`) passano nei campi condivisi anche senza doliDesk (`lib/dolifarm_pecsdi.lib.php`). Il pulsante "Compila dalla P.IVA" (VIES) resta in doliDesk.
 - Import del fascicolo: la PEC dell'azienda va anche nel campo PEC, se è vuoto.
+- Dashboard, riga delle aree: il testo va a capo invece di essere tagliato (sui laptop si leggeva solo lo stato); al posto delle scritte "A posto" / "Qualcosa da fare" un simbolo in basso a destra della scheda, riconoscibile dalla forma oltre che dal colore (spunta, triangolo con !, cerchio con !, trattino); con qualcosa da fare la scheda dice la prima cosa da fare; lo stato resta nel tooltip e per i lettori di schermo.
+- Dashboard, zona Oggi: Azioni rapide in una colonna stretta, un'azione per riga; più spazio a "Richiede attenzione oggi".
+- Dashboard, vista portafoglio (multiazienda): scelta dell'agente e dell'azienda in una barra sotto l'intestazione, il titolo resta su una riga; nell'elenco delle aziende nome, motivo principale e tecnico vanno a capo invece di essere tagliati; Prossime scadenze e Carico per tecnico stanno nella loro colonna senza scorrimento orizzontale.
+- Widget: Attività della campagna con i valori interi; Appezzamenti e Macchine agricole con riferimento, descrizione intera, azienda (solo multiazienda) e stato, senza la data di creazione. Corretto il link alla lista dei widget Fascicoli aziendali attivi, Appezzamenti e Macchine agricole, che portava a una pagina inesistente.
+- Widget della dashboard: disattivando il modulo Dolibarr cancella i widget, che non venivano più ricreati (dashboard con le colonne vuote); ora alla prima apertura dopo la riattivazione tornano quelli predefiniti e la disposizione personale di ogni utente riparte da quella predefinita.
 
 **Riattivare doliFarm.**
 
